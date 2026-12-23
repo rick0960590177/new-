@@ -3,1408 +3,540 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RFB-1KG ESP32-S3 Automated Roaster Console</title>
+  <title>RFB-1KG ESP32-S3 Console — Japanese Tech Edition</title>
   <style>
     :root {
       --bg: #F4F5F2;
-      --panel: #FFFFFF;
-      --panel-sub: #F9FAF8;
+      --surface: #FFFFFF;
+      --surface-alt: #EEF0EC;
       --border: #D5D9D2;
-      --border-strong: #B8C0B4;
-      --text: #1C2120;
-      --text-muted: #5C6662;
+      --ink: #1C2120;
+      --muted: #5C6663;
       --indigo: #1F3A52;
       --vermilion: #C84B31;
       --matcha: #2E6F5E;
       --ochre: #C58B2A;
       --cyan: #2B7A8B;
-      --radius: 8px;
+      --plum: #6E4C77;
+      --radius: 6px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Inter", "Noto Sans TC", "Noto Sans", system-ui, -apple-system, sans-serif;
+      font-family: "Noto Sans TC", "PingFang TC", "Hiragino Sans", system-ui, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      -webkit-font-smoothing: antialiased;
     }
     .num { font-variant-numeric: tabular-nums; }
-
-    /* Buttons */
     .btn {
-      border: 1px solid var(--border-strong);
-      background: var(--panel);
-      color: var(--text);
-      padding: 6px 11px;
-      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: var(--radius);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .btn:hover { background: #EFF2ED; border-color: #96A092; }
-    .btn:active { transform: translateY(1px); }
+    .btn:hover { border-color: var(--indigo); background: var(--surface-alt); }
+    .btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
     .btn-primary { background: var(--indigo); color: #fff; border-color: var(--indigo); }
-    .btn-primary:hover { background: #162B3D; }
     .btn-matcha { background: var(--matcha); color: #fff; border-color: var(--matcha); }
-    .btn-matcha:hover { background: #23584A; }
-    .btn-vermilion { background: var(--vermilion); color: #fff; border-color: var(--vermilion); }
-    .btn-vermilion:hover { background: #A93B24; }
-    .btn-ochre { background: var(--ochre); color: #fff; border-color: var(--ochre); }
-    .btn-ochre:hover { background: #A87420; }
     .btn-cyan { background: var(--cyan); color: #fff; border-color: var(--cyan); }
-    .btn-cyan:hover { background: #216170; }
-    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-muted); }
+    .btn-ochre { background: var(--ochre); color: #fff; border-color: var(--ochre); }
+    .btn-vermilion { background: var(--vermilion); color: #fff; border-color: var(--vermilion); }
 
-    /* Segmented Controls (Speed & Language) */
-    .seg-group {
-      display: inline-flex;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      overflow: hidden;
-      background: var(--panel-sub);
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      border-right: 1px solid var(--border);
-      transition: background 0.15s, color 0.15s;
-    }
-    .seg-btn:last-child { border-right: none; }
-    .seg-btn.active { background: var(--indigo); color: #fff; }
-
-    /* Header */
     header {
-      background: var(--panel);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 8px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--matcha);
-      box-shadow: 0 0 0 3px rgba(46,111,94,0.16);
-    }
-    .title { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: 0.02em; }
-    .subtitle { font-size: 11px; color: var(--text-muted); font-weight: 500; }
-
-    select, input[type="number"], input[type="text"] {
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 12px;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-    }
-    select:focus, input:focus { border-color: var(--indigo); }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .title { font-size: 16px; font-weight: 700; letter-spacing: 0.04em; margin: 0; color: var(--indigo); }
+    .tag {
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      background: var(--panel-sub);
-      color: var(--text);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
     }
-    .badge-matcha { background: #EBF4F1; color: var(--matcha); border-color: #B8D5CC; }
-    .badge-indigo { background: #EDF2F6; color: var(--indigo); border-color: #BCCAD7; }
-    .badge-ochre { background: #FBF4E7; color: #8F6118; border-color: #E7CFA0; }
-    .badge-vermilion { background: #FBECE8; color: var(--vermilion); border-color: #E8BCB1; }
+    .tag-ok { color: var(--matcha); border-color: rgba(46,111,94,0.35); background: rgba(46,111,94,0.07); }
+    select, input[type="number"], input[type="text"] {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px 8px;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .seg button { border: 0; border-right: 1px solid var(--border); border-radius: 0; }
+    .seg button:last-child { border-right: 0; }
 
-    /* Main Workspace Grid */
     .workspace {
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 265px 1fr;
       gap: 10px;
-      padding: 10px 14px 16px;
-      max-width: 1680px;
+      padding: 10px 14px;
+      max-width: 1660px;
       width: 100%;
       margin: 0 auto;
       flex: 1;
     }
-    @media (max-width: 1024px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } }
 
     aside { display: flex; flex-direction: column; gap: 10px; }
-    main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-
+    main { display: flex; flex-direction: column; gap: 10px; }
     .card {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 10px 12px;
+      padding: 10px;
     }
     .card-title {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin: 0 0 8px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-
-    /* Sidebar Telemetry Grid */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .mini-box {
-      background: var(--panel-sub);
+    .metric {
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .mini-label { font-size: 10px; font-weight: 600; color: var(--text-muted); }
-    .mini-val { font-size: 15px; font-weight: 700; color: var(--text); }
-
-    /* Sliders */
-    .slider-wrap { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-    .slider-wrap input[type="range"] { flex: 1; cursor: pointer; accent-color: var(--vermilion); }
-    .slider-wrap.air input[type="range"] { accent-color: var(--cyan); }
-    .ctrl-nudge {
-      border: 1px solid var(--border-strong);
-      background: var(--panel-sub);
-      color: var(--text);
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .ctrl-nudge:hover { background: #E9ECE7; }
-
-    /* Phase Breakdown */
-    .phase-row {
+      border-radius: 4px;
+      padding: 5px 7px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--panel-sub);
       font-size: 12px;
-      margin-bottom: 5px;
     }
-    .phase-row:last-child { margin-bottom: 0; }
-    .phase-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-    .phase-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+    .metric strong { font-size: 13px; color: var(--indigo); }
+    .slider-row { display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--vermilion); }
+    .slider-row.air input[type="range"] { accent-color: var(--cyan); }
 
-    /* Chart */
-    .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      justify-content: center;
-    }
-    .legend-bar span { display: inline-flex; align-items: center; gap: 5px; }
-    .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-    .chart-box { position: relative; width: 100%; height: 360px; }
-    canvas#roastCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
+    .chart-box { position: relative; width: 100%; height: 350px; }
+    canvas#roastCanvas { width: 100%; height: 100%; display: block; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .sw { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-    /* Live Readout Strip */
-    .readout-strip {
+    .readouts {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 8px;
-      align-items: stretch;
+      align-items: center;
     }
-    .readout-box {
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-    }
-    .readout-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
-    .readout-val { font-size: 24px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .ro-box { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; }
+    .ro-lbl { font-size: 11px; color: var(--muted); }
+    .ro-val { font-size: 22px; font-weight: 700; color: var(--indigo); }
 
-    /* Action Bar */
-    .action-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-
-    /* Log */
     textarea#logBox {
       width: 100%;
-      height: 118px;
+      height: 110px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
+      border-radius: 4px;
+      padding: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11.5px;
-      line-height: 1.5;
-      background: var(--panel-sub);
-      color: var(--text);
+      background: var(--bg);
+      color: var(--ink);
       resize: vertical;
     }
-
-    /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(28,33,32,0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(28,33,32,0.45);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      max-width: 460px;
-      width: 100%;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.16);
-    }
-    .modal h3 { margin: 0 0 10px 0; font-size: 16px; }
-    .modal-field {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      padding: 4px 0;
-    }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .summary-cell {
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px;
-      text-align: center;
-    }
-    .summary-cell .s-lbl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-    .summary-cell .s-val { font-size: 18px; font-weight: 800; color: var(--indigo); margin-top: 2px; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; max-width: 440px; width: 100%; }
   </style>
 </head>
 <body>
-  <!-- Header -->
   <header>
-    <div class="row-between">
-      <div class="brand">
-        <span class="brand-dot" id="connDot"></span>
-        <div>
-          <h1 class="title" id="uiTitle">RFB-1KG ESP32-S3 全自動烘豆控制台</h1>
-          <div class="subtitle" id="uiSubtitle">1kg 旋轉流化床・離線資料驅動・前饋 + PID 曲線追蹤</div>
-        </div>
-      </div>
+    <div class="row">
+      <button id="btnAutoStart" class="btn btn-primary" data-i18n="autoStart">一鍵全自動烘焙</button>
+      <select id="beanSelect"></select>
+      <label class="tag">SCAA <input id="scaaInput" type="number" min="30" max="95" value="68" style="width:54px" /></label>
+      <span id="scaaAdvice" class="tag tag-ok">Light-Medium | Drop 205.5°C | DTR ≤20%</span>
 
-      <div class="row">
-        <!-- Language Switcher: 繁中 / EN / VI -->
-        <div class="seg-group" id="langGroup" aria-label="Language">
-          <button type="button" class="seg-btn active" data-lang="zh">繁中</button>
-          <button type="button" class="seg-btn" data-lang="en">EN</button>
-          <button type="button" class="seg-btn" data-lang="vi">VI</button>
-        </div>
+      <label class="btn" style="cursor:pointer">
+        <span data-i18n="importCsv">匯入曲線</span>
+        <input id="fileInput" type="file" accept=".csv,.json" style="display:none" />
+      </label>
+      <button id="btnExportBeansCsv" class="btn" data-i18n="exportBeans">匯出 beans.csv</button>
+      <button id="btnSaveCurve" class="btn" data-i18n="saveRoast">儲存紀錄</button>
+      <button id="btnParamsModal" class="btn" data-i18n="params">參數</button>
 
-        <!-- Speed Segmented Buttons: 1x / 5x / 10x -->
-        <div class="seg-group" id="speedGroup" aria-label="Simulation Speed">
-          <button type="button" class="seg-btn active" data-speed="1">1x</button>
-          <button type="button" class="seg-btn" data-speed="5">5x</button>
-          <button type="button" class="seg-btn" data-speed="10">10x</button>
-        </div>
-
-        <span id="connStatus" class="badge">狀態: 未連線</span>
-        <span id="machineState" class="badge badge-indigo num">流程: IDLE</span>
-        <span id="dataCount" class="badge num">數據量: 0</span>
+      <div class="seg" style="margin-left:auto" title="Language">
+        <button type="button" class="btn active" data-lang="zh">繁中</button>
+        <button type="button" class="btn" data-lang="en">EN</button>
+        <button type="button" class="btn" data-lang="vi">VI</button>
       </div>
     </div>
 
-    <div class="row-between">
-      <div class="row">
-        <button id="btnAutoStart" class="btn btn-matcha">一鍵全自動烘焙</button>
-        <select id="beanSelect" style="max-width:290px"></select>
-        <label class="badge" style="gap:6px">
-          <span id="lblTargetScaa">目標 SCAA</span>
-          <input id="scaaInput" type="number" min="30" max="95" value="68" style="width:56px;padding:2px 6px" />
-        </label>
-        <span id="scaaAdvice" class="badge badge-matcha">建議: Light-Medium | Drop 205.5°C</span>
+    <div class="row">
+      <h1 class="title">RFB-1KG / ESP32-S3-N16R8</h1>
+      <button id="btnConnectWs" class="btn btn-cyan" data-i18n="connectWs">連線 WS</button>
+      <button id="btnConnectUsb" class="btn" data-i18n="connectUsb">USB 115200</button>
+      <button id="btnSimToggle" class="btn btn-ochre" data-i18n="simToggle">模擬烘豆</button>
+      <div class="seg" title="Simulation Speed">
+        <button type="button" class="btn active" data-speed="1">1x</button>
+        <button type="button" class="btn" data-speed="5">5x</button>
+        <button type="button" class="btn" data-speed="10">10x</button>
       </div>
-
-      <div class="row">
-        <button id="btnConnectWs" class="btn btn-cyan">連線 ESP32-S3 (WS)</button>
-        <button id="btnConnectUsb" class="btn">配對 USB (115200)</button>
-        <button id="btnSimToggle" class="btn btn-ochre">啟動模擬烘豆</button>
-        <label class="btn" style="cursor:pointer">
-          <span id="lblImport">匯入 CSV/JSON</span>
-          <input id="fileInput" type="file" accept=".csv,.json" style="display:none" />
-        </label>
-        <button id="btnExportBeansCsv" class="btn">匯出 beans.csv</button>
-        <button id="btnSaveCurve" class="btn">儲存曲線</button>
-        <button id="btnParamsModal" class="btn btn-ghost">參數設定</button>
-      </div>
+      <span id="connStatus" class="tag">IDLE</span>
+      <span id="machineState" class="tag num">STATE: IDLE</span>
+      <span id="dataCount" class="tag num">PTS: 0</span>
     </div>
   </header>
 
   <div class="workspace">
-    <!-- Left Sidebar -->
     <aside>
       <div class="card">
-        <div class="card-title"><span id="lblTelemetry">即時遙測</span><span class="num" style="color:var(--indigo)">MAX31855</span></div>
+        <div class="card-title" data-i18n="telemetry">即時測溫與執行器</div>
         <div class="grid-2">
-          <div class="mini-box"><span class="mini-label" id="lblSideBT">豆溫 BT</span><span id="sideBT" class="mini-val num" style="color:var(--vermilion)">185.0°C</span></div>
-          <div class="mini-box"><span class="mini-label" id="lblSideET">進風 ET</span><span id="sideET" class="mini-val num">205.0°C</span></div>
-          <div class="mini-box"><span class="mini-label" id="lblSideTarget">目標 BT</span><span id="sideTarget" class="mini-val num" style="color:var(--indigo)">185.0°C</span></div>
-          <div class="mini-box"><span class="mini-label" id="lblSideDrop">下豆溫</span><span id="sideDrop" class="mini-val num" style="color:var(--matcha)">205.5°C</span></div>
-          <div class="mini-box"><span class="mini-label" id="lblSideGas">火力輸出</span><span id="sideGas" class="mini-val num" style="color:var(--vermilion)">85%</span></div>
-          <div class="mini-box"><span class="mini-label" id="lblSideAir">風力 PWM</span><span id="sideAir" class="mini-val num" style="color:var(--cyan)">95%</span></div>
+          <div class="metric"><span>BT</span><strong id="sideBT" class="num">185.0</strong></div>
+          <div class="metric"><span>FIRE</span><strong id="sideGas" class="num">85%</strong></div>
+          <div class="metric"><span>ET</span><strong id="sideET" class="num">205.0</strong></div>
+          <div class="metric"><span>PWM</span><strong id="sideAir" class="num">90%</strong></div>
+          <div class="metric"><span>TGT</span><strong id="sideTarget" class="num">185.0</strong></div>
+          <div class="metric"><span>DROP</span><strong id="sideDrop" class="num">205.5</strong></div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-title"><span id="lblControlPanel">火力與風力控制</span></div>
-        <button id="btnAutoControlToggle" class="btn btn-matcha" style="width:100%;margin-bottom:10px">
-          自動控火/控風: ON
+        <button id="btnAutoControlToggle" class="btn btn-matcha" style="width:100%;margin-top:8px">
+          AUTO PID + FF: ON
         </button>
 
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--vermilion)">
-          <span id="lblFireCtrl">火力調整</span>
-          <span id="sideGasLabel" class="num">85% (4.3)</span>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--vermilion);font-weight:700;margin-top:8px">
+          <span data-i18n="fireAdj">火力</span><span id="sideGasLabel" class="num">85%</span>
         </div>
-        <div class="slider-wrap">
-          <button type="button" class="ctrl-nudge" data-nudge="gas" data-delta="-5">-</button>
+        <div class="slider-row">
+          <button type="button" class="btn" data-nudge="gas" data-delta="-5">-</button>
           <input id="sideGasSlider" type="range" min="0" max="100" step="5" value="85" />
-          <button type="button" class="ctrl-nudge" data-nudge="gas" data-delta="5">+</button>
+          <button type="button" class="btn" data-nudge="gas" data-delta="5">+</button>
         </div>
 
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--cyan);margin-top:10px">
-          <span id="lblFanCtrl">風力 / PWM</span>
-          <span id="sideAirLabel" class="num">95% (4.8)</span>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--cyan);font-weight:700;margin-top:8px">
+          <span data-i18n="fanAdj">風力 PWM</span><span id="sideAirLabel" class="num">90%</span>
         </div>
-        <div class="slider-wrap air">
-          <button type="button" class="ctrl-nudge" data-nudge="air" data-delta="-5">-</button>
-          <input id="sideAirSlider" type="range" min="0" max="100" step="5" value="95" />
-          <button type="button" class="ctrl-nudge" data-nudge="air" data-delta="5">+</button>
+        <div class="slider-row air">
+          <button type="button" class="btn" data-nudge="air" data-delta="-5">-</button>
+          <input id="sideAirSlider" type="range" min="0" max="100" step="5" value="90" />
+          <button type="button" class="btn" data-nudge="air" data-delta="5">+</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span id="lblPhasePanel">階段與發展率 (DTR)</span></div>
-        <div class="phase-row">
-          <span class="phase-tag"><i class="phase-dot" style="background:var(--matcha)"></i><span id="lblDry">脫水期</span></span>
-          <span class="num"><strong id="phaseDryTime">00:00</strong> · <span id="phaseDryPct">0.0%</span></span>
+        <div class="card-title" data-i18n="dtrCard">發展率與安全聯鎖</div>
+        <div class="grid-2">
+          <div class="metric"><span>FC RoR</span><strong id="fcRorRead" class="num">5.5</strong></div>
+          <div class="metric"><span>DTR</span><strong id="dtrRead" class="num">0.0%</strong></div>
         </div>
-        <div class="phase-row">
-          <span class="phase-tag"><i class="phase-dot" style="background:var(--ochre)"></i><span id="lblMaillard">梅納期</span></span>
-          <span class="num"><strong id="phaseMailTime">00:00</strong> · <span id="phaseMailPct">0.0%</span></span>
-        </div>
-        <div class="phase-row">
-          <span class="phase-tag"><i class="phase-dot" style="background:var(--vermilion)"></i><span id="lblDev">發展期 (DTR)</span></span>
-          <span class="num"><strong id="phaseDevTime">00:00</strong> · <span id="phaseDevPct" style="color:var(--vermilion);font-weight:800">0.0%</span></span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span id="lblSafetyPanel">安全聯鎖與警報</span></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span style="font-size:12px;font-weight:600" id="lblAlertCount">警報次數</span>
-          <span id="alertCounterBox" class="badge badge-vermilion num">0</span>
-        </div>
-        <button id="btnClearAlert" class="btn btn-vermilion" style="width:100%;margin-bottom:8px">清除警報</button>
-        <div style="font-size:11px;color:var(--text-muted);line-height:1.5;background:var(--panel-sub);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
-          <div id="lblSafetyCool">冷卻停機門檻：BT ≤ 35.0°C</div>
-          <div id="lblSafetyLimit">超溫聯鎖：265°C 軟體 / 270°C 機械</div>
-          <div id="autoSummary" style="margin-top:5px;color:var(--text);font-weight:600"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5" id="autoSummary"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <span class="tag num" id="alertCounterBox">ALERTS: 0</span>
+          <button id="btnClearAlert" class="btn btn-vermilion" data-i18n="clearAlert">清除</button>
         </div>
       </div>
     </aside>
 
-    <!-- Main Center -->
     <main>
-      <div class="card" style="padding:10px 12px">
-        <div class="legend-bar" id="legendBar">
-          <span><i class="swatch" style="background:var(--vermilion)"></i><span id="legLiveBt">現烘 BT</span></span>
-          <span><i class="swatch" style="background:#9CA3AF"></i><span id="legTarget">目標曲線</span></span>
-          <span><i class="swatch" style="background:var(--indigo)"></i><span id="legRor">瞬時 ROR</span></span>
-          <span><i class="swatch" style="background:#B8C7D6"></i><span id="legTargetRor">目標 ROR</span></span>
-          <span><i class="swatch" style="background:var(--ochre)"></i><span id="legFire">火力 %</span></span>
-          <span><i class="swatch" style="background:var(--cyan)"></i><span id="legFan">風力 PWM %</span></span>
+      <div class="card">
+        <div class="legend">
+          <span><i class="sw" style="background:#C84B31"></i>BT</span>
+          <span><i class="sw" style="background:#94A3B8"></i>TARGET</span>
+          <span><i class="sw" style="background:#6E4C77"></i>RoR</span>
+          <span><i class="sw" style="background:#C58B2A"></i>FIRE</span>
+          <span><i class="sw" style="background:#2B7A8B"></i>PWM</span>
+          <span><i class="dot" style="background:#1F3A52"></i><span data-i18n="mCharge">入豆點</span></span>
+          <span><i class="dot" style="background:#2E6F5E"></i><span data-i18n="mTP">回溫點</span></span>
+          <span><i class="dot" style="background:#C58B2A"></i><span data-i18n="mYellow">轉黃點</span></span>
+          <span><i class="dot" style="background:#C84B31"></i><span data-i18n="mFC">一爆</span></span>
+          <span><i class="dot" style="background:#6E4C77"></i><span data-i18n="mSC">二爆</span></span>
+          <span><i class="dot" style="background:#1C2120"></i><span data-i18n="mDrop">下豆並冷卻</span></span>
         </div>
-        <div class="chart-box">
-          <canvas id="roastCanvas"></canvas>
-        </div>
+        <div class="chart-box"><canvas id="roastCanvas"></canvas></div>
       </div>
 
-      <!-- Live Readout Strip -->
-      <div class="readout-strip">
-        <div class="readout-box">
-          <span class="readout-label" id="lblLiveTime">烘豆時間</span>
-          <span id="liveTime" class="readout-val num">00:00</span>
-        </div>
-        <div class="readout-box">
-          <span class="readout-label" id="lblLiveBT">BT 豆溫 (°C)</span>
-          <span id="liveBT" class="readout-val num" style="color:var(--vermilion)">185.0</span>
-        </div>
-        <div class="readout-box">
-          <span class="readout-label" id="lblLiveROR">瞬時 ROR (°C/m)</span>
-          <span id="liveROR" class="readout-val num" style="color:var(--indigo)">0.0</span>
-        </div>
-        <div class="readout-box">
-          <span class="readout-label" id="lblLiveDiff">曲線溫差 (°C)</span>
-          <span id="liveDiff" class="readout-val num">0.0</span>
-        </div>
-        <div class="readout-box">
-          <span class="readout-label" id="lblLiveDTR">發展率 DTR</span>
-          <span id="liveDTR" class="readout-val num" style="color:var(--matcha)">0.0%</span>
-        </div>
-        <button id="btnCoolStop" class="btn btn-cyan" style="font-size:13px;padding:10px 14px">
-          一鍵冷卻 (35°C)
-        </button>
+      <div class="card readouts">
+        <div class="ro-box"><div class="ro-lbl" data-i18n="time">時間</div><div id="liveTime" class="ro-val num">00:00</div></div>
+        <div class="ro-box"><div class="ro-lbl">BT (°C)</div><div id="liveBT" class="ro-val num" style="color:var(--vermilion)">185.0</div></div>
+        <div class="ro-box"><div class="ro-lbl">RoR</div><div id="liveROR" class="ro-val num" style="color:var(--plum)">0.0</div></div>
+        <div class="ro-box"><div class="ro-lbl" data-i18n="diff">溫差</div><div id="liveDiff" class="ro-val num">0.0</div></div>
+        <button id="btnCoolStop" class="btn btn-cyan" style="height:56px" data-i18n="cool35">冷卻停機 (35°C)</button>
       </div>
 
-      <!-- Action Bar -->
-      <div class="card action-bar">
-        <button id="btnCharge" class="btn btn-primary">入豆</button>
-        <label class="badge" style="gap:5px">
-          <span id="lblChargeTemp">入豆溫</span>
-          <input id="inputChargeTemp" type="number" step="0.5" value="185.0" style="width:62px;padding:2px 5px" />
-        </label>
-        <button id="btnTP" class="btn btn-matcha">回溫點</button>
-        <button id="btnYellow" class="btn btn-ochre">轉黃點</button>
-        <button id="btnFC" class="btn btn-vermilion">一爆</button>
-        <button id="btnSC" class="btn" style="background:#7A3B4E;color:#fff;border-color:#7A3B4E">二爆</button>
-        <button id="btnMark" class="btn">標記點</button>
-        <button id="btnDrop" class="btn btn-primary" style="margin-left:auto">下豆並冷卻</button>
+      <div class="card row">
+        <button id="btnCharge" class="btn btn-primary" data-i18n="mCharge">入豆點</button>
+        <label class="tag">CHARGE <input id="inputChargeTemp" type="number" step="0.5" value="185.0" style="width:62px" /></label>
+        <button id="btnTP" class="btn btn-matcha" data-i18n="mTP">回溫點</button>
+        <button id="btnYellow" class="btn btn-ochre" data-i18n="mYellow">轉黃點</button>
+        <button id="btnFC" class="btn btn-vermilion" data-i18n="mFC">一爆</button>
+        <button id="btnSC" class="btn" style="background:var(--plum);color:#fff" data-i18n="mSC">二爆</button>
+        <button id="btnDrop" class="btn" style="background:var(--ink);color:#fff" data-i18n="mDrop">下豆並冷卻</button>
       </div>
 
-      <!-- Log Card -->
       <div class="card">
         <div class="row" style="margin-bottom:6px">
-          <strong style="font-size:12px" id="lblLogHeader">現烘紀錄 / 通訊日誌</strong>
-          <input id="roastNoteInput" type="text" placeholder="輸入批次備註 / 實測 SCAA..." style="flex:1;min-width:180px" />
-          <button id="btnGenData" class="btn">產生摘要</button>
+          <input id="roastNoteInput" type="text" placeholder="Batch note..." style="flex:1;min-width:160px" />
+          <button id="btnGenData" class="btn" data-i18n="summary">摘要</button>
         </div>
-        <div id="statusMsgBar" style="font-size:12px;font-weight:600;color:var(--indigo);margin-bottom:6px"></div>
-        <textarea id="logBox" readonly></textarea>
+        <textarea id="logBox" readonly>RFB-1KG ready: FC RoR 5.0-6.0 C/min, DTR cap 20.0%, 35C auto-stop.</textarea>
       </div>
     </main>
   </div>
 
-  <!-- Params Modal -->
   <div id="paramsModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="lblParamsTitle">曲線與自動控制參數</h3>
-      <div class="modal-field"><span id="lblParamRor">ROR 平滑視窗 (秒)</span><input id="paramRorWindow" type="number" min="5" max="60" value="30" style="width:80px" /></div>
-      <div class="modal-field"><span id="lblParamFc">一爆警戒溫度 (°C)</span><input id="paramFcTemp" type="number" min="180" max="215" value="196" style="width:80px" /></div>
-      <div class="modal-field"><span id="lblParamMaxMin">最大時間 (分)</span><input id="paramMaxMin" type="number" min="10" max="25" value="15" style="width:80px" /></div>
-      <div class="modal-field"><span id="lblParamWs">ESP32 WS 位址</span><input id="paramWsUrl" type="text" value="ws://192.168.4.1:81" style="width:180px" /></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
-        <button id="btnCloseModal" class="btn">取消</button>
-        <button id="btnSaveParams" class="btn btn-matcha">儲存</button>
+      <h3 style="margin:0 0 10px" data-i18n="params">參數設定</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <label style="display:flex;justify-content:space-between">RoR Window (s) <input id="paramRorWindow" type="number" value="30" style="width:80px" /></label>
+        <label style="display:flex;justify-content:space-between">Max Time (min) <input id="paramMaxMin" type="number" value="15" style="width:80px" /></label>
+        <label style="display:flex;justify-content:space-between">WebSocket URL <input id="paramWsUrl" type="text" value="ws://192.168.4.1:81" style="width:180px" /></label>
       </div>
-    </div>
-  </div>
-
-  <!-- Generic / Completion Summary Modal -->
-  <div id="msgModal" class="modal-backdrop">
-    <div class="modal">
-      <h3 id="msgModalTitle">系統訊息</h3>
-      <div id="msgModalContent"></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:14px">
-        <button id="btnCloseMsgModal" class="btn btn-primary">確定</button>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        <button id="btnCloseModal" class="btn">Cancel</button>
+        <button id="btnSaveParams" class="btn btn-matcha">Save</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ================= 1. Multi-Language Dictionary (繁中 / EN / VI) =================
     const I18N = {
       zh: {
-        docTitle: 'RFB-1KG ESP32-S3 全自動烘豆控制台',
-        title: 'RFB-1KG ESP32-S3 全自動烘豆控制台',
-        subtitle: '1kg 旋轉流化床・離線資料驅動・前饋 + PID 曲線追蹤',
-        statusLabel: '狀態',
-        stateLabel: '流程',
-        dataLabel: '數據量',
-        connNone: '未連線',
-        connWs: 'WS 已連線',
-        connWsOff: 'WS 已斷線',
-        connUsb: 'USB 已連線',
-        connSim: '模擬中',
-        btnAutoStart: '一鍵全自動烘焙',
-        targetScaa: '目標 SCAA',
-        advicePrefix: '建議',
-        btnConnectWs: '連線 ESP32-S3 (WS)',
-        btnConnectUsb: '配對 USB (115200)',
-        btnSimStart: '啟動模擬烘豆',
-        btnSimStop: '停止模擬烘豆',
-        btnImport: '匯入 CSV/JSON',
-        btnExportBeans: '匯出 beans.csv',
-        btnSaveCurve: '儲存曲線',
-        btnParams: '參數設定',
-        telemetry: '即時遙測',
-        sideBT: '豆溫 BT',
-        sideET: '進風 ET',
-        sideTarget: '目標 BT',
-        sideDrop: '下豆溫',
-        sideGas: '火力輸出',
-        sideAir: '風力 PWM',
-        controlPanel: '火力與風力控制',
-        autoOn: '自動控火/控風: ON (前饋+PID)',
-        autoOff: '自動控火/控風: OFF (手動覆寫)',
-        fireCtrl: '火力調整',
-        fanCtrl: '風力 / PWM',
-        phasePanel: '階段與發展率 (DTR)',
-        dry: '脫水期',
-        maillard: '梅納期',
-        dev: '發展期 (DTR)',
-        safetyPanel: '安全聯鎖與警報',
-        alertCount: '警報次數',
-        clearAlert: '清除警報',
-        safetyCool: '冷卻停機門檻：BT ≤ 35.0°C',
-        safetyLimit: '超溫聯鎖：265°C 軟體 / 270°C 機械',
-        legLiveBt: '現烘 BT',
-        legTarget: '目標曲線',
-        legRor: '瞬時 ROR',
-        legTargetRor: '目標 ROR',
-        legFire: '火力 %',
-        legFan: '風力 PWM %',
-        liveTime: '烘豆時間',
-        liveBT: 'BT 豆溫 (°C)',
-        liveROR: '瞬時 ROR (°C/m)',
-        liveDiff: '曲線溫差 (°C)',
-        liveDTR: '發展率 DTR',
-        btnCoolStop: '一鍵冷卻 (35°C)',
-        btnCharge: '入豆',
-        chargeTemp: '入豆溫',
-        btnTP: '回溫點',
-        btnYellow: '轉黃點',
-        btnFC: '一爆',
-        btnSC: '二爆',
-        btnMark: '標記點',
-        btnDrop: '下豆並冷卻',
-        logHeader: '現烘紀錄 / 通訊日誌',
-        notePlaceholder: '輸入批次備註 / 實測 SCAA...',
-        btnGenData: '產生摘要',
-        paramsTitle: '曲線與自動控制參數',
-        paramRor: 'ROR 平滑視窗 (秒)',
-        paramFc: '一爆警戒溫度 (°C)',
-        paramMaxMin: '最大時間 (分)',
-        paramWs: 'ESP32 WS 位址',
-        cancel: '取消',
-        save: '儲存',
-        ok: '確定',
-        minUnit: '分',
-        axisTemp: '溫度 (°C)',
-        axisRight: 'ROR / %',
-        mCharge: '入豆點',
-        mTP: '回溫點',
-        mYellow: '轉黃點',
-        mFC: '一爆',
-        mSC: '二爆',
-        mDrop: '下豆冷卻',
-        mMark: '標記點',
-        readyMsg: '系統就緒：20 筆豆種曲線、指數吸熱 TP、前饋+PID (15s 前瞻) 與自動 DTR 計算。',
-        doneTitle: '烘焙完成報告',
-        doneTotal: '總時間',
-        doneDtr: '發展率 DTR',
-        doneDropBt: '下豆溫度',
-        doneFcTime: '一爆時間',
-        doneNote: '冷卻至 35.0°C 已自動停機。',
-        noDataTitle: '無資料',
-        noDataBody: '目前沒有可匯出的曲線數據。',
-        summaryPrefix: '摘要',
-        beanLabel: '豆種',
-        scaaLabel: 'SCAA',
-        chargeShort: '入豆',
-        dropShort: '下豆',
-        tpShort: 'TP',
-        noteShort: '備註',
-        none: '無',
-        levelMap: {
-          'Ultra-Light': '極淺焙',
-          'Light': '淺焙',
-          'Light-Medium': '淺中焙',
-          'Medium': '中焙',
-          'Medium-Dark': '中深焙',
-          'Dark': '深焙'
-        }
+        autoStart: '一鍵全自動烘焙', importCsv: '匯入曲線', exportBeans: '匯出 beans.csv',
+        saveRoast: '儲存紀錄', params: '參數', connectWs: '連線 WS', connectUsb: 'USB 115200',
+        simToggle: '模擬烘豆', telemetry: '即時測溫與執行器', fireAdj: '火力', fanAdj: '風力 PWM',
+        dtrCard: '發展率與安全聯鎖', clearAlert: '清除', time: '時間', diff: '溫差', cool35: '冷卻停機 (35°C)',
+        summary: '摘要', mCharge: '入豆點', mTP: '回溫點', mYellow: '轉黃點', mFC: '一爆', mSC: '二爆', mDrop: '下豆並冷卻'
       },
       en: {
-        docTitle: 'RFB-1KG ESP32-S3 Automated Roaster Console',
-        title: 'RFB-1KG ESP32-S3 Roaster Console',
-        subtitle: '1kg Fluidized Bed · Offline Data-Driven · Feedforward + PID',
-        statusLabel: 'Status',
-        stateLabel: 'State',
-        dataLabel: 'Points',
-        connNone: 'Offline',
-        connWs: 'WS Connected',
-        connWsOff: 'WS Disconnected',
-        connUsb: 'USB Connected',
-        connSim: 'Simulating',
-        btnAutoStart: 'Auto Roast Start',
-        targetScaa: 'Target SCAA',
-        advicePrefix: 'Rec',
-        btnConnectWs: 'Connect ESP32 (WS)',
-        btnConnectUsb: 'Pair USB (115200)',
-        btnSimStart: 'Start Sim Roast',
-        btnSimStop: 'Stop Sim Roast',
-        btnImport: 'Import CSV/JSON',
-        btnExportBeans: 'Export beans.csv',
-        btnSaveCurve: 'Save Curve',
-        btnParams: 'Settings',
-        telemetry: 'Live Telemetry',
-        sideBT: 'Bean BT',
-        sideET: 'Inlet ET',
-        sideTarget: 'Target BT',
-        sideDrop: 'Drop BT',
-        sideGas: 'Fire Output',
-        sideAir: 'Fan PWM',
-        controlPanel: 'Fire & Fan Control',
-        autoOn: 'Auto Fire/Fan: ON (FF+PID)',
-        autoOff: 'Auto Fire/Fan: OFF (Manual)',
-        fireCtrl: 'Fire Power',
-        fanCtrl: 'Fan / PWM',
-        phasePanel: 'Phases & DTR',
-        dry: 'Drying',
-        maillard: 'Maillard',
-        dev: 'Development (DTR)',
-        safetyPanel: 'Safety & Alerts',
-        alertCount: 'Alert Count',
-        clearAlert: 'Clear Alerts',
-        safetyCool: 'Auto Cool Stop: BT ≤ 35.0°C',
-        safetyLimit: 'Overtemp Cut: 265°C SW / 270°C HW',
-        legLiveBt: 'Live BT',
-        legTarget: 'Target Curve',
-        legRor: 'Live ROR',
-        legTargetRor: 'Target ROR',
-        legFire: 'Fire %',
-        legFan: 'Fan PWM %',
-        liveTime: 'Roast Time',
-        liveBT: 'BT Temp (°C)',
-        liveROR: 'Live ROR (°C/m)',
-        liveDiff: 'Curve Delta (°C)',
-        liveDTR: 'DTR Ratio',
-        btnCoolStop: 'Cool Stop (35°C)',
-        btnCharge: 'Charge',
-        chargeTemp: 'Charge °C',
-        btnTP: 'Turning Pt',
-        btnYellow: 'Yellowing',
-        btnFC: '1st Crack',
-        btnSC: '2nd Crack',
-        btnMark: 'Mark',
-        btnDrop: 'Drop & Cool',
-        logHeader: 'Roast Log / Telemetry',
-        notePlaceholder: 'Enter batch note / measured SCAA...',
-        btnGenData: 'Summary',
-        paramsTitle: 'Curve & Control Parameters',
-        paramRor: 'ROR Window (sec)',
-        paramFc: 'FC Alert Temp (°C)',
-        paramMaxMin: 'Max Time (min)',
-        paramWs: 'ESP32 WS URL',
-        cancel: 'Cancel',
-        save: 'Save',
-        ok: 'OK',
-        minUnit: 'm',
-        axisTemp: 'Temp (°C)',
-        axisRight: 'ROR / %',
-        mCharge: 'Charge',
-        mTP: 'TP',
-        mYellow: 'Yellowing',
-        mFC: '1st Crack',
-        mSC: '2nd Crack',
-        mDrop: 'Drop & Cool',
-        mMark: 'Mark',
-        readyMsg: 'System ready: 20 bean profiles, exponential TP model, FF+PID (15s lookahead), auto DTR.',
-        doneTitle: 'Roast Complete Summary',
-        doneTotal: 'Total Time',
-        doneDtr: 'Dev Ratio (DTR)',
-        doneDropBt: 'Drop Temp',
-        doneFcTime: '1st Crack',
-        doneNote: 'Cooled to 35.0°C and automatically stopped.',
-        noDataTitle: 'No Data',
-        noDataBody: 'No curve data available to export yet.',
-        summaryPrefix: 'Summary',
-        beanLabel: 'Bean',
-        scaaLabel: 'SCAA',
-        chargeShort: 'Charge',
-        dropShort: 'Drop',
-        tpShort: 'TP',
-        noteShort: 'Note',
-        none: 'None',
-        levelMap: {
-          'Ultra-Light': 'Ultra-Light',
-          'Light': 'Light',
-          'Light-Medium': 'Light-Med',
-          'Medium': 'Medium',
-          'Medium-Dark': 'Med-Dark',
-          'Dark': 'Dark'
-        }
+        autoStart: 'Auto Roast', importCsv: 'Import Curve', exportBeans: 'Export beans.csv',
+        saveRoast: 'Save Log', params: 'Params', connectWs: 'Connect WS', connectUsb: 'USB 115200',
+        simToggle: 'Simulate', telemetry: 'Telemetry & Actuators', fireAdj: 'Heater', fanAdj: 'Fan PWM',
+        dtrCard: 'DTR & Safety Interlocks', clearAlert: 'Clear', time: 'Time', diff: 'Delta', cool35: 'Cool Stop (35°C)',
+        summary: 'Summary', mCharge: 'Charge', mTP: 'TP', mYellow: 'Yellowing', mFC: 'First Crack', mSC: 'Second Crack', mDrop: 'Drop & Cool'
       },
       vi: {
-        docTitle: 'Bảng điều khiển máy rang RFB-1KG ESP32-S3',
-        title: 'Bảng điều khiển RFB-1KG ESP32-S3',
-        subtitle: 'Tầng sôi 1kg · Dữ liệu ngoại tuyến · Feedforward + PID',
-        statusLabel: 'Trạng thái',
-        stateLabel: 'Quy trình',
-        dataLabel: 'Điểm DL',
-        connNone: 'Chưa kết nối',
-        connWs: 'Đã nối WS',
-        connWsOff: 'Mất kết nối WS',
-        connUsb: 'Đã nối USB',
-        connSim: 'Đang mô phỏng',
-        btnAutoStart: 'Rang tự động',
-        targetScaa: 'SCAA mục tiêu',
-        advicePrefix: 'Đề xuất',
-        btnConnectWs: 'Kết nối ESP32 (WS)',
-        btnConnectUsb: 'Ghép USB (115200)',
-        btnSimStart: 'Bắt đầu mô phỏng',
-        btnSimStop: 'Dừng mô phỏng',
-        btnImport: 'Nhập CSV/JSON',
-        btnExportBeans: 'Xuất beans.csv',
-        btnSaveCurve: 'Lưu đường cong',
-        btnParams: 'Cài đặt',
-        telemetry: 'Thông số trực tiếp',
-        sideBT: 'Nhiệt hạt BT',
-        sideET: 'Nhiệt gió ET',
-        sideTarget: 'BT mục tiêu',
-        sideDrop: 'Nhiệt xả',
-        sideGas: 'Công suất nhiệt',
-        sideAir: 'Gió PWM',
-        controlPanel: 'Điều khiển nhiệt & gió',
-        autoOn: 'Tự động nhiệt/gió: ON (FF+PID)',
-        autoOff: 'Tự động nhiệt/gió: OFF (Thủ công)',
-        fireCtrl: 'Điều chỉnh nhiệt',
-        fanCtrl: 'Gió / PWM',
-        phasePanel: 'Giai đoạn & DTR',
-        dry: 'Giai đoạn sấy',
-        maillard: 'Maillard',
-        dev: 'Phát triển (DTR)',
-        safetyPanel: 'An toàn & Cảnh báo',
-        alertCount: 'Số cảnh báo',
-        clearAlert: 'Xóa cảnh báo',
-        safetyCool: 'Tự dừng làm nguội: BT ≤ 35.0°C',
-        safetyLimit: 'Quá nhiệt: 265°C PM / 270°C Cơ',
-        legLiveBt: 'BT thực tế',
-        legTarget: 'Đường mục tiêu',
-        legRor: 'ROR thực tế',
-        legTargetRor: 'ROR mục tiêu',
-        legFire: 'Nhiệt %',
-        legFan: 'Gió PWM %',
-        liveTime: 'Thời gian rang',
-        liveBT: 'Nhiệt hạt BT (°C)',
-        liveROR: 'ROR (°C/phút)',
-        liveDiff: 'Lệch nhiệt (°C)',
-        liveDTR: 'Tỷ lệ DTR',
-        btnCoolStop: 'Làm nguội (35°C)',
-        btnCharge: 'Vào hạt',
-        chargeTemp: 'Nhiệt vào',
-        btnTP: 'Hồi nhiệt',
-        btnYellow: 'Chuyển vàng',
-        btnFC: 'Nổ 1',
-        btnSC: 'Nổ 2',
-        btnMark: 'Đánh dấu',
-        btnDrop: 'Xả & Làm nguội',
-        logHeader: 'Nhật ký rang / Giao tiếp',
-        notePlaceholder: 'Nhập ghi chú mẻ / SCAA thực tế...',
-        btnGenData: 'Tóm tắt',
-        paramsTitle: 'Cài đặt đường cong & PID',
-        paramRor: 'Cửa sổ ROR (giây)',
-        paramFc: 'Cảnh báo Nổ 1 (°C)',
-        paramMaxMin: 'Thời gian tối đa (phút)',
-        paramWs: 'Địa chỉ ESP32 WS',
-        cancel: 'Hủy',
-        save: 'Lưu',
-        ok: 'Xác nhận',
-        minUnit: 'p',
-        axisTemp: 'Nhiệt (°C)',
-        axisRight: 'ROR / %',
-        mCharge: 'Điểm vào hạt',
-        mTP: 'Điểm hồi nhiệt',
-        mYellow: 'Điểm chuyển vàng',
-        mFC: 'Nổ 1',
-        mSC: 'Nổ 2',
-        mDrop: 'Xả hạt & Làm nguội',
-        mMark: 'Đánh dấu',
-        readyMsg: 'Sẵn sàng: 20 cấu hình hạt, mô hình TP mũ, FF+PID (nhìn trước 15s) và tự tính DTR.',
-        doneTitle: 'Báo cáo hoàn tất mẻ rang',
-        doneTotal: 'Tổng thời gian',
-        doneDtr: 'Tỷ lệ phát triển (DTR)',
-        doneDropBt: 'Nhiệt xả hạt',
-        doneFcTime: 'Thời điểm Nổ 1',
-        doneNote: 'Đã làm nguội đến 35.0°C và tự động dừng.',
-        noDataTitle: 'Không có dữ liệu',
-        noDataBody: 'Chưa có dữ liệu đường cong để xuất.',
-        summaryPrefix: 'Tóm tắt',
-        beanLabel: 'Loại hạt',
-        scaaLabel: 'SCAA',
-        chargeShort: 'Vào hạt',
-        dropShort: 'Xả',
-        tpShort: 'TP',
-        noteShort: 'Ghi chú',
-        none: 'Không',
-        levelMap: {
-          'Ultra-Light': 'Siêu sáng',
-          'Light': 'Sáng',
-          'Light-Medium': 'Sáng vừa',
-          'Medium': 'Vừa',
-          'Medium-Dark': 'Vừa đậm',
-          'Dark': 'Đậm'
-        }
+        autoStart: 'Rang Tự Động', importCsv: 'Nhập Curve', exportBeans: 'Xuất beans.csv',
+        saveRoast: 'Lưu Nhật Ký', params: 'Tham Số', connectWs: 'Kết Nối WS', connectUsb: 'USB 115200',
+        simToggle: 'Mô Phỏng', telemetry: 'Cảm Biến & Cơ Cấu', fireAdj: 'Nhiệt', fanAdj: 'Quạt PWM',
+        dtrCard: 'DTR & Khóa An Toàn', clearAlert: 'Xóa', time: 'Thời Gian', diff: 'Chênh Lệch', cool35: 'Làm Mát (35°C)',
+        summary: 'Tóm Tắt', mCharge: 'Nạp Hạt', mTP: 'Điểm Hồi', mYellow: 'Chuyển Vàng', mFC: 'Nổ Lần 1', mSC: 'Nổ Lần 2', mDrop: 'Xả & Làm Mát'
       }
     };
 
-    let currentLang = localStorage.getItem('rfb_lang') || 'zh';
-    if (!I18N[currentLang]) currentLang = 'zh';
-    const t = (k) => (I18N[currentLang] && I18N[currentLang][k]) || I18N.zh[k] || k;
-    const tLevel = (lv) => (I18N[currentLang].levelMap && I18N[currentLang].levelMap[lv]) || lv;
-
-    // ================= 2. 20 Built-in Coffee Bean Profiles =================
     const BEAN_DB = {
-      VN_DL_AR:     { name: 'Đà Lạt Arabica S16',      region: 'Vietnam / Washed',        level: 'Light-Medium', scaa: 68, charge: 185.0, tp: 96.0,  tpSec: 75, drop: 205.5, totalSec: 570 },
-      VN_BL_RB:     { name: 'Bảo Lộc Robusta S16',      region: 'Vietnam / Honey',         level: 'Medium-Dark',  scaa: 48, charge: 190.0, tp: 102.0, tpSec: 80, drop: 212.0, totalSec: 630 },
-      VN_CD_BR:     { name: 'Cầu Đất Bourbon',          region: 'Vietnam / Natural',       level: 'Light',        scaa: 73, charge: 184.0, tp: 94.0,  tpSec: 72, drop: 202.5, totalSec: 540 },
-      VN_SL_TP:     { name: 'Sơn La Typica',            region: 'Vietnam / Washed',        level: 'Light-Medium', scaa: 67, charge: 183.0, tp: 95.0,  tpSec: 74, drop: 205.0, totalSec: 565 },
-      VN_BLEND_B2B: { name: 'Viebucks B2B Espresso',   region: 'Blend / Arabica+Robusta', level: 'Dark',         scaa: 38, charge: 198.0, tp: 108.0, tpSec: 85, drop: 219.5, totalSec: 690 },
-      ET_BISALA:    { name: 'Guji Bisala G1',           region: 'Ethiopia / Washed',       level: 'Light',        scaa: 76, charge: 186.0, tp: 93.0,  tpSec: 70, drop: 201.5, totalSec: 535 },
-      ET_WORKA:     { name: 'Gedeb Worka Sakaro',       region: 'Ethiopia / Natural',      level: 'Light',        scaa: 72, charge: 182.0, tp: 94.0,  tpSec: 72, drop: 203.0, totalSec: 550 },
-      ET_HAMBELA:   { name: 'Hambela Wamena',           region: 'Ethiopia / Anaerobic',    level: 'Light-Medium', scaa: 69, charge: 180.0, tp: 92.0,  tpSec: 73, drop: 204.0, totalSec: 560 },
-      CO_HUILA:     { name: 'Huila Pink Bourbon',       region: 'Colombia / Washed',       level: 'Light',        scaa: 74, charge: 185.0, tp: 94.0,  tpSec: 71, drop: 202.0, totalSec: 545 },
-      CO_TOLIMA:    { name: 'Tolima Castillo',          region: 'Colombia / Honey',        level: 'Medium',       scaa: 58, charge: 189.0, tp: 99.0,  tpSec: 78, drop: 208.5, totalSec: 600 },
-      CO_CAUCA:     { name: 'Cauca EA Decaf',           region: 'Colombia / Sugarcane',    level: 'Medium',       scaa: 56, charge: 182.0, tp: 97.0,  tpSec: 76, drop: 207.5, totalSec: 585 },
-      PA_BOQUETE:   { name: 'Boquete Geisha',           region: 'Panama / Washed',         level: 'Ultra-Light',  scaa: 82, charge: 187.0, tp: 91.0,  tpSec: 68, drop: 198.5, totalSec: 515 },
-      KE_NYERI:     { name: 'Nyeri AA SL28/SL34',       region: 'Kenya / Washed',          level: 'Light',        scaa: 75, charge: 186.0, tp: 93.0,  tpSec: 70, drop: 202.0, totalSec: 540 },
-      GT_ANTIGUA:   { name: 'Antigua Bourbon',          region: 'Guatemala / Washed',      level: 'Medium',       scaa: 60, charge: 188.0, tp: 98.0,  tpSec: 77, drop: 207.0, totalSec: 595 },
-      GT_HUEHUE:    { name: 'Huehuetenango Catuai',      region: 'Guatemala / Honey',       level: 'Light-Medium', scaa: 66, charge: 185.0, tp: 96.0,  tpSec: 75, drop: 205.0, totalSec: 575 },
-      BR_MOGIANA:   { name: 'Mogiana Cerrado',          region: 'Brazil / Pulped Nat.',    level: 'Medium',       scaa: 54, charge: 191.0, tp: 100.0, tpSec: 79, drop: 210.0, totalSec: 610 },
-      BR_SUL:       { name: 'Sul de Minas Peaberry',    region: 'Brazil / Natural',        level: 'Medium-Dark',  scaa: 49, charge: 192.0, tp: 102.0, tpSec: 81, drop: 213.0, totalSec: 635 },
-      CR_TARRAZU:   { name: 'Tarrazú Black Honey',      region: 'Costa Rica / Black Honey',level: 'Light-Medium', scaa: 65, charge: 183.0, tp: 95.0,  tpSec: 74, drop: 204.5, totalSec: 570 },
-      ID_GAYO:      { name: 'Aceh Gayo Wet-Hulled',     region: 'Sumatra / Wet-Hulled',    level: 'Medium-Dark',  scaa: 46, charge: 194.0, tp: 104.0, tpSec: 83, drop: 215.5, totalSec: 655 },
-      SV_SANTA:     { name: 'Santa Ana Pacamara',       region: 'El Salvador / Natural',   level: 'Light-Medium', scaa: 64, charge: 184.0, tp: 95.0,  tpSec: 74, drop: 205.5, totalSec: 575 }
+      VN_DL_AR:     { name: 'Da Lat Arabica S16',     region: 'Vietnam / Washed',        level: 'Light-Medium', scaa: 68, charge: 185.0, tp: 96.0,  tpSec: 75,  fcC: 196.5, fcSec: 472, fcRor: 5.5, drop: 205.5, totalSec: 570, dtr: 0.172, prefix: 'vn_dl_ar' },
+      VN_BL_RB:     { name: 'Bao Loc Robusta S16',     region: 'Vietnam / Honey',         level: 'Medium-Dark',  scaa: 48, charge: 190.0, tp: 102.0, tpSec: 80,  fcC: 201.5, fcSec: 510, fcRor: 5.8, drop: 212.0, totalSec: 630, dtr: 0.190, prefix: 'vn_bl_rb' },
+      VN_CD_BR:     { name: 'Cau Dat Bourbon',         region: 'Vietnam / Natural',       level: 'Light',        scaa: 73, charge: 184.0, tp: 94.0,  tpSec: 72,  fcC: 194.5, fcSec: 455, fcRor: 5.2, drop: 202.5, totalSec: 540, dtr: 0.157, prefix: 'vn_cd_br' },
+      VN_SL_TP:     { name: 'Son La Typica',           region: 'Vietnam / Washed',        level: 'Light-Medium', scaa: 67, charge: 183.0, tp: 95.0,  tpSec: 74,  fcC: 196.0, fcSec: 468, fcRor: 5.5, drop: 205.0, totalSec: 565, dtr: 0.172, prefix: 'vn_sl_tp' },
+      VN_BLEND_B2B: { name: 'Viebucks B2B Espresso',  region: 'Blend / Arabica+Robusta', level: 'Dark',         scaa: 38, charge: 198.0, tp: 108.0, tpSec: 85,  fcC: 206.5, fcSec: 555, fcRor: 6.0, drop: 219.5, totalSec: 690, dtr: 0.196, prefix: 'vn_b2b_esp' },
+      ET_BISALA:    { name: 'Guji Bisala G1',          region: 'Ethiopia / Washed',       level: 'Light',        scaa: 76, charge: 186.0, tp: 93.0,  tpSec: 70,  fcC: 194.0, fcSec: 455, fcRor: 5.1, drop: 201.5, totalSec: 535, dtr: 0.150, prefix: 'et_bisala' },
+      ET_WORKA:     { name: 'Gedeb Worka Sakaro',      region: 'Ethiopia / Natural',      level: 'Light',        scaa: 72, charge: 182.0, tp: 94.0,  tpSec: 72,  fcC: 194.5, fcSec: 462, fcRor: 5.2, drop: 203.0, totalSec: 550, dtr: 0.160, prefix: 'et_worka' },
+      ET_HAMBELA:   { name: 'Hambela Wamena',          region: 'Ethiopia / Anaerobic',    level: 'Light-Medium', scaa: 69, charge: 180.0, tp: 92.0,  tpSec: 73,  fcC: 195.5, fcSec: 468, fcRor: 5.4, drop: 204.0, totalSec: 560, dtr: 0.164, prefix: 'et_hambela' },
+      CO_HUILA:     { name: 'Huila Pink Bourbon',      region: 'Colombia / Washed',       level: 'Light',        scaa: 74, charge: 185.0, tp: 94.0,  tpSec: 71,  fcC: 194.5, fcSec: 460, fcRor: 5.2, drop: 202.0, totalSec: 545, dtr: 0.156, prefix: 'co_huila' },
+      CO_TOLIMA:    { name: 'Tolima Castillo',         region: 'Colombia / Honey',        level: 'Medium',       scaa: 58, charge: 189.0, tp: 99.0,  tpSec: 78,  fcC: 198.5, fcSec: 490, fcRor: 5.6, drop: 208.5, totalSec: 600, dtr: 0.183, prefix: 'co_tolima' },
+      CO_CAUCA:     { name: 'Cauca EA Decaf',          region: 'Colombia / Sugarcane',    level: 'Medium',       scaa: 56, charge: 182.0, tp: 97.0,  tpSec: 76,  fcC: 197.5, fcSec: 478, fcRor: 5.6, drop: 207.5, totalSec: 585, dtr: 0.183, prefix: 'co_cauca' },
+      PA_BOQUETE:   { name: 'Boquete Geisha',          region: 'Panama / Washed',         level: 'Ultra-Light',  scaa: 82, charge: 187.0, tp: 91.0,  tpSec: 68,  fcC: 191.5, fcSec: 443, fcRor: 5.0, drop: 198.5, totalSec: 515, dtr: 0.140, prefix: 'pa_boquete' },
+      KE_NYERI:     { name: 'Nyeri AA SL28/SL34',      region: 'Kenya / Washed',          level: 'Light',        scaa: 75, charge: 186.0, tp: 93.0,  tpSec: 70,  fcC: 194.0, fcSec: 456, fcRor: 5.2, drop: 202.0, totalSec: 540, dtr: 0.156, prefix: 'ke_nyeri' },
+      GT_ANTIGUA:   { name: 'Antigua Bourbon',         region: 'Guatemala / Washed',      level: 'Medium',       scaa: 60, charge: 188.0, tp: 98.0,  tpSec: 77,  fcC: 197.5, fcSec: 488, fcRor: 5.5, drop: 207.0, totalSec: 595, dtr: 0.180, prefix: 'gt_antigua' },
+      GT_HUEHUE:    { name: 'Huehuetenango Catuai',     region: 'Guatemala / Honey',       level: 'Light-Medium', scaa: 66, charge: 185.0, tp: 96.0,  tpSec: 75,  fcC: 196.0, fcSec: 476, fcRor: 5.5, drop: 205.0, totalSec: 575, dtr: 0.172, prefix: 'gt_huehue' },
+      BR_MOGIANA:   { name: 'Mogiana Cerrado',         region: 'Brazil / Pulped Nat.',    level: 'Medium',       scaa: 54, charge: 191.0, tp: 100.0, tpSec: 79,  fcC: 199.5, fcSec: 497, fcRor: 5.7, drop: 210.0, totalSec: 610, dtr: 0.185, prefix: 'br_mogiana' },
+      BR_SUL:       { name: 'Sul de Minas Peaberry',   region: 'Brazil / Natural',        level: 'Medium-Dark',  scaa: 49, charge: 192.0, tp: 102.0, tpSec: 81,  fcC: 202.0, fcSec: 514, fcRor: 5.8, drop: 213.0, totalSec: 635, dtr: 0.191, prefix: 'br_sul' },
+      CR_TARRAZU:   { name: 'Tarrazu Black Honey',     region: 'Costa Rica / Black Honey',level: 'Light-Medium', scaa: 65, charge: 183.0, tp: 95.0,  tpSec: 74,  fcC: 195.5, fcSec: 472, fcRor: 5.4, drop: 204.5, totalSec: 570, dtr: 0.172, prefix: 'cr_tarrazu' },
+      ID_GAYO:      { name: 'Aceh Gayo Wet-Hulled',    region: 'Sumatra / Wet-Hulled',    level: 'Medium-Dark',  scaa: 46, charge: 194.0, tp: 104.0, tpSec: 83,  fcC: 203.5, fcSec: 528, fcRor: 5.9, drop: 215.5, totalSec: 655, dtr: 0.194, prefix: 'id_gayo' },
+      SV_SANTA:     { name: 'Santa Ana Pacamara',      region: 'El Salvador / Natural',   level: 'Light-Medium', scaa: 64, charge: 184.0, tp: 95.0,  tpSec: 74,  fcC: 196.5, fcSec: 475, fcRor: 5.5, drop: 205.5, totalSec: 575, dtr: 0.174, prefix: 'sv_santa' }
     };
 
-    // ================= 3. Physics Curve & ROR =================
-    function buildPhysicalCurve(bean) {
-      const { charge, tp, tpSec, drop, totalSec } = bean;
-      const mid = (tp + drop) * 0.56;
-      const fc = drop - 8.5;
-      const tMid = Math.round(totalSec * 0.45);
-      const tFc = Math.round(totalSec * 0.80);
+    const state = {
+      lang: localStorage.getItem('rfb_lang') || 'zh',
+      mode: 'none', running: false, autoControl: true, machineState: 'IDLE',
+      speed: 1, timerId: null, ws: null, wsUrl: 'ws://192.168.4.1:81', serialPort: null,
+      elapsedSec: 0, bt: 185.0, et: 205.0, targetBt: 185.0, dropBt: 205.5,
+      gas: 85, air: 90, ror: 0.0, pidIntegral: 0, prevPidErr: 0, lastCmdSendMs: 0, alertCount: 0,
+      events: { charge: 0, tp: null, yellow: null, fc: null, sc: null, drop: null },
+      params: { rorWindow: 30, maxMin: 15 },
+      liveCurve: [], liveRorCurve: [], liveGasCurve: [], liveAirCurve: [], liveGasLog: [], liveAirLog: [],
+      sampleCurve: [], sampleRorCurve: [], sampleMarkers: [], markers: []
+    };
+
+    function applyLang() {
+      const dict = I18N[state.lang] || I18N.zh;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
+      localStorage.setItem('rfb_lang', state.lang);
+    }
+
+    function buildCurve(bean) {
+      const { charge, tp, tpSec, fcC, fcSec, drop, totalSec } = bean;
+      const ySec = Math.round(tpSec + (fcSec - tpSec) * 0.45);
+      const yC = tp + (fcC - tp) * 0.58;
       const pts = [];
-      for (let tSec = 0; tSec <= totalSec; tSec += 15) {
+      for (let t = 0; t <= totalSec; t += 15) {
         let y;
-        if (tSec <= tpSec) {
-          const k = tSec / Math.max(1, tpSec);
-          y = tp + (charge - tp) * Math.exp(-3.4 * k);
-        } else if (tSec <= tMid) {
-          const k = (tSec - tpSec) / Math.max(1, tMid - tpSec);
-          y = tp + (mid - tp) * Math.pow(k, 0.92);
-        } else if (tSec <= tFc) {
-          const k = (tSec - tMid) / Math.max(1, tFc - tMid);
-          y = mid + (fc - mid) * k;
-        } else {
-          const k = (tSec - tFc) / Math.max(1, totalSec - tFc);
-          y = fc + (drop - fc) * k;
-        }
-        pts.push({ x: tSec, y: Number(y.toFixed(1)) });
+        if (t <= tpSec) y = tp + (charge - tp) * Math.exp(-3.4 * (t / Math.max(1, tpSec)));
+        else if (t <= ySec) y = tp + (yC - tp) * ((t - tpSec) / Math.max(1, ySec - tpSec));
+        else if (t <= fcSec) y = yC + (fcC - yC) * ((t - ySec) / Math.max(1, fcSec - ySec));
+        else y = fcC + (drop - fcC) * ((t - fcSec) / Math.max(1, totalSec - fcSec));
+        pts.push({ x: t, y: Number(y.toFixed(1)) });
       }
       return pts;
     }
 
-    function computeRorSeries(pts, winSec = 30) {
+    function computeRor(pts, win = 30) {
       return pts.map((p, i) => {
         let j = i;
-        while (j > 0 && p.x - pts[j].x < winSec) j--;
-        const dtMin = (p.x - pts[j].x) / 60;
-        if (dtMin <= 0.05) return { x: p.x, y: 0 };
-        const ror = (p.y - pts[j].y) / dtMin;
-        return { x: p.x, y: Number(Math.max(-15, Math.min(24, ror)).toFixed(1)) };
+        while (j > 0 && p.x - pts[j].x < win) j--;
+        const dt = (p.x - pts[j].x) / 60;
+        if (dt <= 0.05) return { x: p.x, y: 0 };
+        return { x: p.x, y: Number(Math.max(-15, Math.min(24, (p.y - pts[j].y) / dt)).toFixed(1)) };
       });
     }
 
-    function interpolateCurve(pts, sec) {
+    function interp(pts, t) {
       if (!pts.length) return null;
-      if (sec <= pts[0].x) return pts[0].y;
+      if (t <= pts[0].x) return pts[0].y;
       for (let i = 1; i < pts.length; i++) {
-        if (sec <= pts[i].x) {
-          const r = (sec - pts[i - 1].x) / Math.max(1, pts[i].x - pts[i - 1].x);
+        if (t <= pts[i].x) {
+          const r = (t - pts[i - 1].x) / Math.max(1, pts[i].x - pts[i - 1].x);
           return pts[i - 1].y + (pts[i].y - pts[i - 1].y) * r;
         }
       }
       return pts[pts.length - 1].y;
     }
 
-    // ================= 4. Global State =================
-    const state = {
-      mode: 'none', // none | ws | usb | sim
-      running: false,
-      autoControl: true,
-      machineState: 'IDLE',
-      speed: 1,
-      timerId: null,
-      ws: null,
-      wsUrl: 'ws://192.168.4.1:81',
-      serialPort: null,
-      elapsedSec: 0,
-      bt: 185.0,
-      et: 205.0,
-      targetBt: 185.0,
-      dropBt: 205.5,
-      gas: 85,
-      air: 95,
-      ror: 0.0,
-      pidIntegral: 0,
-      prevPidErr: 0,
-      lastCmdSendMs: 0,
-      alertCount: 0,
-      params: { rorWindow: 30, fcTemp: 196, maxMin: 15 },
-      events: { chargeSec: 0, tpSec: null, yellowSec: null, fcSec: null, scSec: null, dropSec: null },
-      liveCurve: [],
-      liveRorCurve: [],
-      liveGasCurve: [],
-      liveAirCurve: [],
-      liveGasLog: [],
-      liveAirLog: [],
-      sampleCurve: [],
-      sampleRorCurve: [],
-      markers: [] // { x, y, type, color }
-    };
-
-    // ================= 5. Translation Applier =================
-    function getConnText() {
-      if (state.mode === 'ws' && state.ws && state.ws.readyState === WebSocket.OPEN) return t('connWs');
-      if (state.mode === 'usb') return t('connUsb');
-      if (state.mode === 'sim' && state.running) return t('connSim');
-      return t('connNone');
-    }
-
-    function markerLabel(type) {
-      const map = {
-        charge: 'mCharge',
-        tp: 'mTP',
-        yellow: 'mYellow',
-        fc: 'mFC',
-        sc: 'mSC',
-        drop: 'mDrop',
-        mark: 'mMark'
-      };
-      return t(map[type] || 'mMark');
-    }
-
-    function populateBeanSelect() {
+    function populateBeans() {
       const sel = document.getElementById('beanSelect');
-      const prevVal = sel.value || 'VN_DL_AR';
       sel.innerHTML = '';
-      Object.entries(BEAN_DB).forEach(([id, b], idx) => {
-        const opt = document.createElement('option');
-        opt.value = id;
-        opt.textContent = `${idx + 1}. ${b.name} (SCAA ${b.scaa} · ${tLevel(b.level)})`;
-        sel.appendChild(opt);
+      Object.entries(BEAN_DB).forEach(([id, b], i) => {
+        const o = document.createElement('option');
+        o.value = id;
+        o.textContent = `${i + 1}. ${b.name} (DTR ${(b.dtr * 100).toFixed(1)}%)`;
+        sel.appendChild(o);
       });
-      if (BEAN_DB[prevVal]) sel.value = prevVal;
     }
 
-    function applyLanguage(lang) {
-      currentLang = I18N[lang] ? lang : 'zh';
-      localStorage.setItem('rfb_lang', currentLang);
-      document.documentElement.lang = currentLang === 'zh' ? 'zh-Hant' : currentLang;
-      document.title = t('docTitle');
-
-      document.querySelectorAll('#langGroup .seg-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === currentLang);
-      });
-
-      const setTxt = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = t(key); };
-      setTxt('uiTitle', 'title');
-      setTxt('uiSubtitle', 'subtitle');
-      setTxt('btnAutoStart', 'btnAutoStart');
-      setTxt('lblTargetScaa', 'targetScaa');
-      setTxt('btnConnectWs', 'btnConnectWs');
-      setTxt('btnConnectUsb', 'btnConnectUsb');
-      document.getElementById('btnSimToggle').textContent = state.running ? t('btnSimStop') : t('btnSimStart');
-      setTxt('lblImport', 'btnImport');
-      setTxt('btnExportBeansCsv', 'btnExportBeans');
-      setTxt('btnSaveCurve', 'btnSaveCurve');
-      setTxt('btnParamsModal', 'btnParams');
-      setTxt('lblTelemetry', 'telemetry');
-      setTxt('lblSideBT', 'sideBT');
-      setTxt('lblSideET', 'sideET');
-      setTxt('lblSideTarget', 'sideTarget');
-      setTxt('lblSideDrop', 'sideDrop');
-      setTxt('lblSideGas', 'sideGas');
-      setTxt('lblSideAir', 'sideAir');
-      setTxt('lblControlPanel', 'controlPanel');
-      setTxt('lblFireCtrl', 'fireCtrl');
-      setTxt('lblFanCtrl', 'fanCtrl');
-      setTxt('lblPhasePanel', 'phasePanel');
-      setTxt('lblDry', 'dry');
-      setTxt('lblMaillard', 'maillard');
-      setTxt('lblDev', 'dev');
-      setTxt('lblSafetyPanel', 'safetyPanel');
-      setTxt('lblAlertCount', 'alertCount');
-      setTxt('btnClearAlert', 'clearAlert');
-      setTxt('lblSafetyCool', 'safetyCool');
-      setTxt('lblSafetyLimit', 'safetyLimit');
-      setTxt('legLiveBt', 'legLiveBt');
-      setTxt('legTarget', 'legTarget');
-      setTxt('legRor', 'legRor');
-      setTxt('legTargetRor', 'legTargetRor');
-      setTxt('legFire', 'legFire');
-      setTxt('legFan', 'legFan');
-      setTxt('lblLiveTime', 'liveTime');
-      setTxt('lblLiveBT', 'liveBT');
-      setTxt('lblLiveROR', 'liveROR');
-      setTxt('lblLiveDiff', 'liveDiff');
-      setTxt('lblLiveDTR', 'liveDTR');
-      setTxt('btnCoolStop', 'btnCoolStop');
-      setTxt('btnCharge', 'btnCharge');
-      setTxt('lblChargeTemp', 'chargeTemp');
-      setTxt('btnTP', 'btnTP');
-      setTxt('btnYellow', 'btnYellow');
-      setTxt('btnFC', 'btnFC');
-      setTxt('btnSC', 'btnSC');
-      setTxt('btnMark', 'btnMark');
-      setTxt('btnDrop', 'btnDrop');
-      setTxt('lblLogHeader', 'logHeader');
-      document.getElementById('roastNoteInput').placeholder = t('notePlaceholder');
-      setTxt('btnGenData', 'btnGenData');
-      setTxt('lblParamsTitle', 'paramsTitle');
-      setTxt('lblParamRor', 'paramRor');
-      setTxt('lblParamFc', 'paramFc');
-      setTxt('lblParamMaxMin', 'paramMaxMin');
-      setTxt('lblParamWs', 'paramWs');
-      setTxt('btnCloseModal', 'cancel');
-      setTxt('btnSaveParams', 'save');
-      setTxt('btnCloseMsgModal', 'ok');
-
-      populateBeanSelect();
-      syncBeanScaa(true);
-      updateAutoBtn();
-      updateReadouts();
+    function syncBean(keepScaa = false) {
+      const key = document.getElementById('beanSelect').value;
+      const b = BEAN_DB[key] || BEAN_DB.VN_DL_AR;
+      if (!keepScaa) document.getElementById('scaaInput').value = b.scaa;
+      const scaa = Number(document.getElementById('scaaInput').value) || b.scaa;
+      const drop = Number(Math.max(192, Math.min(228, b.drop - (scaa - b.scaa) * 0.2)).toFixed(1));
+      const maxDropByCap = Number((b.fcC + b.fcRor * ((b.totalSec * 0.20) / 60)).toFixed(1));
+      state.dropBt = Math.min(drop, maxDropByCap);
+      if (!state.running && state.machineState === 'IDLE') { state.bt = b.charge; state.targetBt = b.charge; }
+      document.getElementById('inputChargeTemp').value = b.charge.toFixed(1);
+      document.getElementById('sideDrop').textContent = state.dropBt.toFixed(1);
+      document.getElementById('fcRorRead').textContent = b.fcRor.toFixed(1);
+      document.getElementById('scaaAdvice').textContent = `${b.level} | Drop ${state.dropBt.toFixed(1)}°C | DTR ≤20%`;
+      document.getElementById('autoSummary').innerHTML =
+        `${b.region}<br>FC: ${b.fcSec}s / ${b.fcC}°C (RoR ${b.fcRor})<br>Target DTR: ${(b.dtr * 100).toFixed(1)}% (Cap 20.0%)`;
+      const tuned = { ...b, drop: state.dropBt };
+      state.sampleCurve = buildCurve(tuned);
+      state.sampleRorCurve = computeRor(state.sampleCurve, state.params.rorWindow);
+      const ySec = Math.round(b.tpSec + (b.fcSec - b.tpSec) * 0.45);
+      state.sampleMarkers = [
+        { x: 0, y: b.charge, label: 'CHARGE', color: '#1F3A52' },
+        { x: b.tpSec, y: b.tp, label: 'TP', color: '#2E6F5E' },
+        { x: ySec, y: interp(state.sampleCurve, ySec), label: 'YELLOW', color: '#C58B2A' },
+        { x: b.fcSec, y: b.fcC, label: 'FC', color: '#C84B31' },
+        { x: b.totalSec, y: state.dropBt, label: 'DROP', color: '#1C2120' }
+      ];
       drawChart();
-      if (!document.getElementById('statusMsgBar').textContent.trim()) {
-        document.getElementById('statusMsgBar').textContent = t('readyMsg');
-      }
+      updateUI();
     }
 
-    // ================= 6. Helpers =================
-    function fmtTime(sec) {
-      const m = Math.floor(Math.max(0, sec) / 60);
-      const s = Math.floor(Math.max(0, sec) % 60);
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    function fmtTime(s) {
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
     }
-
     function logMsg(msg) {
       const box = document.getElementById('logBox');
-      const line = `[${fmtTime(state.elapsedSec)}] ${msg}`;
-      box.value += (box.value ? '\n' : '') + line;
+      box.value += `\n[${fmtTime(state.elapsedSec)}] ${msg}`;
       box.scrollTop = box.scrollHeight;
-      document.getElementById('statusMsgBar').textContent = line;
     }
 
-    function showModal(title, htmlBody) {
-      document.getElementById('msgModalTitle').textContent = title;
-      document.getElementById('msgModalContent').innerHTML = htmlBody;
-      document.getElementById('msgModal').classList.add('open');
+    function applyGas(v) {
+      state.gas = Math.max(0, Math.min(100, Math.round(v)));
+      document.getElementById('sideGasSlider').value = state.gas;
+      document.getElementById('sideGasLabel').textContent = `${state.gas}%`;
+      document.getElementById('sideGas').textContent = `${state.gas}%`;
     }
-
-    function computeDtrStats() {
-      const total = Math.max(1, state.events.dropSec ?? state.elapsedSec);
-      const ySec = state.events.yellowSec;
-      const fSec = state.events.fcSec;
-      const dry = ySec !== null ? Math.min(total, ySec) : total;
-      const mail = ySec !== null ? Math.max(0, (fSec !== null ? Math.min(total, fSec) : total) - ySec) : 0;
-      const dev = fSec !== null ? Math.max(0, total - fSec) : 0;
-      const dtrPct = fSec !== null ? (dev / total) * 100 : 0;
-      return {
-        total,
-        dry,
-        mail,
-        dev,
-        dryPct: (dry / total) * 100,
-        mailPct: (mail / total) * 100,
-        dtrPct
-      };
+    function applyAir(v) {
+      state.air = Math.max(0, Math.min(100, Math.round(v)));
+      document.getElementById('sideAirSlider').value = state.air;
+      document.getElementById('sideAirLabel').textContent = `${state.air}%`;
+      document.getElementById('sideAir').textContent = `${state.air}%`;
     }
-
-    function scaaToAdvice(scaa, beanKey) {
-      const s = Math.max(30, Math.min(95, Number(scaa) || 68));
-      const bean = BEAN_DB[beanKey] || BEAN_DB.VN_DL_AR;
-      let level = 'Medium', baseDrop = 210.0;
-      if (s >= 80) { level = 'Ultra-Light'; baseDrop = 198.5; }
-      else if (s >= 70) { level = 'Light'; baseDrop = 202.5; }
-      else if (s >= 60) { level = 'Light-Medium'; baseDrop = 205.5; }
-      else if (s >= 50) { level = 'Medium'; baseDrop = 210.0; }
-      else if (s >= 40) { level = 'Medium-Dark'; baseDrop = 214.0; }
-      else { level = 'Dark'; baseDrop = 219.5; }
-      const drop = Math.max(192, Math.min(228, baseDrop - (s - bean.scaa) * 0.2));
-      return { level, drop: Number(drop.toFixed(1)) };
-    }
-
-    function syncBeanScaa(keepCustomScaa = false) {
-      const key = document.getElementById('beanSelect').value || 'VN_DL_AR';
-      const bean = BEAN_DB[key] || BEAN_DB.VN_DL_AR;
-      if (!keepCustomScaa) document.getElementById('scaaInput').value = bean.scaa;
-      const scaa = Number(document.getElementById('scaaInput').value) || bean.scaa;
-      const adv = scaaToAdvice(scaa, key);
-      const tunedBean = { ...bean, drop: adv.drop };
-      state.dropBt = adv.drop;
-
-      if (!state.running && state.machineState === 'IDLE') {
-        state.bt = bean.charge;
-        state.targetBt = bean.charge;
+    async function sendCmd(cmd) {
+      if (state.mode === 'ws' && state.ws && state.ws.readyState === WebSocket.OPEN) state.ws.send(cmd);
+      else if (state.mode === 'usb' && state.serialPort?.writable) {
+        const w = state.serialPort.writable.getWriter();
+        await w.write(new TextEncoder().encode(cmd + '\n'));
+        w.releaseLock();
       }
+    }
 
-      document.getElementById('scaaAdvice').textContent = `${t('advicePrefix')}: ${tLevel(adv.level)} | Drop ${adv.drop.toFixed(1)}°C`;
-      document.getElementById('inputChargeTemp').value = bean.charge.toFixed(1);
-      document.getElementById('sideDrop').textContent = `${adv.drop.toFixed(1)}°C`;
-      document.getElementById('autoSummary').innerHTML =
-        `${bean.name}<br>${bean.region}<br>${t('scaaLabel')}: ${scaa} | ${t('tpShort')}: ${bean.tpSec}s / ${bean.tp}°C<br>${t('chargeShort')}: ${bean.charge.toFixed(1)}°C | ${t('dropShort')}: ${adv.drop.toFixed(1)}°C`;
-      state.sampleCurve = buildPhysicalCurve(tunedBean);
-      state.sampleRorCurve = computeRorSeries(state.sampleCurve, state.params.rorWindow);
+    function addMarker(key, color) {
+      state.markers.push({ x: state.elapsedSec, y: state.bt, label: key, color });
+      logMsg(`${key} @ ${state.bt.toFixed(1)}°C`);
       drawChart();
-      updateReadouts();
     }
 
-    function updateReadouts() {
-      document.getElementById('connStatus').textContent = `${t('statusLabel')}: ${getConnText()}`;
-      document.getElementById('machineState').textContent = `${t('stateLabel')}: ${state.machineState}`;
-      document.getElementById('dataCount').textContent = `${t('dataLabel')}: ${state.liveCurve.length}`;
-      document.getElementById('sideBT').textContent = `${state.bt.toFixed(1)}°C`;
-      document.getElementById('sideET').textContent = `${state.et.toFixed(1)}°C`;
-      document.getElementById('sideTarget').textContent = `${state.targetBt.toFixed(1)}°C`;
-      document.getElementById('liveTime').textContent = fmtTime(state.elapsedSec);
-      document.getElementById('liveBT').textContent = state.bt.toFixed(1);
-      document.getElementById('liveROR').textContent = state.ror.toFixed(1);
+    function computeDtr() {
+      if (state.events.fc === null || state.elapsedSec <= 0) return 0;
+      const endSec = state.events.drop ?? state.elapsedSec;
+      return Math.max(0, (endSec - state.events.fc) / Math.max(1, endSec));
+    }
 
-      const sTemp = interpolateCurve(state.sampleCurve, state.elapsedSec);
-      if (sTemp !== null) {
-        const d = state.bt - sTemp;
-        document.getElementById('liveDiff').textContent = (d >= 0 ? '+' : '') + d.toFixed(1);
+    function computeAuto(t, bt, ror) {
+      const b = BEAN_DB[document.getElementById('beanSelect').value] || BEAN_DB.VN_DL_AR;
+      const tgt = interp(state.sampleCurve, t) ?? state.dropBt;
+      state.targetBt = tgt;
+      if (t <= b.tpSec && ror <= 0) { state.pidIntegral = 0; return { fire: 90, fan: 80 }; }
+
+      const tgtNext = interp(state.sampleCurve, t + 15) ?? tgt;
+      const reqRor = Math.max(2.0, Math.min(14.0, (tgtNext - tgt) * 4));
+      let ff = Math.max(25, Math.min(92, 36 + reqRor * 4.5));
+      if (bt >= b.fcC - 15 && bt <= b.fcC + 3) {
+        const errFc = ror - b.fcRor;
+        ff = Math.max(25, Math.min(85, ff - errFc * 6.0));
       }
-
-      const dtr = computeDtrStats();
-      document.getElementById('phaseDryTime').textContent = fmtTime(dtr.dry);
-      document.getElementById('phaseDryPct').textContent = `${dtr.dryPct.toFixed(1)}%`;
-      document.getElementById('phaseMailTime').textContent = fmtTime(dtr.mail);
-      document.getElementById('phaseMailPct').textContent = `${dtr.mailPct.toFixed(1)}%`;
-      document.getElementById('phaseDevTime').textContent = fmtTime(dtr.dev);
-      document.getElementById('phaseDevPct').textContent = `${dtr.dtrPct.toFixed(1)}%`;
-      document.getElementById('liveDTR').textContent = `${dtr.dtrPct.toFixed(1)}%`;
-    }
-
-    // ================= 7. Canvas Dual-Axis Chart =================
-    const canvas = document.getElementById('roastCanvas');
-    function drawChart() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
-
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const w = rect.width, h = rect.height;
-      const pad = { l: 50, r: 58, t: 20, b: 34 };
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-      const maxSec = state.params.maxMin * 60;
-
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = '#ECEFED';
-      ctx.lineWidth = 1;
-      ctx.font = '11px Inter, sans-serif';
-
-      for (let sec = 0; sec <= maxSec; sec += 120) {
-        const x = pad.l + (sec / maxSec) * pw;
-        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.fillStyle = '#5C6662';
-        ctx.fillText(`${Math.round(sec / 60)}${t('minUnit')}`, x - 10, h - 12);
-      }
-      for (let temp = 0; temp <= 240; temp += 40) {
-        const y = pad.t + ph - (temp / 240) * ph;
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-        ctx.fillStyle = '#5C6662';
-        ctx.fillText(`${temp}°`, 8, y + 4);
-        const rorTick = Math.round(-15 + (temp / 240) * 39);
-        const pctTick = Math.round((temp / 240) * 100);
-        ctx.fillStyle = '#1F3A52';
-        ctx.fillText(`${rorTick}/${pctTick}%`, pad.l + pw + 5, y + 4);
-      }
-
-      ctx.strokeStyle = '#D5D9D2';
-      ctx.strokeRect(pad.l, pad.t, pw, ph);
-
-      const plot = (pts, color, dash = [], width = 2, minVal = 0, maxVal = 240, stepped = false) => {
-        if (!pts.length) return;
-        ctx.save();
-        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
-        ctx.beginPath();
-        pts.forEach((p, i) => {
-          const x = pad.l + Math.min(1, p.x / maxSec) * pw;
-          const y = pad.t + ph - Math.max(0, Math.min(1, (p.y - minVal) / (maxVal - minVal))) * ph;
-          if (i === 0) ctx.moveTo(x, y);
-          else if (stepped) {
-            const prevY = pad.t + ph - Math.max(0, Math.min(1, (pts[i - 1].y - minVal) / (maxVal - minVal))) * ph;
-            ctx.lineTo(x, prevY); ctx.lineTo(x, y);
-          } else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.restore();
-      };
-
-      plot(state.sampleCurve, '#9CA3AF', [5, 4], 1.8, 0, 240);
-      plot(state.sampleRorCurve, '#B8C7D6', [3, 3], 1.4, -15, 24);
-      plot(state.liveGasCurve, '#C58B2A', [], 1.6, 0, 100, true);
-      plot(state.liveAirCurve, '#2B7A8B', [], 1.6, 0, 100, true);
-      plot(state.liveRorCurve, '#1F3A52', [], 1.6, -15, 24);
-      plot(state.liveCurve, '#C84B31', [], 2.4, 0, 240);
-
-      // Draw Milestone Markers on both Target/Sample and Live
-      state.markers.forEach(m => {
-        const x = pad.l + Math.min(1, m.x / maxSec) * pw;
-        const y = pad.t + ph - Math.max(0, Math.min(1, m.y / 240)) * ph;
-        ctx.fillStyle = m.color;
-        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = '#1C2120';
-        ctx.font = 'bold 11px Inter, sans-serif';
-        ctx.fillText(markerLabel(m.type), x + 7, Math.max(pad.t + 12, y - 5));
-      });
-    }
-
-    // ================= 8. Patched Feedforward + PID Control =================
-    async function sendDeviceCmd(cmd) {
-      if (state.mode === 'ws' && state.ws && state.ws.readyState === WebSocket.OPEN) {
-        state.ws.send(cmd);
-      } else if (state.mode === 'usb' && state.serialPort && state.serialPort.writable) {
-        try {
-          const writer = state.serialPort.writable.getWriter();
-          await writer.write(new TextEncoder().encode(cmd + '\n'));
-          writer.releaseLock();
-        } catch (err) {
-          console.warn('USB write failed:', err);
-        }
-      }
-    }
-
-    function applyGasUI(v) {
-      state.gas = v;
-      document.getElementById('sideGasSlider').value = v;
-      document.getElementById('sideGasLabel').textContent = `${v}% (${(v / 20).toFixed(1)})`;
-      document.getElementById('sideGas').textContent = `${v}%`;
-    }
-
-    function applyAirUI(v) {
-      state.air = v;
-      document.getElementById('sideAirSlider').value = v;
-      document.getElementById('sideAirLabel').textContent = `${v}% (${(v / 20).toFixed(1)})`;
-      document.getElementById('sideAir').textContent = `${v}%`;
-    }
-
-    function updateAutoBtn() {
-      const btn = document.getElementById('btnAutoControlToggle');
-      btn.textContent = state.autoControl ? t('autoOn') : t('autoOff');
-      btn.className = state.autoControl ? 'btn btn-matcha' : 'btn btn-ochre';
-    }
-
-    function computeAutoFireAndFan(sec, bt, ror) {
-      const key = document.getElementById('beanSelect').value;
-      const bean = BEAN_DB[key] || BEAN_DB.VN_DL_AR;
-      const targetNow = interpolateCurve(state.sampleCurve, sec) ?? state.dropBt;
-      const targetAhead = interpolateCurve(state.sampleCurve, sec + 15) ?? targetNow;
-      state.targetBt = targetNow;
-
-      // Smooth Charge -> TP damping (anti-windup)
-      if (sec <= bean.tpSec && ror <= 0) {
-        state.pidIntegral = 0;
-        return { autoFire: 85, autoFan: 80 };
-      }
-
-      // 15-second lookahead target RoR inversion for feedforward fire
-      const desiredRor = Math.max(0, (targetAhead - targetNow) / 0.25);
-      let autoFan = 95;
-      if (sec <= bean.tpSec) autoFan = 80;
-      else if (bt <= 150) autoFan = 95;
-      else if (bt <= 190) autoFan = Math.round(95 - ((bt - 150) / 40) * 15);
-      else autoFan = Math.round(80 - Math.min(1, (bt - 190) / 35) * 15);
-      autoFan = Math.max(65, Math.min(95, Math.round(autoFan / 5) * 5));
-
-      const coolEst = (autoFan / 100) * 4.8 + Math.max(0, (bt - 90) * 0.035);
-      const ffFire = ((desiredRor + coolEst) / 18.5) * 100;
-
-      // PID correction with ±25 integral anti-windup clamp
-      const err = targetNow - bt;
+      const err = tgt - bt;
       state.pidIntegral = Math.max(-25, Math.min(25, state.pidIntegral + err * 0.15));
-      const deriv = err - state.prevPidErr;
+      const dErr = err - state.prevPidErr;
       state.prevPidErr = err;
-      const pidAdj = err * 2.0 + state.pidIntegral * 0.12 + deriv * 0.9;
+      let fire = ff + err * 1.4 + state.pidIntegral * 0.1 + dErr * 0.8;
+      fire = Math.max(state.gas - 5, Math.min(state.gas + 5, fire));
+      fire = Math.max(20, Math.min(100, Math.round(fire / 5) * 5));
 
-      // Rate limit ±5%/s
-      const rawFire = Math.max(20, Math.min(100, ffFire + pidAdj));
-      const delta = Math.max(-5, Math.min(5, rawFire - state.gas));
-      const autoFire = Math.max(20, Math.min(100, Math.round((state.gas + delta) / 5) * 5));
-      return { autoFire, autoFan };
+      let fan = t <= b.tpSec ? 80 : bt <= 190 ? Math.round(95 - ((bt - 150) / 40) * 15) : Math.round(80 - Math.min(1, (bt - 190) / 35) * 15);
+      fan = Math.max(55, Math.min(100, Math.round(fan / 5) * 5));
+      return { fire, fan };
     }
 
-    function addMarker(type, color) {
-      state.markers.push({ x: state.elapsedSec, y: state.bt, type, color });
-      if (type === 'charge') state.events.chargeSec = state.elapsedSec;
-      if (type === 'tp') state.events.tpSec = state.elapsedSec;
-      if (type === 'yellow') state.events.yellowSec = state.elapsedSec;
-      if (type === 'fc') state.events.fcSec = state.elapsedSec;
-      if (type === 'sc') state.events.scSec = state.elapsedSec;
-      if (type === 'drop') state.events.dropSec = state.elapsedSec;
-      drawChart();
-      updateReadouts();
-      logMsg(`[${markerLabel(type)}] @ ${state.bt.toFixed(1)}°C`);
-    }
-
-    // Shared Telemetry Recorder (Sim / WS / USB)
-    function recordPoint(tSec, bt, et, gas, air, machineState) {
-      state.elapsedSec = Number(tSec);
+    function recordPoint(t, bt, et, gas, air, mState) {
+      state.elapsedSec = Number(t);
       state.bt = Number(bt);
       state.et = Number(et);
-      if (machineState) state.machineState = machineState;
-      if (typeof gas === 'number' && !isNaN(gas)) applyGasUI(gas);
-      if (typeof air === 'number' && !isNaN(air)) applyAirUI(air);
+      if (mState) state.machineState = mState;
+      if (typeof gas === 'number' && !isNaN(gas)) applyGas(gas);
+      if (typeof air === 'number' && !isNaN(air)) applyAir(air);
 
       state.liveCurve.push({ x: state.elapsedSec, y: Number(state.bt.toFixed(1)) });
       state.liveGasCurve.push({ x: state.elapsedSec, y: state.gas });
@@ -1412,337 +544,254 @@
       state.liveGasLog.push(state.gas);
       state.liveAirLog.push(state.air);
 
-      const win = state.params.rorWindow;
       let j = state.liveCurve.length - 1;
-      while (j > 0 && state.elapsedSec - state.liveCurve[j].x < win) j--;
-      const dtMin = (state.elapsedSec - state.liveCurve[j].x) / 60;
-      state.ror = dtMin > 0.05
-        ? Math.max(-15, Math.min(24, (state.bt - state.liveCurve[j].y) / dtMin))
-        : 0;
+      while (j > 0 && state.elapsedSec - state.liveCurve[j].x < state.params.rorWindow) j--;
+      const dt = (state.elapsedSec - state.liveCurve[j].x) / 60;
+      state.ror = dt > 0.05 ? Math.max(-15, Math.min(24, (state.bt - state.liveCurve[j].y) / dt)) : 0;
       state.liveRorCurve.push({ x: state.elapsedSec, y: Number(state.ror.toFixed(1)) });
 
-      if (state.bt >= 155 && state.events.yellowSec === null && state.elapsedSec > 90) {
-        addMarker('yellow', '#C58B2A');
+      const b = BEAN_DB[document.getElementById('beanSelect').value] || BEAN_DB.VN_DL_AR;
+      if (state.events.yellow === null && state.bt >= 152 && state.elapsedSec > b.tpSec) {
+        state.events.yellow = state.elapsedSec; addMarker('YELLOW', '#C58B2A');
       }
-      if (state.bt >= state.params.fcTemp && state.events.fcSec === null) {
-        state.alertCount++;
-        document.getElementById('alertCounterBox').textContent = state.alertCount;
-        addMarker('fc', '#C84B31');
+      if (state.events.fc === null && state.bt >= b.fcC && state.machineState === 'ROASTING') {
+        state.events.fc = state.elapsedSec; addMarker('FC', '#C84B31');
       }
-
-      updateReadouts();
+      updateUI();
       drawChart();
     }
 
-    function handleIncomingTelemetry(raw) {
-      try {
-        const d = JSON.parse(raw);
-        const nextT = typeof d.t === 'number' ? d.t : state.elapsedSec;
-        if (d.state === 'PREHEAT' && nextT < state.elapsedSec) {
-          resetBuffers();
-        }
-        if (typeof d.target === 'number') state.targetBt = d.target;
-        recordPoint(nextT, d.bt ?? state.bt, d.et ?? state.et, d.gas, d.air, d.state);
-      } catch (_) {
-        const parts = raw.split(',').map(Number);
-        if (parts.length >= 3 && !isNaN(parts[1]) && !isNaN(parts[2])) {
-          recordPoint(state.elapsedSec + 1, parts[2], parts[1], parts[3], parts[4]);
-        } else if (!raw.startsWith('#')) {
-          logMsg('RX: ' + raw);
-        }
+    function updateUI() {
+      document.getElementById('liveTime').textContent = fmtTime(state.elapsedSec);
+      document.getElementById('liveBT').textContent = state.bt.toFixed(1);
+      document.getElementById('liveROR').textContent = state.ror.toFixed(1);
+      document.getElementById('sideBT').textContent = state.bt.toFixed(1);
+      document.getElementById('sideET').textContent = state.et.toFixed(1);
+      document.getElementById('sideTarget').textContent = state.targetBt.toFixed(1);
+      document.getElementById('machineState').textContent = `STATE: ${state.machineState}`;
+      document.getElementById('dataCount').textContent = `PTS: ${state.liveCurve.length}`;
+      const dtr = computeDtr();
+      document.getElementById('dtrRead').textContent = `${(dtr * 100).toFixed(1)}%`;
+      const sT = interp(state.sampleCurve, state.elapsedSec);
+      if (sT !== null) {
+        const diff = state.bt - sT;
+        document.getElementById('liveDiff').textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1);
       }
     }
 
-    async function readSerialLoop(port) {
-      const decoder = new TextDecoderStream();
-      const inputDone = port.readable.pipeTo(decoder.writable);
-      const reader = decoder.readable.getReader();
-      let buffer = '';
-      try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += value;
-          const lines = buffer.split(/\r?\n/);
-          buffer = lines.pop() || '';
-          for (const line of lines) {
-            if (line.trim()) handleIncomingTelemetry(line.trim());
-          }
-        }
-      } catch (err) {
-        logMsg('USB: ' + err.message);
-      } finally {
-        reader.releaseLock();
-        await inputDone.catch(() => {});
+    const canvas = document.getElementById('roastCanvas');
+    function drawChart() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, rect.width * dpr);
+      canvas.height = Math.max(220, rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width, h = rect.height;
+      const pad = { l: 46, r: 16, t: 16, b: 28 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const maxSec = state.params.maxMin * 60;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#E5E7EB'; ctx.lineWidth = 1;
+      for (let t = 0; t <= maxSec; t += 120) {
+        const x = pad.l + (t / maxSec) * pw;
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = '#5C6663'; ctx.font = '11px sans-serif'; ctx.fillText(`${t / 60}m`, x - 8, h - 8);
       }
+      for (let temp = 0; temp <= 240; temp += 40) {
+        const y = pad.t + ph - (temp / 240) * ph;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = '#5C6663'; ctx.fillText(`${temp}°`, 8, y + 4);
+      }
+
+      const plot = (pts, color, dash, width, minV, maxV, step) => {
+        if (!pts.length) return;
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = pad.l + Math.min(1, p.x / maxSec) * pw;
+          const y = pad.t + ph - Math.max(0, Math.min(1, (p.y - minV) / (maxV - minV))) * ph;
+          if (i === 0) ctx.moveTo(x, y);
+          else if (step) {
+            const py = pad.t + ph - Math.max(0, Math.min(1, (pts[i - 1].y - minV) / (maxV - minV))) * ph;
+            ctx.lineTo(x, py); ctx.lineTo(x, y);
+          } else ctx.lineTo(x, y);
+        });
+        ctx.stroke(); ctx.restore();
+      };
+
+      plot(state.sampleCurve, '#94A3B8', [5, 4], 1.8, 0, 240, false);
+      plot(state.sampleRorCurve, '#CBD5E1', [2, 3], 1.2, -15, 24, false);
+      plot(state.liveGasCurve, '#C58B2A', [], 1.3, 0, 100, true);
+      plot(state.liveAirCurve, '#2B7A8B', [], 1.3, 0, 100, true);
+      plot(state.liveRorCurve, '#6E4C77', [], 1.4, -15, 24, false);
+      plot(state.liveCurve, '#C84B31', [], 2.4, 0, 240, false);
+
+      const drawMarks = (arr, hollow) => arr.forEach(m => {
+        const x = pad.l + Math.min(1, m.x / maxSec) * pw;
+        const y = pad.t + ph - Math.max(0, Math.min(1, m.y / 240)) * ph;
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        if (hollow) { ctx.strokeStyle = m.color; ctx.lineWidth = 1.5; ctx.stroke(); }
+        else { ctx.fillStyle = m.color; ctx.fill(); }
+        ctx.fillStyle = '#1C2120'; ctx.font = '10px sans-serif'; ctx.fillText(m.label, x + 5, y - 4);
+      });
+      drawMarks(state.sampleMarkers, true);
+      drawMarks(state.markers, false);
     }
 
-    function showCompletionModal() {
-      const dtr = computeDtrStats();
-      const fcText = state.events.fcSec !== null ? fmtTime(state.events.fcSec) : '--:--';
-      const html = `
-        <div class="summary-grid">
-          <div class="summary-cell"><div class="s-lbl">${t('doneTotal')}</div><div class="s-val num">${fmtTime(dtr.total)}</div></div>
-          <div class="summary-cell"><div class="s-lbl">${t('doneDtr')}</div><div class="s-val num" style="color:var(--vermilion)">${dtr.dtrPct.toFixed(1)}%</div></div>
-          <div class="summary-cell"><div class="s-lbl">${t('doneDropBt')}</div><div class="s-val num">${state.dropBt.toFixed(1)}°C</div></div>
-          <div class="summary-cell"><div class="s-lbl">${t('doneFcTime')}</div><div class="s-val num">${fcText}</div></div>
-        </div>
-        <p style="margin:6px 0 0;font-size:12px;color:var(--text-muted);text-align:center">${t('doneNote')}</p>
-      `;
-      showModal(t('doneTitle'), html);
-    }
-
-    // ================= 9. Simulation Engine (1x / 5x / 10x with 1s sub-stepping) =================
-    function simStepOneSecond(bean) {
-      const sec = state.elapsedSec;
+    function stepOneSecond(b) {
+      const t = state.elapsedSec;
       if (state.machineState === 'COOLING') {
-        applyGasUI(0);
-        applyAirUI(100);
         const nextBt = Math.max(28, state.bt - 4.8);
-        recordPoint(sec, nextBt, nextBt + 5, 0, 100, 'COOLING');
-        state.elapsedSec += 1;
-        if (nextBt <= 35.0) {
-          state.machineState = 'DONE';
-          updateReadouts();
-          drawChart();
-          stopSim(t('doneNote'));
-          showCompletionModal();
-          return true;
-        }
-        return false;
+        recordPoint(t, nextBt, nextBt + 5, 0, 100, 'COOLING');
+        if (nextBt <= 35.0) { stopSim('DONE @ 35.0°C'); state.machineState = 'DONE'; updateUI(); return false; }
+        state.elapsedSec += 1; return true;
       }
-
       if (state.autoControl) {
-        const { autoFire, autoFan } = computeAutoFireAndFan(sec, state.bt, state.ror);
-        applyGasUI(autoFire);
-        applyAirUI(autoFan);
-        const nowMs = Date.now();
-        if (nowMs - state.lastCmdSendMs >= 2000) {
-          state.lastCmdSendMs = nowMs;
-          sendDeviceCmd(`HEAT:${autoFire}`);
-          sendDeviceCmd(`FAN:${autoFan}`);
+        const { fire, fan } = computeAuto(t, state.bt, state.ror);
+        applyGas(fire); applyAir(fan);
+        if (Date.now() - state.lastCmdSendMs >= 2000) {
+          state.lastCmdSendMs = Date.now(); sendCmd(`HEAT:${fire}`); sendCmd(`FAN:${fan}`);
         }
       }
-
-      let nextBt = state.bt;
-      if (sec <= bean.tpSec) {
-        const k = sec / Math.max(1, bean.tpSec);
-        nextBt = bean.tp + (bean.charge - bean.tp) * Math.exp(-3.4 * k);
-      } else {
-        const heat = (state.gas / 100) * 18.5;
-        const cool = (state.air / 100) * 4.8 + Math.max(0, (state.bt - 90) * 0.035);
-        nextBt = Math.max(25, Math.min(240, state.bt + (heat - cool) / 60));
-      }
+      let nextBt = t <= b.tpSec
+        ? b.tp + (b.charge - b.tp) * Math.exp(-3.4 * (t / Math.max(1, b.tpSec)))
+        : Math.max(25, Math.min(240, state.bt + (((state.gas / 100) * 18.5 - ((state.air / 100) * 4.8 + Math.max(0, (state.bt - 90) * 0.035))) / 60)));
 
       let nextState = 'ROASTING';
-      if (nextBt >= state.dropBt) {
-        nextState = 'COOLING';
-        applyGasUI(0);
-        applyAirUI(100);
-        addMarker('drop', '#1F3A52');
+      const dtrNow = state.events.fc !== null ? (t - state.events.fc) / Math.max(1, t) : 0;
+      if (nextBt >= state.dropBt || dtrNow >= 0.20) {
+        nextState = 'COOLING'; state.events.drop = t;
+        addMarker(dtrNow >= 0.20 ? 'DROP(DTR20%)' : 'DROP', '#1C2120');
+        applyGas(0); applyAir(100);
       }
-
-      recordPoint(sec, nextBt, nextBt + 20 + state.gas * 0.14, state.gas, state.air, nextState);
-      if (sec >= bean.tpSec && state.events.tpSec === null) addMarker('tp', '#2E6F5E');
-
+      recordPoint(t, nextBt, nextBt + 20 + state.gas * 0.14, state.gas, state.air, nextState);
+      if (t >= b.tpSec && state.events.tp === null) { state.events.tp = t; addMarker('TP', '#2E6F5E'); }
       state.elapsedSec += 1;
-      if (state.elapsedSec > state.params.maxMin * 60) {
-        state.machineState = 'COOLING';
-      }
-      return false;
+      if (state.elapsedSec > state.params.maxMin * 60) state.machineState = 'COOLING';
+      return true;
     }
 
     function startSim() {
       if (state.running) return;
-      const bean = BEAN_DB[document.getElementById('beanSelect').value] || BEAN_DB.VN_DL_AR;
-      state.mode = 'sim';
-      state.running = true;
-      state.machineState = 'ROASTING';
-      document.getElementById('btnSimToggle').textContent = t('btnSimStop');
-      updateReadouts();
+      const b = BEAN_DB[document.getElementById('beanSelect').value] || BEAN_DB.VN_DL_AR;
+      state.mode = 'sim'; state.running = true; state.machineState = 'ROASTING';
+      document.getElementById('connStatus').textContent = 'SIM';
       state.timerId = setInterval(() => {
-        for (let s = 0; s < state.speed; s++) {
-          if (simStepOneSecond(bean)) break;
+        for (let i = 0; i < state.speed; i++) {
+          if (!stepOneSecond(b)) break;
         }
       }, 1000);
     }
-
-    function stopSim(reason = '') {
+    function stopSim(msg) {
       if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
-      state.running = false;
-      document.getElementById('btnSimToggle').textContent = t('btnSimStart');
-      if (reason) logMsg(reason);
-      updateReadouts();
+      state.running = false; logMsg(msg);
     }
 
-    function resetBuffers() {
-      state.elapsedSec = 0;
-      state.pidIntegral = 0;
-      state.prevPidErr = 0;
-      state.events = { chargeSec: 0, tpSec: null, yellowSec: null, fcSec: null, scSec: null, dropSec: null };
-      state.liveCurve = [];
-      state.liveRorCurve = [];
-      state.liveGasCurve = [];
-      state.liveAirCurve = [];
-      state.liveGasLog = [];
-      state.liveAirLog = [];
-      state.markers = [];
-    }
-
-    function downloadCsv(filename, content) {
+    function downloadCsv(name, text) {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8;' }));
-      a.download = filename;
-      a.click();
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8;' }));
+      a.download = name; a.click();
     }
 
-    // ================= 10. Event Bindings =================
-    document.querySelectorAll('#langGroup .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
-    });
-
-    document.querySelectorAll('#speedGroup .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.speed = Number(btn.dataset.speed) || 1;
-        document.querySelectorAll('#speedGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-        logMsg(`Speed: ${state.speed}x`);
-      });
-    });
-
-    document.getElementById('beanSelect').addEventListener('change', () => syncBeanScaa(false));
-    document.getElementById('scaaInput').addEventListener('change', () => syncBeanScaa(true));
-
+    document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; applyLang(); }));
+    document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+      state.speed = Number(b.dataset.speed);
+      document.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    document.getElementById('beanSelect').addEventListener('change', () => syncBean(false));
+    document.getElementById('scaaInput').addEventListener('change', () => syncBean(true));
     document.getElementById('btnAutoControlToggle').addEventListener('click', () => {
-      state.autoControl = !state.autoControl;
-      state.pidIntegral = 0; state.prevPidErr = 0;
-      updateAutoBtn();
+      state.autoControl = !state.autoControl; state.pidIntegral = 0; state.prevPidErr = 0;
+      const btn = document.getElementById('btnAutoControlToggle');
+      btn.textContent = state.autoControl ? 'AUTO PID + FF: ON' : 'AUTO PID + FF: OFF';
+      btn.className = state.autoControl ? 'btn btn-matcha' : 'btn btn-ochre';
     });
-
     document.getElementById('btnAutoStart').addEventListener('click', () => {
-      stopSim('');
-      syncBeanScaa(true);
+      stopSim('RESTART AUTO'); syncBean(true);
       const key = document.getElementById('beanSelect').value;
       const scaa = Number(document.getElementById('scaaInput').value) || BEAN_DB[key].scaa;
-      resetBuffers();
-      state.autoControl = true;
-      updateAutoBtn();
-      sendDeviceCmd(`AUTO:${key},${scaa}`);
-      addMarker('charge', '#1F3A52');
+      state.elapsedSec = 0; state.pidIntegral = 0; state.prevPidErr = 0;
+      state.events = { charge: 0, tp: null, yellow: null, fc: null, sc: null, drop: null };
+      state.liveCurve = []; state.liveRorCurve = []; state.liveGasCurve = []; state.liveAirCurve = [];
+      state.liveGasLog = []; state.liveAirLog = []; state.markers = [];
+      addMarker('CHARGE', '#1F3A52');
+      sendCmd(`AUTO:${key},${scaa}`);
       if (state.mode !== 'ws' && state.mode !== 'usb') startSim();
     });
+    document.getElementById('btnSimToggle').addEventListener('click', () => state.running ? stopSim('STOP') : startSim());
+    document.getElementById('sideGasSlider').addEventListener('input', e => { state.autoControl = false; applyGas(e.target.value); sendCmd(`HEAT:${state.gas}`); });
+    document.getElementById('sideAirSlider').addEventListener('input', e => { state.autoControl = false; applyAir(e.target.value); sendCmd(`FAN:${state.air}`); });
+    document.querySelectorAll('[data-nudge]').forEach(btn => btn.addEventListener('click', () => {
+      state.autoControl = false;
+      const d = Number(btn.dataset.delta);
+      if (btn.dataset.nudge === 'gas') { applyGas(state.gas + d); sendCmd(`HEAT:${state.gas}`); }
+      else { applyAir(state.air + d); sendCmd(`FAN:${state.air}`); }
+    }));
+
+    document.getElementById('btnCharge').addEventListener('click', () => { state.events.charge = state.elapsedSec; sendCmd('CHARGE'); addMarker('CHARGE', '#1F3A52'); });
+    document.getElementById('btnTP').addEventListener('click', () => { state.events.tp = state.elapsedSec; addMarker('TP', '#2E6F5E'); });
+    document.getElementById('btnYellow').addEventListener('click', () => { state.events.yellow = state.elapsedSec; addMarker('YELLOW', '#C58B2A'); });
+    document.getElementById('btnFC').addEventListener('click', () => { state.events.fc = state.elapsedSec; addMarker('FC', '#C84B31'); });
+    document.getElementById('btnSC').addEventListener('click', () => { state.events.sc = state.elapsedSec; addMarker('SC', '#6E4C77'); });
+    document.getElementById('btnDrop').addEventListener('click', () => { state.events.drop = state.elapsedSec; state.machineState = 'COOLING'; applyGas(0); applyAir(100); sendCmd('DROP'); addMarker('DROP', '#1C2120'); });
+    document.getElementById('btnCoolStop').addEventListener('click', () => { state.machineState = 'COOLING'; applyGas(0); applyAir(100); sendCmd('COOL'); logMsg('COOL -> 35.0°C'); });
+    document.getElementById('btnClearAlert').addEventListener('click', () => { state.alertCount = 0; document.getElementById('alertCounterBox').textContent = 'ALERTS: 0'; });
 
     document.getElementById('btnConnectWs').addEventListener('click', () => {
-      try {
-        if (state.ws) state.ws.close();
-        state.ws = new WebSocket(state.wsUrl);
-        state.ws.onopen = () => { state.mode = 'ws'; updateReadouts(); logMsg(`WS: ${state.wsUrl}`); };
-        state.ws.onmessage = (ev) => handleIncomingTelemetry(ev.data);
-        state.ws.onclose = () => updateReadouts();
-      } catch (e) { showModal('WebSocket', String(e)); }
+      if (state.ws) state.ws.close();
+      state.ws = new WebSocket(state.wsUrl);
+      state.ws.onopen = () => { state.mode = 'ws'; document.getElementById('connStatus').textContent = 'WS OK'; logMsg('WS connected'); };
+      state.ws.onmessage = ev => {
+        try {
+          const d = JSON.parse(ev.data);
+          if (typeof d.target === 'number') state.targetBt = d.target;
+          recordPoint(d.t ?? state.elapsedSec, d.bt ?? state.bt, d.et ?? state.et, d.gas, d.air, d.state);
+        } catch (_) { logMsg(ev.data); }
+      };
     });
 
     document.getElementById('btnConnectUsb').addEventListener('click', async () => {
-      if (!('serial' in navigator)) { showModal('Web Serial', 'Use Chrome/Edge or WebSocket.'); return; }
-      try {
-        const port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 115200 });
-        state.serialPort = port; state.mode = 'usb';
-        updateReadouts();
-        readSerialLoop(port);
-      } catch (_) {}
-    });
-
-    document.getElementById('btnSimToggle').addEventListener('click', () => state.running ? stopSim('') : startSim());
-
-    document.getElementById('sideGasSlider').addEventListener('input', e => {
-      state.autoControl = false; updateAutoBtn();
-      const v = Math.round(Number(e.target.value) / 5) * 5;
-      applyGasUI(v); sendDeviceCmd(`HEAT:${v}`);
-    });
-    document.getElementById('sideAirSlider').addEventListener('input', e => {
-      state.autoControl = false; updateAutoBtn();
-      const v = Math.round(Number(e.target.value) / 5) * 5;
-      applyAirUI(v); sendDeviceCmd(`FAN:${v}`);
-    });
-    document.querySelectorAll('[data-nudge]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.autoControl = false; updateAutoBtn();
-        const isGas = btn.dataset.nudge === 'gas';
-        const d = Number(btn.dataset.delta);
-        const v = Math.max(0, Math.min(100, (isGas ? state.gas : state.air) + d));
-        if (isGas) { applyGasUI(v); sendDeviceCmd(`HEAT:${v}`); }
-        else { applyAirUI(v); sendDeviceCmd(`FAN:${v}`); }
-      });
-    });
-
-    document.getElementById('btnCharge').addEventListener('click', () => { sendDeviceCmd('CHARGE'); addMarker('charge', '#1F3A52'); });
-    document.getElementById('btnTP').addEventListener('click', () => addMarker('tp', '#2E6F5E'));
-    document.getElementById('btnYellow').addEventListener('click', () => addMarker('yellow', '#C58B2A'));
-    document.getElementById('btnFC').addEventListener('click', () => addMarker('fc', '#C84B31'));
-    document.getElementById('btnSC').addEventListener('click', () => addMarker('sc', '#7A3B4E'));
-    document.getElementById('btnMark').addEventListener('click', () => addMarker('mark', '#5C6662'));
-    document.getElementById('btnDrop').addEventListener('click', () => {
-      sendDeviceCmd('DROP');
-      state.machineState = 'COOLING';
-      applyGasUI(0); applyAirUI(100);
-      addMarker('drop', '#1F3A52');
-    });
-    document.getElementById('btnCoolStop').addEventListener('click', () => {
-      sendDeviceCmd('COOL');
-      state.machineState = 'COOLING';
-      applyGasUI(0); applyAirUI(100);
-    });
-    document.getElementById('btnClearAlert').addEventListener('click', () => {
-      state.alertCount = 0;
-      document.getElementById('alertCounterBox').textContent = '0';
+      if (!('serial' in navigator)) return;
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      state.serialPort = port; state.mode = 'usb'; document.getElementById('connStatus').textContent = 'USB OK';
+      const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = '';
+      while (true) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += value; const lines = buf.split(/\r?\n/); buf = lines.pop() || '';
+        for (const l of lines) {
+          if (!l.trim()) continue;
+          try { const d = JSON.parse(l); recordPoint(d.t ?? state.elapsedSec, d.bt ?? state.bt, d.et ?? state.et, d.gas, d.air, d.state); }
+          catch (_) { const p = l.split(',').map(Number); if (p.length >= 3) recordPoint(state.elapsedSec + 1, p[2], p[1], p[3], p[4]); }
+        }
+      }
     });
 
     document.getElementById('btnExportBeansCsv').addEventListener('click', () => {
-      const header = 'Bean_ID,Name,Region,Rec_Level,Rec_SCAA,Charge_C,TP_C,TP_Sec,Drop_C,Total_Sec\n';
-      const rows = Object.entries(BEAN_DB).map(([id, b]) =>
-        `${id},"${b.name}","${b.region}",${b.level},${b.scaa},${b.charge},${b.tp},${b.tpSec},${b.drop},${b.totalSec}`
-      ).join('\n');
-      downloadCsv('beans.csv', header + rows);
+      const hdr = 'Bean_ID,Name,Region,Rec_Level,Rec_SCAA,Charge_C,TP_C,TP_Sec,FC_C,FC_Sec,FC_RoR,Drop_C,Total_Sec,Target_DTR,Prefix\n';
+      const rows = Object.values(BEAN_DB).map((b, i) => `${Object.keys(BEAN_DB)[i]},"${b.name}","${b.region}",${b.level},${b.scaa},${b.charge},${b.tp},${b.tpSec},${b.fcC},${b.fcSec},${b.fcRor},${b.drop},${b.totalSec},${b.dtr},${b.prefix}`).join('\n');
+      downloadCsv('beans.csv', hdr + rows);
     });
 
     document.getElementById('btnSaveCurve').addEventListener('click', () => {
-      if (!state.liveCurve.length) { showModal(t('noDataTitle'), `<p style="font-size:13px">${t('noDataBody')}</p>`); return; }
-      const dtr = computeDtrStats();
-      const meta = `# DTR=${dtr.dtrPct.toFixed(1)}%,Total_Sec=${dtr.total},Drop_BT=${state.dropBt}\n`;
-      const csv = meta + 'time_sec,bt,fire_pct,fan_pct\n' + state.liveCurve.map((p, i) =>
-        `${p.x},${p.y},${state.liveGasLog[i] ?? state.gas},${state.liveAirLog[i] ?? state.air}`
-      ).join('\n');
+      const dtr = (computeDtr() * 100).toFixed(1);
+      const csv = `time_sec,bt,fire_pct,fan_pct,dtr_pct\n` + state.liveCurve.map((p, i) => `${p.x},${p.y},${state.liveGasLog[i] ?? state.gas},${state.liveAirLog[i] ?? state.air},${dtr}`).join('\n');
       downloadCsv(`roast_${Date.now()}.csv`, csv);
     });
 
     document.getElementById('btnGenData').addEventListener('click', () => {
       const key = document.getElementById('beanSelect').value;
-      const dtr = computeDtrStats();
-      const note = document.getElementById('roastNoteInput').value || t('none');
-      logMsg(`${t('summaryPrefix')}: ${BEAN_DB[key].name} | ${state.liveCurve.length} pts | DTR ${dtr.dtrPct.toFixed(1)}% | ${t('noteShort')}: ${note}`);
+      logMsg(`${BEAN_DB[key].name} | DTR ${(computeDtr() * 100).toFixed(1)}% | Note: ${document.getElementById('roastNoteInput').value || '-'}`);
     });
 
     document.getElementById('fileInput').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = ev => {
-        try {
-          const text = ev.target.result;
-          let rows = [];
-          if (f.name.toLowerCase().endsWith('.json')) {
-            const p = JSON.parse(text);
-            rows = Array.isArray(p) ? p : (p.liveCurve || []);
-          } else {
-            rows = text.split(/\r?\n/).filter(l => l && !l.startsWith('#')).slice(1).map(l => {
-              const [x, y] = l.split(','); return { x: Number(x), y: Number(y) };
-            }).filter(p => !isNaN(p.x) && !isNaN(p.y));
-          }
-          if (rows.length) {
-            state.sampleCurve = rows;
-            state.sampleRorCurve = computeRorSeries(rows, state.params.rorWindow);
-            drawChart();
-          }
-        } catch (_) {}
+        const rows = ev.target.result.split(/\r?\n/).slice(1).map(l => { const [x, y] = l.split(','); return { x: Number(x), y: Number(y) }; }).filter(p => !isNaN(p.x) && !isNaN(p.y));
+        if (rows.length) { state.sampleCurve = rows; state.sampleRorCurve = computeRor(rows, state.params.rorWindow); drawChart(); }
       };
       r.readAsText(f);
     });
@@ -1751,21 +800,13 @@
     document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('paramsModal').classList.remove('open'));
     document.getElementById('btnSaveParams').addEventListener('click', () => {
       state.params.rorWindow = Math.max(5, Number(document.getElementById('paramRorWindow').value) || 30);
-      state.params.fcTemp = Number(document.getElementById('paramFcTemp').value) || 196;
       state.params.maxMin = Math.max(10, Number(document.getElementById('paramMaxMin').value) || 15);
       state.wsUrl = document.getElementById('paramWsUrl').value.trim() || state.wsUrl;
-      syncBeanScaa(true);
-      document.getElementById('paramsModal').classList.remove('open');
+      syncBean(true); document.getElementById('paramsModal').classList.remove('open');
     });
-    document.getElementById('btnCloseMsgModal').addEventListener('click', () => document.getElementById('msgModal').classList.remove('open'));
     window.addEventListener('resize', drawChart);
 
-    // Boot
-    applyGasUI(state.gas);
-    applyAirUI(state.air);
-    applyLanguage(currentLang);
-    document.getElementById('logBox').value = t('readyMsg');
-    document.getElementById('statusMsgBar').textContent = t('readyMsg');
+    populateBeans(); applyLang(); syncBean(false); applyGas(state.gas); applyAir(state.air);
   </script>
 </body>
 </html>
