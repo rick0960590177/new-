@@ -1,992 +1,1377 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="scroll-smooth">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>極簡不妥協：職人級浸泡式咖啡包 | B2C 個人品味 & B2B 企業採購</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#fdf8f6',
-                            100: '#f9eee9',
-                            500: '#c27803',
-                            600: '#b45309',
-                            700: '#92400e',
-                            900: '#78350f',
-                        },
-                        coffee: {
-                            light: '#fbf7f4',
-                            DEFAULT: '#8b5a2b',
-                            dark: '#3d2314',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RFB-1KG ESP32-S3 全自動烘豆控制台 (1X/5X/10X + 自動發展率版)</title>
+  <style>
+    :root {
+      --bg: #F4F5F2;
+      --panel: #FFFFFF;
+      --border: #D5D9D2;
+      --text: #1C2120;
+      --muted: #5A6360;
+      --indigo: #1F3A52;
+      --vermilion: #C84B31;
+      --matcha: #2E6F5E;
+      --ochre: #C58B2A;
+      --cyan: #2B7A8B;
+      --soft-indigo: #EBF0F5;
+      --soft-vermilion: #FBECE9;
+      --soft-matcha: #EAF2EF;
+      --soft-ochre: #FAF3E6;
+      --soft-cyan: #EAF3F5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Hiragino Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #F0F2EE; border-color: #B8BFB5; }
+    .btn:active { transform: translateY(1px); }
+    .btn-indigo { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .btn-indigo:hover { background: #162B3D; }
+    .btn-matcha { background: var(--matcha); color: #fff; border-color: var(--matcha); }
+    .btn-matcha:hover { background: #23584A; }
+    .btn-vermilion { background: var(--vermilion); color: #fff; border-color: var(--vermilion); }
+    .btn-vermilion:hover { background: #A83C25; }
+    .btn-ochre { background: var(--ochre); color: #fff; border-color: var(--ochre); }
+    .btn-cyan { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+    .btn-soft-cyan { background: var(--soft-cyan); color: var(--cyan); border-color: #B6D5DC; }
+    .btn-soft-ochre { background: var(--soft-ochre); color: #8A5E14; border-color: #E6CE9E; }
+    .btn-slate { background: var(--text); color: #fff; border-color: var(--text); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: 0.02em;
+      color: var(--indigo);
+    }
+    .tag-jp {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--soft-indigo);
+      color: var(--indigo);
+      border: 1px solid #C8D4DF;
+    }
+    select, input[type="number"], input[type="text"] {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      background: #FFFFFF;
+      color: var(--text);
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--indigo); }
+    .pill-status {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .speed-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .speed-btn {
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .speed-btn:last-child { border-right: none; }
+    .speed-btn.active {
+      background: var(--indigo);
+      color: #fff;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 10px;
+      padding: 10px;
+      max-width: 1640px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    aside { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mini-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mini-box .lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .mini-box .val { font-size: 15px; font-weight: 800; color: var(--text); }
+
+    .slider-wrap { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .slider-wrap input[type="range"] { flex: 1; accent-color: var(--vermilion); cursor: pointer; }
+    .slider-wrap.air input[type="range"] { accent-color: var(--cyan); }
+    .ctrl-nudge {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ctrl-nudge:hover { background: #E6E9E3; }
+
+    .phase-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .phase-row:last-child { margin-bottom: 0; }
+    .phase-dry { background: var(--soft-matcha); color: var(--matcha); border-color: #C4DDD5; }
+    .phase-mail { background: var(--soft-ochre); color: #8A5E14; border-color: #E6CE9E; }
+    .phase-dev { background: var(--soft-vermilion); color: var(--vermilion); border-color: #EBC3BA; }
+
+    main { display: flex; flex-direction: column; gap: 10px; }
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      gap: 6px;
+      border-left: 4px solid var(--indigo);
+    }
+    .chart-box { position: relative; width: 100%; height: 360px; }
+    canvas#roastCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      justify-content: center;
+      color: var(--muted);
+    }
+    .legend-bar span { display: inline-flex; align-items: center; gap: 4px; }
+    .swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+
+    .readout-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      align-items: center;
+    }
+    .readout-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .readout-item .lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .readout-item .val { font-size: 24px; font-weight: 800; color: var(--text); line-height: 1.1; }
+
+    .action-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    textarea#logBox {
+      width: 100%;
+      height: 115px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 33, 32, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    }
+    .badge-auto {
+      background: var(--soft-matcha);
+      color: var(--matcha);
+      border: 1px solid #C4DDD5;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-dtr {
+      background: var(--soft-vermilion);
+      color: var(--vermilion);
+      border: 1px solid #EBC3BA;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+  </style>
 </head>
-<body class="bg-stone-550 text-slate-800 antialiased font-sans">
+<body>
+  <header>
+    <div class="row">
+      <button id="btnAutoStart" class="btn btn-indigo">一鍵全自動烘焙</button>
+      <select id="beanSelect" title="選擇豆種 (共20筆)"></select>
+      <label class="pill-status">目標 SCAA
+        <input id="scaaInput" type="number" min="30" max="95" value="68" style="width:58px;margin-left:4px" />
+      </label>
+      <span id="scaaAdvice" class="badge-auto">建議: Light-Medium | Drop 205.5°C</span>
 
-    <!-- 導覽列 -->
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-200 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-700 to-amber-500 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-amber-600/20">
-                    <i class="fa-solid fa-mug-hot"></i>
-                </div>
-                <span class="text-xl font-extrabold bg-gradient-to-r from-stone-900 to-amber-900 bg-clip-text text-transparent">BrewCraft 職人浸泡式咖啡</span>
-            </div>
-            
-            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
-                <a href="#painpoints" class="hover:text-amber-700 transition">分眾需求</a>
-                <a href="#features" class="hover:text-amber-700 transition">核心優勢</a>
-                <a href="#b2c-section" class="hover:text-amber-700 transition">個人選購 (B2C)</a>
-                <a href="#b2b-section" class="hover:text-amber-700 transition font-bold text-amber-800">企業/福委專區 (B2B)</a>
-                <a href="#faq" class="hover:text-amber-700 transition">常見問題</a>
-            </nav>
-
-            <div class="flex items-center space-x-3">
-                <a href="#b2c-section" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs transition">
-                    個人搶購
-                </a>
-                <a href="#b2b-section" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-xs shadow-md shadow-amber-700/20 transition">
-                    企業專人詢價
-                </a>
-                <button id="mobileMenuBtn" class="md:hidden text-slate-700 focus:outline-none p-2">
-                    <i class="fa-solid fa-bars text-xl"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- 行動版選單 -->
-        <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-stone-200 px-6 py-4 space-y-3">
-            <a href="#painpoints" class="block text-slate-600 font-medium py-1">分眾需求</a>
-            <a href="#features" class="block text-slate-600 font-medium py-1">核心優勢</a>
-            <a href="#b2c-section" class="block text-slate-600 font-medium py-1">個人選購 (B2C)</a>
-            <a href="#b2b-section" class="block text-amber-800 font-bold py-1">企業/福委專區 (B2B)</a>
-            <a href="#faq" class="block text-slate-600 font-medium py-1">常見問題</a>
-        </div>
-    </header>
-
-    <!-- 區塊一：首屏（Above the Fold）—— 雙軌導航定位 -->
-    <section class="relative pt-16 pb-28 overflow-hidden bg-gradient-to-b from-stone-900 via-amber-950 to-stone-900 text-white">
-        <!-- 背景裝飾光暈 -->
-        <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-600/15 rounded-full blur-[140px] pointer-events-none"></div>
-        
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-amber-200 text-xs sm:text-sm font-medium mb-8 backdrop-blur-md">
-                <span class="flex h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span>SCA 認證烘豆師監製 • 兼顧居家質感與企業辦公高效率</span>
-            </div>
-
-            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight max-w-4xl mx-auto leading-tight">
-                極簡不妥協：<span class="bg-gradient-to-r from-amber-200 via-orange-200 to-amber-400 bg-clip-text text-transparent">職人級浸泡式咖啡包</span>
-            </h1>
-
-            <p class="mt-6 text-lg sm:text-xl text-stone-300 max-w-2xl mx-auto font-light leading-relaxed">
-                無需專業器具，3分鐘還原手沖口感。無論是個人日常品味，或企業辦公補給與禮品採購，都能輕鬆滿足。
-            </p>
-
-            <!-- 雙軌行動呼籲 (Dual CTAs) -->
-            <div class="mt-10 flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-5">
-                <a href="#b2c-section" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-base shadow-xl shadow-amber-600/30 transition transform hover:-translate-y-1 flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-mug-saucer"></i>
-                    <span>個人 / 家用 立即選購</span>
-                </a>
-                <a href="#b2b-section" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-base border border-white/20 transition flex items-center justify-center space-x-2 backdrop-blur-md">
-                    <i class="fa-solid fa-building"></i>
-                    <span>企業團購 / B2B 專區詢價</span>
-                </a>
-            </div>
-
-            <!-- 雙情境標示 -->
-            <div class="mt-16 pt-10 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto text-left bg-white/5 p-6 rounded-3xl backdrop-blur-sm border border-white/10">
-                <div class="flex items-start space-x-4">
-                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl flex-shrink-0">
-                        <i class="fa-solid fa-house"></i>
-                    </div>
-                    <div>
-                        <div class="font-bold text-white text-base">居家質感生活</div>
-                        <p class="text-xs text-stone-300 mt-1">早晨起床不需手忙腳亂磨豆，一杯熱水靜置 3 分鐘，解鎖精品花香與果酸風味。</p>
-                    </div>
-                </div>
-                <div class="flex items-start space-x-4">
-                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl flex-shrink-0">
-                        <i class="fa-solid fa-briefcase"></i>
-                    </div>
-                    <div>
-                        <div class="font-bold text-white text-base">質感辦公室與商務會議</div>
-                        <p class="text-xs text-stone-300 mt-1">免維護高價咖啡機，零殘渣好清理，全面提升茶水間福利與企業接待質感。</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 區塊二：痛點共鳴（分眾對話） -->
-    <section id="painpoints" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto">
-                <span class="text-amber-700 font-bold text-sm tracking-widest uppercase">分眾對話</span>
-                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    不論是忙碌的你，或是尋找優質咖啡方案的企業，我們都懂你的需求：
-                </h2>
-            </div>
-
-            <div class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                <!-- 【給個人 / B2C 咖啡愛好者】 -->
-                <div class="p-8 rounded-3xl bg-amber-50/60 border border-amber-200/60 flex flex-col justify-between shadow-sm">
-                    <div>
-                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-200/60 text-amber-900 text-xs font-bold mb-6">
-                            <i class="fa-solid fa-user"></i>
-                            <span>給個人 / B2C 咖啡愛好者</span>
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-4">告別馬虎的速溶與繁瑣手沖</h3>
-                        <ul class="space-y-3 text-slate-700 text-sm">
-                            <li class="flex items-start space-x-2">
-                                <i class="fa-solid fa-circle-xmark text-rose-500 mt-1"></i>
-                                <span>早上趕時間上班/上課，完全沒空慢慢溫壺、磨豆與手沖？</span>
-                            </li>
-                            <li class="flex items-start space-x-2">
-                                <i class="fa-solid fa-circle-xmark text-rose-500 mt-1"></i>
-                                <span>厭倦了三合一咖啡的死甜人工香精，或超商咖啡總是帶有焦苦味？</span>
-                            </li>
-                            <li class="flex items-start space-x-2">
-                                <i class="fa-solid fa-check text-emerald-600 mt-1"></i>
-                                <span>渴望在任何時刻（居家、露營、辦公桌），隨時喝到乾淨清爽、風味分明的精品咖啡。</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-6 border-t border-amber-200/55 flex justify-end">
-                        <a href="#b2c-section" class="text-amber-800 font-bold text-sm flex items-center space-x-1 hover:underline">
-                            <span>查看個人方案</span>
-                            <i class="fa-solid fa-arrow-right text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- 【給企業福委 / 辦公室 / 採購 / B2B】 -->
-                <div class="p-8 rounded-3xl bg-stone-900 text-white flex flex-col justify-between shadow-xl">
-                    <div>
-                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/30 text-amber-300 text-xs font-bold mb-6 border border-amber-500/30">
-                            <i class="fa-solid fa-building-user"></i>
-                            <span>給企業福委 / 辦公室採購 / B2B</span>
-                        </div>
-                        <h3 class="text-2xl font-bold text-white mb-4">打造滿意度爆棚的職場茶水間</h3>
-                        <ul class="space-y-3 text-stone-300 text-sm">
-                            <li class="flex items-start space-x-2">
-                                <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-1"></i>
-                                <span>員工常抱怨茶水間咖啡豆難喝，甚至經常開會時沒咖啡提神？</span>
-                            </li>
-                            <li class="flex items-start space-x-2">
-                                <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-1"></i>
-                                <span>公司咖啡機維護麻煩、管線常故障，外包清潔與叫修費用高昂？</span>
-                            </li>
-                            <li class="flex items-start space-x-2">
-                                <i class="fa-solid fa-check text-emerald-400 mt-1"></i>
-                                <span>需要兼具高級質感與高性價比的辦公室咖啡方案，提升員工幸福感與商務接待水準。</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-6 border-t border-white/10 flex justify-end">
-                        <a href="#b2b-section" class="text-amber-300 font-bold text-sm flex items-center space-x-1 hover:underline">
-                            <span>前往 B2B 企業專區</span>
-                            <i class="fa-solid fa-arrow-right text-xs"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 區塊三：產品核心優勢（雙邊皆在乎的價值） -->
-    <section id="features" class="py-20 bg-stone-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto">
-                <span class="text-amber-700 font-bold text-sm tracking-widest uppercase">核心優勢</span>
-                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    為什麼大家都在選我們的浸泡式咖啡？
-                </h2>
-                <p class="mt-4 text-slate-600 text-lg">嚴選頂級咖啡豆與專利濾袋設計，完美兼顧個人品味與企業採購效益</p>
-            </div>
-
-            <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <!-- 優勢 1 -->
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-200 hover:shadow-lg transition">
-                    <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl font-bold mb-6">
-                        <i class="fa-solid fa-seedling"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">莊園級精品豆</h3>
-                    <p class="text-slate-600 text-xs leading-relaxed">
-                        嚴選衣索比亞與瓜地馬拉高海拔產區，中淺焙保留豐富花香與明亮果酸，滿足挑剔味蕾與企業形象。
-                    </p>
-                </div>
-
-                <!-- 優勢 2 -->
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-200 hover:shadow-lg transition">
-                    <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl font-bold mb-6">
-                        <i class="fa-solid fa-mug-hot"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">極致便利（免器具）</h3>
-                    <p class="text-slate-600 text-xs leading-relaxed">
-                        像茶包一樣，熱水浸泡 3 分鐘即可享用。個人省時省力，企業省去維護大型咖啡機的人力與高昂機器成本。
-                    </p>
-                </div>
-
-                <!-- 優勢 3 -->
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-200 hover:shadow-lg transition">
-                    <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl font-bold mb-6">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">頂級防潮保鮮</h3>
-                    <p class="text-slate-600 text-xs leading-relaxed">
-                        獨立氮氣充填鋁箔/牛皮紙夾鏈包裝，完美阻隔光線與濕氣，長時間保存依然新鮮如剛烘焙出爐。
-                    </p>
-                </div>
-
-                <!-- 優勢 4 -->
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-200 hover:shadow-lg transition">
-                    <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl font-bold mb-6">
-                        <i class="fa-solid fa-boxes-stacked"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">彈性規格與客製</h3>
-                    <p class="text-slate-600 text-xs leading-relaxed">
-                        提供精緻個人隨身包、辦公室大容量盒裝，以及企業節慶禮盒包裝與專屬貼標（OEM/ODM）服務。
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 區塊四：方案選擇（分流轉換區）—— 兼容重頭戲 -->
-    <section class="py-24 bg-white" id="b2c-section">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="text-amber-700 font-bold text-sm tracking-widest uppercase">方案與價格</span>
-                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    選擇最適合您的採購方案
-                </h2>
-                <p class="mt-4 text-slate-600 text-lg">提供職人浸泡式咖啡、新鮮烘焙咖啡豆、清爽冷萃咖啡包與義式配方豆，滿足各種品味需求</p>
-            </div>
-
-            <!-- Part A：個人與家用方案（B2C） -->
-            <div class="mb-20">
-                <div class="flex items-center space-x-3 mb-8 pb-4 border-b border-stone-200">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
-                        <i class="fa-solid fa-cart-shopping"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-2xl font-extrabold text-slate-900">Part A：個人與家用方案 (B2C)</h3>
-                        <p class="text-xs text-slate-500">寵愛自己的日常咖啡時光，在家輕鬆享受職人手沖、冷萃與義式配方風味</p>
-                    </div>
-                </div>
-
-                <!-- 分類 Tab 或多品項展示 -->
-                <div class="space-y-16">
-                    <!-- 1. 浸泡式咖啡包系列 -->
-                    <div>
-                        <h4 class="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
-                            <i class="fa-solid fa-mug-hot text-amber-700"></i>
-                            <span>經典熱銷：浸泡式咖啡包系列</span>
-                        </h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                            <!-- B2C 方案 1 -->
-                            <div class="bg-stone-50 border border-stone-200 p-8 rounded-3xl flex flex-col justify-between hover:shadow-md transition">
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-xl font-bold text-slate-900">浸泡式咖啡 嘗鮮體驗組 (10入)</h5>
-                                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-stone-200 text-stone-700">新手入門</span>
-                                    </div>
-                                    <p class="text-slate-600 text-sm mb-6">精選花香調與果香調各半，適合初次嘗試，輕鬆解鎖好味道。</p>
-                                    <div class="mb-6 flex items-baseline space-x-2">
-                                        <span class="text-3xl font-extrabold text-slate-900">$420</span>
-                                        <span class="text-slate-500 text-xs">/ 單盒入 (免運門檻 $800)</span>
-                                    </div>
-                                    <ul class="space-y-3 text-sm text-slate-700 mb-8">
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-amber-700"></i>
-                                            <span>內含 10 包獨立氮氣保鮮隨身包</span>
-                                        </li>
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-amber-700"></i>
-                                            <span>附贈手沖參數與風味對照卡</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <button onclick="openCheckoutModal('浸泡式咖啡 嘗鮮體驗組 (10入)', '$420')" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
-                                    立即購買嘗鮮組
-                                </button>
-                            </div>
-
-                            <!-- B2C 方案 2 (熱門) -->
-                            <div class="bg-gradient-to-b from-amber-900 to-stone-900 border-2 border-amber-600 p-8 rounded-3xl flex flex-col justify-between text-white relative shadow-xl">
-                                <div class="absolute -top-3 right-6 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow">
-                                    🔥 最熱銷・平均每杯銅板價
-                                </div>
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-xl font-bold text-white">浸泡式咖啡 上班族囤貨組 (30入)</h5>
-                                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/30 text-amber-200 border border-amber-400/30">月拋組合</span>
-                                    </div>
-                                    <p class="text-amber-100 text-sm mb-6">一個月份的每日精神糧食，老客戶回購率最高首選。</p>
-                                    <div class="mb-6 flex items-baseline space-x-2">
-                                        <span class="text-3xl font-extrabold text-white">$1,080</span>
-                                        <span class="text-amber-200 text-xs">/ 超值大包裝 (享免運)</span>
-                                    </div>
-                                    <ul class="space-y-3 text-sm text-amber-100 mb-8">
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-emerald-400"></i>
-                                            <span>內含 30 包獨立氮氣保鮮隨身包</span>
-                                        </li>
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-emerald-400"></i>
-                                            <span>享有 85 折優惠（省下 $180）</span>
-                                        </li>
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-emerald-400"></i>
-                                            <span>全台超商免運費配送</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <button onclick="openCheckoutModal('浸泡式咖啡 上班族囤貨組 (30入)', '$1,080')" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-lg shadow-amber-600/30 transition">
-                                    搶購囤貨組 (免運)
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. 冷萃咖啡包系列 -->
-                    <div>
-                        <h4 class="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
-                            <i class="fa-solid fa-snowflake text-sky-600"></i>
-                            <span>清涼解暑：冷萃咖啡包系列 (Cold Brew)</span>
-                        </h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                            <!-- 冷萃 10包裝 -->
-                            <div class="bg-stone-50 border border-stone-200 p-8 rounded-3xl flex flex-col justify-between hover:shadow-md transition">
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-xl font-bold text-slate-900">冷萃咖啡包 (10包裝)</h5>
-                                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-100 text-sky-800">夏日必備</span>
-                                    </div>
-                                    <p class="text-slate-600 text-sm mb-6">低溫慢速萃取，口感絲滑、無苦澀感，夜晚放入冰箱隔天即享香醇冰咖啡。</p>
-                                    <div class="mb-6 flex items-baseline space-x-2">
-                                        <span class="text-3xl font-extrabold text-slate-900">$450</span>
-                                        <span class="text-slate-500 text-xs">/ 盒裝</span>
-                                    </div>
-                                    <ul class="space-y-3 text-sm text-slate-700 mb-8">
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-amber-700"></i>
-                                            <span>內含 10 包專利冷萃包裝袋</span>
-                                        </li>
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-amber-700"></i>
-                                            <span>免濾紙、浸泡 8-12 小時即可飲用</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <button onclick="openCheckoutModal('冷萃咖啡包 (10包裝)', '$450')" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
-                                    立即購買冷萃10包裝
-                                </button>
-                            </div>
-
-                            <!-- 冷萃 30包裝 -->
-                            <div class="bg-stone-50 border border-stone-200 p-8 rounded-3xl flex flex-col justify-between hover:shadow-md transition">
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-xl font-bold text-slate-900">冷萃咖啡包 (30包裝)</h5>
-                                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-100 text-sky-800">超值大包裝</span>
-                                    </div>
-                                    <p class="text-slate-600 text-sm mb-6">大容量囤貨裝，滿足全家人或整個夏天的冰咖啡需求，省時又划算。</p>
-                                    <div class="mb-6 flex items-baseline space-x-2">
-                                        <span class="text-3xl font-extrabold text-slate-900">$1,180</span>
-                                        <span class="text-slate-500 text-xs">/ 超值大包裝 (享免運)</span>
-                                    </div>
-                                    <ul class="space-y-3 text-sm text-slate-700 mb-8">
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-amber-700"></i>
-                                            <span>內含 30 包獨立冷萃包</span>
-                                        </li>
-                                        <li class="flex items-center space-x-2">
-                                            <i class="fa-solid fa-check text-amber-700"></i>
-                                            <span>享 88 折優惠並全台免運</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <button onclick="openCheckoutModal('冷萃咖啡包 (30包裝)', '$1,180')" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
-                                    搶購冷萃30包裝 (免運)
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. 精品咖啡豆系列 (阿卡比卡 & 羅布斯塔) -->
-                    <div>
-                        <h4 class="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
-                            <i class="fa-solid fa-seedling text-amber-700"></i>
-                            <span>職人烘焙：咖啡豆系列 (阿拉比卡 & 羅布斯塔)</span>
-                        </h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                            <!-- 阿拉比卡咖啡豆 -->
-                            <div class="bg-stone-50 border border-stone-200 p-8 rounded-3xl flex flex-col justify-between hover:shadow-md transition">
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-xl font-bold text-slate-900">100% 阿拉比卡咖啡豆</h5>
-                                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-900">精品風味</span>
-                                    </div>
-                                    <p class="text-slate-600 text-sm mb-6">香氣濃郁、口感層次豐富，帶有迷人果香與明亮酸質，手沖與義式皆宜。</p>
-                                    
-                                    <div class="space-y-4 mb-6">
-                                        <div class="flex justify-between items-center p-3 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-sm">250克 裝</div>
-                                                <div class="text-xs text-slate-500">適合嘗鮮與日常品味</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-lg">$350</div>
-                                                <button onclick="openCheckoutModal('阿拉比卡咖啡豆 (250克)', '$350')" class="mt-1 px-4 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition">加入選購</button>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex justify-between items-center p-3 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-sm">500克 裝</div>
-                                                <div class="text-xs text-slate-500">超值分享包 (享9折)</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-lg">$650</div>
-                                                <button onclick="openCheckoutModal('阿拉比卡咖啡豆 (500克)', '$650')" class="mt-1 px-4 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition">加入選購</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 羅布斯塔咖啡豆 -->
-                            <div class="bg-stone-50 border border-stone-200 p-8 rounded-3xl flex flex-col justify-between hover:shadow-md transition">
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-xl font-bold text-slate-900">頂級羅布斯塔咖啡豆</h5>
-                                        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-stone-200 text-stone-800">濃郁厚實</span>
-                                    </div>
-                                    <p class="text-slate-600 text-sm mb-6">咖啡因扎實、crema 豐富濃厚，帶有獨特可可與木質尾韻，適合拿鐵或義式濃縮。</p>
-                                    
-                                    <div class="space-y-4 mb-6">
-                                        <div class="flex justify-between items-center p-3 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-sm">250克 裝</div>
-                                                <div class="text-xs text-slate-500">濃厚系咖啡首選</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-lg">$280</div>
-                                                <button onclick="openCheckoutModal('羅布斯塔咖啡豆 (250克)', '$280')" class="mt-1 px-4 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition">加入選購</button>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex justify-between items-center p-3 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-sm">500克 裝</div>
-                                                <div class="text-xs text-slate-500">超值分享包 (享9折)</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-lg">$520</div>
-                                                <button onclick="openCheckoutModal('羅布斯塔咖啡豆 (500克)', '$520')" class="mt-1 px-4 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition">加入選購</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. 義式配方豆系列 (新加入：No.1, No.2, No.3) -->
-                    <div>
-                        <h4 class="text-xl font-bold text-slate-900 mb-6 flex items-center space-x-2">
-                            <i class="fa-solid fa-fire text-amber-600"></i>
-                            <span>職人配方：義式配方豆系列 (Espresso Blends)</span>
-                        </h4>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-                            <!-- 義式配方豆 NO.1 -->
-                            <div class="bg-stone-50 border border-stone-200 p-6 rounded-3xl flex flex-col justify-between hover:shadow-md transition">
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-lg font-bold text-slate-900">91 義式配方豆 NO.1</h5>
-                                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">平衡香醇</span>
-                                    </div>
-                                    <p class="text-slate-600 text-xs mb-6 leading-relaxed">完美平衡的黃金比例，帶有堅果香氣與焦糖甜感，濃縮與牛奶咖啡皆完美契合。</p>
-                                    
-                                    <div class="space-y-3 mb-6">
-                                        <div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-xs">250克 裝</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-base">$380</div>
-                                                <button onclick="openCheckoutModal('91義式配方豆NO.1 (250克)', '$380')" class="mt-1 px-3 py-1 bg-slate-900 text-white rounded-lg text-[11px] font-bold hover:bg-slate-800 transition">選購</button>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-xs">500克 裝</div>
-                                                <div class="text-[10px] text-slate-500">超值分享包</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-base">$700</div>
-                                                <button onclick="openCheckoutModal('91義式配方豆NO.1 (500克)', '$700')" class="mt-1 px-3 py-1 bg-slate-900 text-white rounded-lg text-[11px] font-bold hover:bg-slate-800 transition">選購</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 義式配方豆 NO.2 -->
-                            <div class="bg-stone-50 border border-stone-200 p-6 rounded-3xl flex flex-col justify-between hover:shadow-md transition">
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-lg font-bold text-slate-900">73 義式配方豆 NO.2</h5>
-                                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">厚實濃郁</span>
-                                    </div>
-                                    <p class="text-slate-600 text-xs mb-6 leading-relaxed">重烘焙深度風味，口感厚實、苦甜交織，帶有黑巧克力與香料尾韻，拿鐵首選。</p>
-                                    
-                                    <div class="space-y-3 mb-6">
-                                        <div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-xs">250克 裝</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-base">$360</div>
-                                                <button onclick="openCheckoutModal('73義式配方豆NO.2 (250克)', '$360')" class="mt-1 px-3 py-1 bg-slate-900 text-white rounded-lg text-[11px] font-bold hover:bg-slate-800 transition">選購</button>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-xs">500克 裝</div>
-                                                <div class="text-[10px] text-slate-500">超值分享包</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-base">$660</div>
-                                                <button onclick="openCheckoutModal('73義式配方豆NO.2 (500克)', '$660')" class="mt-1 px-3 py-1 bg-slate-900 text-white rounded-lg text-[11px] font-bold hover:bg-slate-800 transition">選購</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 義式配方豆 NO.3 -->
-                            <div class="bg-stone-50 border border-stone-200 p-6 rounded-3xl flex flex-col justify-between hover:shadow-md transition">
-                                <div>
-                                    <div class="flex justify-between items-center mb-4">
-                                        <h5 class="text-lg font-bold text-slate-900">55 義式配方豆 NO.3</h5>
-                                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">明亮果香</span>
-                                    </div>
-                                    <p class="text-slate-600 text-xs mb-6 leading-relaxed">中淺焙創新義式配方，展現明亮的花果香酸質與清爽口感，顛覆傳統義式印象。</p>
-                                    
-                                    <div class="space-y-3 mb-6">
-                                        <div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-xs">250克 裝</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-base">$390</div>
-                                                <button onclick="openCheckoutModal('55義式配方豆NO.3 (250克)', '$390')" class="mt-1 px-3 py-1 bg-slate-900 text-white rounded-lg text-[11px] font-bold hover:bg-slate-800 transition">選購</button>
-                                            </div>
-                                        </div>
-
-                                        <div class="flex justify-between items-center p-2.5 bg-white rounded-xl border border-stone-200">
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-xs">500克 裝</div>
-                                                <div class="text-[10px] text-slate-500">超值分享包</div>
-                                            </div>
-                                            <div class="text-right">
-                                                <div class="font-extrabold text-amber-700 text-base">$720</div>
-                                                <button onclick="openCheckoutModal('55義式配方豆NO.3 (500克)', '$720')" class="mt-1 px-3 py-1 bg-slate-900 text-white rounded-lg text-[11px] font-bold hover:bg-slate-800 transition">選購</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Part B：企業福委、辦公室與經銷批發（B2B） -->
-            <div id="b2b-section" class="pt-10">
-                <div class="flex items-center space-x-3 mb-8 pb-4 border-b border-amber-200">
-                    <div class="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center font-bold">
-                        <i class="fa-solid fa-building"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-2xl font-extrabold text-slate-900">Part B：企業福委、辦公室與經銷批發 (B2B)</h3>
-                        <p class="text-xs text-slate-500">打造高效、高質感的職場茶水間與商業合作，提供專人對接與企業試飲</p>
-                    </div>
-                </div>
-
-                <div class="bg-gradient-to-r from-stone-900 via-amber-950 to-stone-900 p-8 sm:p-12 rounded-3xl text-white shadow-2xl relative overflow-hidden">
-                    <div class="absolute right-0 bottom-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-                    
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
-                        <div>
-                            <span class="text-amber-400 font-bold text-xs tracking-widest uppercase bg-amber-500/20 px-3 py-1 rounded-full border border-amber-400/30">企業夥伴專屬優勢</span>
-                            <h4 class="mt-4 text-2xl sm:text-3xl font-extrabold text-white">
-                                專為企業福委與商務採購量身打造
-                            </h4>
-                            <p class="mt-3 text-stone-300 text-sm leading-relaxed">
-                                我們協助超過 100+ 家科技公司、金融機構與選物店升級茶水間與禮品採購。提供靈活的批發級距與完善的企業報支憑證。
-                            </p>
-
-                            <div class="mt-8 space-y-4">
-                                <div class="flex items-start space-x-3">
-                                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-xs"></i>
-                                    </div>
-                                    <div>
-                                        <span class="font-bold text-white">量大批發優惠：</span>
-                                        <span class="text-stone-300 text-xs sm:text-sm">級距式量販折扣，福委會長期採購預算精省 30% 以上。</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-start space-x-3">
-                                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-xs"></i>
-                                    </div>
-                                    <div>
-                                        <span class="font-bold text-white">企業客製化 / 禮盒 (OEM/ODM)：</span>
-                                        <span class="text-stone-300 text-xs sm:text-sm">可配合節慶禮盒包裝，或印製企業專屬LOGO與祝福小卡。</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-start space-x-3">
-                                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-check text-xs"></i>
-                                    </div>
-                                    <div>
-                                        <span class="font-bold text-white">完整核銷憑證：</span>
-                                        <span class="text-stone-300 text-xs sm:text-sm">可開立三聯式統一發票、支援月結或電匯等彈性付款方式。</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- B2B 詢價表單 -->
-                        <div class="bg-white p-8 rounded-3xl text-slate-800 shadow-xl">
-                            <div class="mb-6">
-                                <h5 class="text-xl font-bold text-slate-900">填寫 B2B 企業採購 / 樣品申請表</h5>
-                                <p class="text-slate-500 text-xs mt-1">我們將於 1 個工作天內由專人與您聯繫，並免費寄送企業試飲包。</p>
-                            </div>
-
-                            <form id="b2bForm" onsubmit="handleB2BSubmit(event)" class="space-y-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">公司行號 / 組織名稱</label>
-                                    <input type="text" required class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 text-sm" placeholder="例如：OO科技股份有限公司 福委會">
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">聯絡人姓名</label>
-                                        <input type="text" required class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 text-sm" placeholder="例如：王總幹事">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">聯絡電話</label>
-                                        <input type="tel" required class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 text-sm" placeholder="0912345678">
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">電子信箱</label>
-                                        <input type="email" required class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 text-sm" placeholder="hr@company.com">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">預計每月需求量</label>
-                                        <select class="w-full px-4 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 text-sm bg-white">
-                                            <option>50 - 100 包 (辦公室試用)</option>
-                                            <option>100 - 300 包 (中小企業常態補給)</option>
-                                            <option>300 - 1000 包以上 (大型企業/多據點)</option>
-                                            <option>節慶禮盒與客製化採購</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm shadow-lg shadow-amber-700/30 transition">
-                                    送出 B2B 詢價與免費試飲申請
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 區塊五：社會證明（雙軌見證） -->
-    <section class="py-20 bg-stone-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto">
-                <span class="text-amber-700 font-bold text-sm tracking-widest uppercase">真實見證</span>
-                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    聽聽個人買家與企業福委怎麼說
-                </h2>
-            </div>
-
-            <div class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                <!-- B2C 評價 -->
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-200 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center space-x-1 text-amber-500 text-sm mb-4">
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                        </div>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded bg-amber-50 text-amber-800">個人買家 (B2C)</span>
-                        <p class="text-slate-700 text-sm leading-relaxed italic mt-4">
-                            「在家不用磨豆子就能喝到乾淨清爽的花香調，太幸福了！早上趕著出門只要丟一杯熱水，3分鐘搞定，完全超越便利商店咖啡。」
-                        </p>
-                    </div>
-                    <div class="mt-6 pt-6 border-t border-stone-100 flex items-center space-x-3">
-                        <img src="https://placehold.co/100x100/b45309/ffffff?text=AL" alt="Alex Lin" class="w-10 h-10 rounded-full object-cover">
-                        <div>
-                            <div class="font-bold text-slate-900 text-xs">林小姐 (自由工作者)</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- B2B 評價 -->
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-200 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center space-x-1 text-amber-500 text-sm mb-4">
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                        </div>
-                        <span class="text-xs font-bold px-2.5 py-1 rounded bg-stone-900 text-amber-300">企業福委會 (B2B)</span>
-                        <p class="text-slate-700 text-sm leading-relaxed italic mt-4">
-                            「我們公司福委會換這款浸泡式咖啡之後，同事每天上班精神都很好，接待客戶時也很有面子。採購流程非常順暢且能開立三聯發票！」
-                        </p>
-                    </div>
-                    <div class="mt-6 pt-6 border-t border-stone-100 flex items-center space-x-3">
-                        <img src="https://placehold.co/100x100/3d2314/ffffff?text=DW" alt="David Wang" class="w-10 h-10 rounded-full object-cover">
-                        <div>
-                            <div class="font-bold text-slate-900 text-xs">王總幹事 (某科技公司福委會)</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 區塊六：常見問題 (FAQ) -->
-    <section id="faq" class="py-20 bg-white">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto">
-                <span class="text-amber-700 font-bold text-sm tracking-widest uppercase">常見疑問</span>
-                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                    你可能想知道的問題
-                </h2>
-            </div>
-
-            <div class="mt-12 space-y-4">
-                <!-- FAQ 1 -->
-                <div class="bg-stone-50 rounded-2xl border border-stone-200 overflow-hidden">
-                    <button class="faq-toggle w-full px-6 py-5 text-left font-bold text-slate-900 flex justify-between items-center focus:outline-none">
-                        <span>Q1：個人購買有免運門檻嗎？（B2C 相關說明）</span>
-                        <i class="fa-solid fa-chevron-down text-slate-400 transition transform"></i>
-                    </button>
-                    <div class="faq-content hidden px-6 pb-5 text-slate-600 text-sm leading-relaxed">
-                        有的！個人單筆消費滿 $800 即享全台超商免運費配送；購買「上班族囤貨組 (30入)」則直接享有免運優惠。
-                    </div>
-                </div>
-
-                <!-- FAQ 2 -->
-                <div class="bg-stone-50 rounded-2xl border border-stone-200 overflow-hidden">
-                    <button class="faq-toggle w-full px-6 py-5 text-left font-bold text-slate-900 flex justify-between items-center focus:outline-none">
-                        <span>Q2：企業採購（B2B）可以先申請樣品試喝嗎？</span>
-                        <i class="fa-solid fa-chevron-down text-slate-400 transition transform"></i>
-                    </button>
-                    <div class="faq-content hidden px-6 pb-5 text-slate-600 text-sm leading-relaxed">
-                        可以！我們非常歡迎企業福委會或辦公室採購申請。您只需填寫上方「B2B 企業採購與樣品申請表」，我們將有專人與您聯絡並免費寄送試飲包至貴公司。
-                    </div>
-                </div>
-
-                <!-- FAQ 3 -->
-                <div class="bg-stone-50 rounded-2xl border border-stone-200 overflow-hidden">
-                    <button class="faq-toggle w-full px-6 py-5 text-left font-bold text-slate-900 flex justify-between items-center focus:outline-none">
-                        <span>Q3：B2B 批發或福委採購的交期與付款方式為何？</span>
-                        <i class="fa-solid fa-chevron-down text-slate-400 transition transform"></i>
-                    </button>
-                    <div class="faq-content hidden px-6 pb-5 text-slate-600 text-sm leading-relaxed">
-                        常態品項下單後 2-3 個工作天內出貨；支援三聯式統一發票核銷、銀行電匯或企業月結服務，大宗採購另有專屬優惠專案。
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 區塊七：頁尾最終行動呼籲 (Final CTA) -->
-    <section class="py-20 bg-gradient-to-b from-stone-900 to-amber-950 text-white text-center">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                開始享受極致的咖啡體驗
-            </h2>
-            <p class="mt-4 text-stone-300 text-base max-w-xl mx-auto">
-                無論是個人品味日常，或為團隊打造高效茶水間，現在就選擇最適合您的方案。
-            </p>
-            <div class="mt-10 flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-5">
-                <a href="#b2c-section" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-base shadow-xl transition">
-                    <i class="fa-solid fa-mug-saucer mr-2"></i> 我是個人買家，去逛逛
-                </a>
-                <a href="#b2b-section" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-base border border-white/20 transition backdrop-blur-md">
-                    <i class="fa-solid fa-building mr-2"></i> 我是企業/福委，聯絡我們
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- 互動式結帳彈窗 (Checkout Modal for B2C) -->
-    <div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl relative">
-            <button onclick="closeCheckoutModal()" class="absolute top-6 right-6 text-slate-400 hover:text-slate-600 text-xl focus:outline-none">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="mb-6">
-                <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800">個人快速結帳</span>
-                <h3 class="text-2xl font-extrabold text-slate-900 mt-2">確認訂單資訊</h3>
-                <p class="text-slate-500 text-sm mt-1">您選擇的方案：<span id="modalPlanName" class="font-bold text-slate-800"></span></p>
-            </div>
-
-            <form id="checkoutForm" onsubmit="handleCheckoutSubmit(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">收件人姓名</label>
-                    <input type="text" required class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 text-sm" placeholder="例如：王小明">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">手機號碼 (超商取貨)</label>
-                    <input type="tel" required class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 text-sm" placeholder="0912345678">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">電子信箱</label>
-                    <input type="email" required class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-600 text-sm" placeholder="name@example.com">
-                </div>
-
-                <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
-                    <div>
-                        <div class="text-xs text-slate-500">應付總金額</div>
-                        <div class="text-2xl font-extrabold text-amber-700" id="modalPlanPrice"></div>
-                    </div>
-                    <button type="submit" class="px-8 py-3.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm shadow-lg shadow-amber-700/30 transition">
-                        確認安全結帳
-                    </button>
-                </div>
-            </form>
-        </div>
+      <label class="btn btn-soft-cyan" style="cursor:pointer">
+        匯入 CSV/JSON
+        <input id="fileInput" type="file" accept=".csv,.json" style="display:none" />
+      </label>
+      <button id="btnExportBeansCsv" class="btn">匯出 beans.csv</button>
+      <button id="btnSaveCurve" class="btn">儲存曲線</button>
+      <button id="btnParamsModal" class="btn">參數設定</button>
     </div>
 
-    <!-- 成功提示彈窗 -->
-    <div id="successModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl">
-            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-6">
-                <i class="fa-solid fa-check"></i>
-            </div>
-            <h3 id="successTitle" class="text-2xl font-extrabold text-slate-900 mb-2">訂單建立成功！</h3>
-            <p id="successDesc" class="text-slate-600 text-sm mb-6">
-                感謝您的訂購！我們已將訂單確認信件發送至您的信箱。
-            </p>
-            <button onclick="closeSuccessModal()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
-                返回首頁
-            </button>
-        </div>
+    <div class="row">
+      <span class="tag-jp">RFB-1KG</span>
+      <h1 class="title">ESP32-S3 全自動烘豆控制台</h1>
+      <button id="btnConnectWs" class="btn btn-soft-cyan">連線 WS</button>
+      <button id="btnConnectUsb" class="btn">USB 115200</button>
+      <button id="btnSimToggle" class="btn btn-ochre">啟動模擬烘豆</button>
+
+      <div class="speed-group" role="group" aria-label="模擬倍速">
+        <button type="button" class="speed-btn active" data-speed="1">1x</button>
+        <button type="button" class="speed-btn" data-speed="5">5x</button>
+        <button type="button" class="speed-btn" data-speed="10">10x</button>
+      </div>
+
+      <span id="connStatus" class="pill-status">狀態: 未連線</span>
+      <span id="machineState" class="pill-status num">流程: IDLE</span>
+      <span id="dataCount" class="pill-status num">數據: 0</span>
     </div>
+  </header>
 
-    <!-- 頁尾 -->
-    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0">
-            <div class="flex items-center space-x-3">
-                <div class="w-8 h-8 rounded-lg bg-amber-700 flex items-center justify-center text-white font-bold text-sm">
-                    <i class="fa-solid fa-mug-hot"></i>
-                </div>
-                <span class="text-white font-bold text-base">BrewCraft 職人浸泡式咖啡 © 2026</span>
-            </div>
-            <div class="text-xs text-slate-500 text-center md:text-right">
-                提供 B2C 個人品味與 B2B 企業福委採購。合法開立統一發票。
-            </div>
+  <div class="workspace">
+    <aside>
+      <div class="card">
+        <div class="card-title"><span>即時感測與目標</span><span class="num">RFB-1KG</span></div>
+        <div class="grid-2">
+          <div class="mini-box"><span class="lbl">豆溫 BT (°C)</span><span id="sideBT" class="val num" style="color:var(--vermilion)">185.0</span></div>
+          <div class="mini-box"><span class="lbl">進風 ET (°C)</span><span id="sideET" class="val num">205.0</span></div>
+          <div class="mini-box"><span class="lbl">火力 SSR (%)</span><span id="sideGas" class="val num" style="color:var(--ochre)">85%</span></div>
+          <div class="mini-box"><span class="lbl">風門 PWM (%)</span><span id="sideAir" class="val num" style="color:var(--cyan)">95%</span></div>
+          <div class="mini-box"><span class="lbl">目標 BT</span><span id="sideTarget" class="val num" style="color:var(--indigo)">185.0</span></div>
+          <div class="mini-box"><span class="lbl">下豆溫 Drop</span><span id="sideDrop" class="val num" style="color:var(--matcha)">205.5</span></div>
         </div>
-    </footer>
+      </div>
 
-    <!-- JavaScript -->
-    <script>
-        // 行動版選單開關
-        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        mobileMenuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
+      <div class="card">
+        <div class="card-title"><span>前饋 + PID 控制</span><span>AUTO</span></div>
+        <button id="btnAutoControlToggle" class="btn btn-matcha" style="width:100%;margin-bottom:10px">
+          自動控火/控風: ON (前饋+PID)
+        </button>
+
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--vermilion)">
+          <span>火力調整</span><span id="sideGasLabel" class="num">85% (4.3級)</span>
+        </div>
+        <div class="slider-wrap">
+          <button type="button" class="ctrl-nudge" data-nudge="gas" data-delta="-5">-</button>
+          <input id="sideGasSlider" type="range" min="0" max="100" step="5" value="85" aria-label="火力滑桿" />
+          <button type="button" class="ctrl-nudge" data-nudge="gas" data-delta="5">+</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--cyan);margin-top:10px">
+          <span>風力/PWM</span><span id="sideAirLabel" class="num">95% (4.8級)</span>
+        </div>
+        <div class="slider-wrap air">
+          <button type="button" class="ctrl-nudge" data-nudge="air" data-delta="-5">-</button>
+          <input id="sideAirSlider" type="range" min="0" max="100" step="5" value="95" aria-label="風力滑桿" />
+          <button type="button" class="ctrl-nudge" data-nudge="air" data-delta="5">+</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>烘焙階段與發展率</span><span class="badge-dtr num" id="sideDtrBadge">DTR --%</span></div>
+        <div class="phase-row phase-dry">
+          <span>脫水期 Drying</span>
+          <span id="phaseDryTime" class="num">--:--</span>
+          <span id="phaseDryRatio" class="num">--%</span>
+        </div>
+        <div class="phase-row phase-mail">
+          <span>梅納期 Maillard</span>
+          <span id="phaseMailTime" class="num">--:--</span>
+          <span id="phaseMailRatio" class="num">--%</span>
+        </div>
+        <div class="phase-row phase-dev">
+          <span>發展期 DTR</span>
+          <span id="phaseDevTime" class="num">--:--</span>
+          <span id="phaseDevRatio" class="num">--%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>警報與聯鎖保護</span><span id="alertCounterBox" class="num" style="color:var(--vermilion)">0</span></div>
+        <div id="autoSummary" style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px">
+          載入中...
+        </div>
+        <button id="btnClearAlert" class="btn btn-vermilion" style="width:100%">清除警報計數</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="card banner">
+        <span id="mainHeadline">已啟用 1x / 5x / 10x 物理子步進模擬、前饋 + PID 追蹤與自動發展率 (DTR) 計算</span>
+        <span id="simBadge" class="badge-auto" style="display:none">運行中</span>
+      </div>
+
+      <div class="card">
+        <div class="legend-bar">
+          <span><i class="swatch" style="background:#C84B31"></i>現烘 BT</span>
+          <span><i class="swatch" style="background:#8E9692"></i>目標/範例曲線</span>
+          <span><i class="swatch" style="background:#1F3A52"></i>現烘 ROR</span>
+          <span><i class="swatch" style="background:#C58B2A"></i>火力 %</span>
+          <span><i class="swatch" style="background:#2B7A8B"></i>風力 PWM %</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="roastCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card readout-strip">
+        <div class="readout-item"><span class="lbl">烘豆時間</span><span id="liveTime" class="val num">00:00</span></div>
+        <div class="readout-item"><span class="lbl">豆溫 BT (°C)</span><span id="liveBT" class="val num" style="color:var(--vermilion)">185.0</span></div>
+        <div class="readout-item"><span class="lbl">瞬時 ROR</span><span id="liveROR" class="val num" style="color:var(--indigo)">0.0</span></div>
+        <div class="readout-item"><span class="lbl">目標溫差</span><span id="liveDiff" class="val num">0.0</span></div>
+        <div class="readout-item"><span class="lbl">發展率 DTR</span><span id="liveDTR" class="val num" style="color:var(--matcha)">--%</span></div>
+        <button id="btnCoolStop" class="btn btn-cyan" style="height:100%;font-size:13px;padding:10px">一鍵冷卻 (35°C)</button>
+      </div>
+
+      <div id="statusMsgBar" class="card" style="font-size:12px;font-weight:700;color:var(--indigo);background:var(--soft-indigo);border-color:#C8D4DF">
+        系統就緒：請選擇豆種與 SCAA 色度後開始。
+      </div>
+
+      <div class="card action-bar">
+        <button id="btnCharge" class="btn btn-indigo">入豆點</button>
+        <label style="font-size:12px;font-weight:700;color:var(--muted)">入豆溫
+          <input id="inputChargeTemp" type="number" step="0.5" value="185.0" style="width:66px;margin-left:2px" />
+        </label>
+        <button id="btnTP" class="btn btn-matcha">回溫點</button>
+        <button id="btnMark" class="btn">標記點</button>
+        <button id="btnYellow" class="btn btn-ochre">轉黃點</button>
+        <button id="btnFC" class="btn btn-vermilion">一爆</button>
+        <button id="btnSC" class="btn btn-soft-ochre">二爆</button>
+        <button id="btnDrop" class="btn btn-slate">下豆並冷卻</button>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:6px">
+          <strong style="font-size:12px;color:var(--indigo)">現烘紀錄 / 通訊日誌</strong>
+          <input id="roastNoteInput" type="text" placeholder="輸入批次備註 / 實測 SCAA..." style="flex:1;min-width:180px" />
+          <button id="btnGenData" class="btn">產生摘要</button>
+        </div>
+        <textarea id="logBox" readonly>系統就緒：20 筆豆種曲線、1x/5x/10x 物理子步進、自動發展率 (DTR) 計算、35°C 自動停機。</textarea>
+      </div>
+    </main>
+  </div>
+
+  <div id="paramsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;color:var(--indigo)">曲線與自動控制參數</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          ROR 平滑視窗 (秒) <input id="paramRorWindow" type="number" min="5" max="60" value="30" style="width:80px" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          一爆警戒溫度 (°C) <input id="paramFcTemp" type="number" min="180" max="215" value="196" style="width:80px" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          最大時間 (分) <input id="paramMaxMin" type="number" min="10" max="25" value="15" style="width:80px" />
+        </label>
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          ESP32 WS 位址 <input id="paramWsUrl" type="text" value="ws://192.168.4.1:81" style="width:180px" />
+        </label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button id="btnCloseModal" class="btn">取消</button>
+        <button id="btnSaveParams" class="btn btn-matcha">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="msgModal" class="modal-backdrop">
+    <div class="modal" style="text-align:center">
+      <h3 id="msgModalTitle" style="margin:0 0 8px;color:var(--indigo)">系統訊息</h3>
+      <p id="msgModalBody" style="margin:0 0 14px;white-space:pre-line;font-size:13px;color:var(--text);line-height:1.6"></p>
+      <button id="btnCloseMsgModal" class="btn btn-indigo">確定</button>
+    </div>
+  </div>
+
+  <script>
+    // ================= 1. 內建 20 筆咖啡豆種資料庫 =================
+    const BEAN_DB = {
+      VN_DL_AR:     { name: 'Đà Lạt Arabica S16',      region: 'Vietnam / Washed',        level: 'Light-Medium', scaa: 68, charge: 185.0, tp: 96.0,  tpSec: 75, drop: 205.5, totalSec: 570 },
+      VN_BL_RB:     { name: 'Bảo Lộc Robusta S16',      region: 'Vietnam / Honey',         level: 'Medium-Dark',  scaa: 48, charge: 190.0, tp: 102.0, tpSec: 80, drop: 212.0, totalSec: 630 },
+      VN_CD_BR:     { name: 'Cầu Đất Bourbon',          region: 'Vietnam / Natural',       level: 'Light',        scaa: 73, charge: 184.0, tp: 94.0,  tpSec: 72, drop: 202.5, totalSec: 540 },
+      VN_SL_TP:     { name: 'Sơn La Typica',            region: 'Vietnam / Washed',        level: 'Light-Medium', scaa: 67, charge: 183.0, tp: 95.0,  tpSec: 74, drop: 205.0, totalSec: 565 },
+      VN_BLEND_B2B: { name: 'Viebucks B2B Espresso',   region: 'Blend / Arabica+Robusta', level: 'Dark',         scaa: 38, charge: 198.0, tp: 108.0, tpSec: 85, drop: 219.5, totalSec: 690 },
+      ET_BISALA:    { name: 'Guji Bisala G1',           region: 'Ethiopia / Washed',       level: 'Light',        scaa: 76, charge: 186.0, tp: 93.0,  tpSec: 70, drop: 201.5, totalSec: 535 },
+      ET_WORKA:     { name: 'Gedeb Worka Sakaro',       region: 'Ethiopia / Natural',      level: 'Light',        scaa: 72, charge: 182.0, tp: 94.0,  tpSec: 72, drop: 203.0, totalSec: 550 },
+      ET_HAMBELA:   { name: 'Hambela Wamena',           region: 'Ethiopia / Anaerobic',    level: 'Light-Medium', scaa: 69, charge: 180.0, tp: 92.0,  tpSec: 73, drop: 204.0, totalSec: 560 },
+      CO_HUILA:     { name: 'Huila Pink Bourbon',       region: 'Colombia / Washed',       level: 'Light',        scaa: 74, charge: 185.0, tp: 94.0,  tpSec: 71, drop: 202.0, totalSec: 545 },
+      CO_TOLIMA:    { name: 'Tolima Castillo',          region: 'Colombia / Honey',        level: 'Medium',       scaa: 58, charge: 189.0, tp: 99.0,  tpSec: 78, drop: 208.5, totalSec: 600 },
+      CO_CAUCA:     { name: 'Cauca EA Decaf',           region: 'Colombia / Sugarcane',    level: 'Medium',       scaa: 56, charge: 182.0, tp: 97.0,  tpSec: 76, drop: 207.5, totalSec: 585 },
+      PA_BOQUETE:   { name: 'Boquete Geisha',           region: 'Panama / Washed',         level: 'Ultra-Light',  scaa: 82, charge: 187.0, tp: 91.0,  tpSec: 68, drop: 198.5, totalSec: 515 },
+      KE_NYERI:     { name: 'Nyeri AA SL28/SL34',       region: 'Kenya / Washed',          level: 'Light',        scaa: 75, charge: 186.0, tp: 93.0,  tpSec: 70, drop: 202.0, totalSec: 540 },
+      GT_ANTIGUA:   { name: 'Antigua Bourbon',          region: 'Guatemala / Washed',      level: 'Medium',       scaa: 60, charge: 188.0, tp: 98.0,  tpSec: 77, drop: 207.0, totalSec: 595 },
+      GT_HUEHUE:    { name: 'Huehuetenango Catuai',      region: 'Guatemala / Honey',       level: 'Light-Medium', scaa: 66, charge: 185.0, tp: 96.0,  tpSec: 75, drop: 205.0, totalSec: 575 },
+      BR_MOGIANA:   { name: 'Mogiana Cerrado',          region: 'Brazil / Pulped Nat.',    level: 'Medium',       scaa: 54, charge: 191.0, tp: 100.0, tpSec: 79, drop: 210.0, totalSec: 610 },
+      BR_SUL:       { name: 'Sul de Minas Peaberry',    region: 'Brazil / Natural',        level: 'Medium-Dark',  scaa: 49, charge: 192.0, tp: 102.0, tpSec: 81, drop: 213.0, totalSec: 635 },
+      CR_TARRAZU:   { name: 'Tarrazú Black Honey',      region: 'Costa Rica / Black Honey',level: 'Light-Medium', scaa: 65, charge: 183.0, tp: 95.0,  tpSec: 74, drop: 204.5, totalSec: 570 },
+      ID_GAYO:      { name: 'Aceh Gayo Wet-Hulled',     region: 'Sumatra / Wet-Hulled',    level: 'Medium-Dark',  scaa: 46, charge: 194.0, tp: 104.0, tpSec: 83, drop: 215.5, totalSec: 655 },
+      SV_SANTA:     { name: 'Santa Ana Pacamara',       region: 'El Salvador / Natural',   level: 'Light-Medium', scaa: 64, charge: 184.0, tp: 95.0,  tpSec: 74, drop: 205.5, totalSec: 575 }
+    };
+
+    function buildPhysicalCurve(bean) {
+      const { charge, tp, tpSec, drop, totalSec } = bean;
+      const mid = (tp + drop) * 0.56;
+      const fc = drop - 8.5;
+      const tMid = Math.round(totalSec * 0.45);
+      const tFc = Math.round(totalSec * 0.80);
+      const pts = [];
+      for (let t = 0; t <= totalSec; t += 15) {
+        let y;
+        if (t <= tpSec) {
+          const k = t / Math.max(1, tpSec);
+          y = tp + (charge - tp) * Math.exp(-3.4 * k);
+        } else if (t <= tMid) {
+          const k = (t - tpSec) / Math.max(1, tMid - tpSec);
+          y = tp + (mid - tp) * Math.pow(k, 0.92);
+        } else if (t <= tFc) {
+          const k = (t - tMid) / Math.max(1, tFc - tMid);
+          y = mid + (fc - mid) * k;
+        } else {
+          const k = (t - tFc) / Math.max(1, totalSec - tFc);
+          y = fc + (drop - fc) * k;
+        }
+        pts.push({ x: t, y: Number(y.toFixed(1)) });
+      }
+      return pts;
+    }
+
+    function computeRorSeries(pts, winSec = 30) {
+      return pts.map((p, i) => {
+        let j = i;
+        while (j > 0 && p.x - pts[j].x < winSec) j--;
+        const dtMin = (p.x - pts[j].x) / 60;
+        if (dtMin <= 0.05) return { x: p.x, y: 0 };
+        const ror = (p.y - pts[j].y) / dtMin;
+        return { x: p.x, y: Number(Math.max(-15, Math.min(24, ror)).toFixed(1)) };
+      });
+    }
+
+    const state = {
+      mode: 'none',
+      running: false,
+      autoControl: true,
+      machineState: 'IDLE',
+      speed: 1, // 1 | 5 | 10
+      timerId: null,
+      ws: null,
+      wsUrl: 'ws://192.168.4.1:81',
+      serialPort: null,
+      elapsedSec: 0,
+      bt: 185.0,
+      et: 205.0,
+      targetBt: 185.0,
+      dropBt: 205.5,
+      tpRecorded: false,
+      yellowRecorded: false,
+      fcRecorded: false,
+      gas: 85,
+      air: 95,
+      ror: 0.0,
+      pidIntegral: 0,
+      prevPidErr: 0,
+      lastCmdSendMs: 0,
+      alertCount: 0,
+      params: { rorWindow: 30, fcTemp: 196, maxMin: 15 },
+      events: { chargeSec: 0, tpSec: null, yellowSec: null, fcSec: null, scSec: null, dropSec: null },
+      dtrSummary: null,
+      liveCurve: [],
+      liveRorCurve: [],
+      liveGasCurve: [],
+      liveAirCurve: [],
+      liveGasLog: [],
+      liveAirLog: [],
+      sampleCurve: [],
+      sampleRorCurve: [],
+      markers: []
+    };
+
+    function populateBeanSelect() {
+      const sel = document.getElementById('beanSelect');
+      sel.innerHTML = '';
+      Object.entries(BEAN_DB).forEach(([id, b], idx) => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = `${idx + 1}. ${b.name} (SCAA ${b.scaa} / ${b.level})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function showModal(title, body) {
+      document.getElementById('msgModalTitle').textContent = title;
+      document.getElementById('msgModalBody').textContent = body;
+      document.getElementById('msgModal').classList.add('open');
+    }
+
+    function fmtTime(sec) {
+      if (sec === null || sec === undefined || isNaN(sec)) return '--:--';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function logMsg(msg) {
+      const box = document.getElementById('logBox');
+      const line = `[${fmtTime(state.elapsedSec)}] ${msg}`;
+      box.value += `\n${line}`;
+      box.scrollTop = box.scrollHeight;
+      document.getElementById('statusMsgBar').textContent = line;
+    }
+
+    function computePhaseStats(refDropSec = null) {
+      const dropSec = refDropSec ?? state.events.dropSec ?? state.elapsedSec;
+      const total = Math.max(0, dropSec);
+      const ySec = state.events.yellowSec;
+      const fcSec = state.events.fcSec;
+
+      const drySec = ySec !== null ? Math.min(total, ySec) : null;
+      const mailSec = (ySec !== null && fcSec !== null) ? Math.max(0, fcSec - ySec)
+                    : (ySec !== null ? Math.max(0, total - ySec) : null);
+      const devSec = fcSec !== null ? Math.max(0, total - fcSec) : null;
+
+      const pct = (part) => (part !== null && total > 0) ? ((part / total) * 100) : null;
+      return {
+        totalSec: total,
+        drySec,
+        dryPct: pct(drySec),
+        mailSec,
+        mailPct: pct(mailSec),
+        devSec,
+        dtrPct: pct(devSec)
+      };
+    }
+
+    function updatePhaseUI(refDropSec = null) {
+      const st = computePhaseStats(refDropSec);
+      document.getElementById('phaseDryTime').textContent = fmtTime(st.drySec);
+      document.getElementById('phaseDryRatio').textContent = st.dryPct !== null ? `${st.dryPct.toFixed(1)}%` : '--%';
+      document.getElementById('phaseMailTime').textContent = fmtTime(st.mailSec);
+      document.getElementById('phaseMailRatio').textContent = st.mailPct !== null ? `${st.mailPct.toFixed(1)}%` : '--%';
+      document.getElementById('phaseDevTime').textContent = fmtTime(st.devSec);
+      const dtrText = st.dtrPct !== null ? `${st.dtrPct.toFixed(1)}%` : '--%';
+      document.getElementById('phaseDevRatio').textContent = dtrText;
+      document.getElementById('liveDTR').textContent = dtrText;
+      document.getElementById('sideDtrBadge').textContent = `DTR ${dtrText}`;
+      return st;
+    }
+
+    function finalizeRoastDTR(triggerReason = '完成下豆') {
+      if (state.events.dropSec === null) state.events.dropSec = state.elapsedSec;
+      const st = updatePhaseUI(state.events.dropSec);
+      state.dtrSummary = st;
+      const fcStr = state.events.fcSec !== null ? fmtTime(state.events.fcSec) : '未標記';
+      const dtrStr = st.dtrPct !== null ? `${st.dtrPct.toFixed(1)}%` : 'N/A';
+      const summary = `${triggerReason} | 總時間 ${fmtTime(st.totalSec)} | 一爆 ${fcStr} | 發展期 ${fmtTime(st.devSec)} | DTR ${dtrStr}`;
+      logMsg(summary);
+      document.getElementById('mainHeadline').textContent = summary;
+      showModal('烘焙完成 — 自動發展率報告',
+        `總烘焙時間：${fmtTime(st.totalSec)}\n` +
+        `脫水期：${fmtTime(st.drySec)} (${st.dryPct !== null ? st.dryPct.toFixed(1) + '%' : '--'})\n` +
+        `梅納期：${fmtTime(st.mailSec)} (${st.mailPct !== null ? st.mailPct.toFixed(1) + '%' : '--'})\n` +
+        `一爆時間：${fcStr}\n` +
+        `發展期時間：${fmtTime(st.devSec)}\n` +
+        `發展率 (DTR)：${dtrStr}`
+      );
+    }
+
+    function scaaToAdvice(scaa, beanKey) {
+      const s = Math.max(30, Math.min(95, Number(scaa) || 68));
+      const bean = BEAN_DB[beanKey] || BEAN_DB.VN_DL_AR;
+      let level = 'Medium', baseDrop = 210.0;
+      if (s >= 80) { level = 'Ultra-Light'; baseDrop = 198.5; }
+      else if (s >= 70) { level = 'Light'; baseDrop = 202.5; }
+      else if (s >= 60) { level = 'Light-Medium'; baseDrop = 205.5; }
+      else if (s >= 50) { level = 'Medium'; baseDrop = 210.0; }
+      else if (s >= 40) { level = 'Medium-Dark'; baseDrop = 214.0; }
+      else { level = 'Dark'; baseDrop = 219.5; }
+      const drop = Math.max(192, Math.min(228, baseDrop - (s - bean.scaa) * 0.2));
+      return { level, drop: Number(drop.toFixed(1)) };
+    }
+
+    function syncBeanScaa(keepCustomScaa = false) {
+      const key = document.getElementById('beanSelect').value;
+      const bean = BEAN_DB[key] || BEAN_DB.VN_DL_AR;
+      if (!keepCustomScaa) document.getElementById('scaaInput').value = bean.scaa;
+      const scaa = Number(document.getElementById('scaaInput').value) || bean.scaa;
+      const adv = scaaToAdvice(scaa, key);
+      const tunedBean = { ...bean, drop: adv.drop };
+      state.dropBt = adv.drop;
+      state.params.fcTemp = Number((adv.drop - 8.5).toFixed(1));
+      document.getElementById('paramFcTemp').value = state.params.fcTemp;
+
+      if (!state.running && state.machineState === 'IDLE') {
+        state.bt = bean.charge;
+        state.targetBt = bean.charge;
+      }
+
+      document.getElementById('scaaAdvice').textContent = `建議: ${adv.level} | Drop ${adv.drop.toFixed(1)}°C`;
+      document.getElementById('inputChargeTemp').value = bean.charge.toFixed(1);
+      document.getElementById('sideDrop').textContent = adv.drop.toFixed(1);
+      document.getElementById('autoSummary').innerHTML =
+        `${bean.name} (${bean.region})<br>SCAA ${scaa} | TP 約 ${bean.tpSec}s / ${bean.tp}°C<br>入豆 ${bean.charge.toFixed(1)}°C | 一爆 ${state.params.fcTemp}°C | 下豆 ${adv.drop.toFixed(1)}°C`;
+      state.sampleCurve = buildPhysicalCurve(tunedBean);
+      state.sampleRorCurve = computeRorSeries(state.sampleCurve, state.params.rorWindow);
+      drawChart();
+      updateReadouts();
+    }
+
+    function interpolateCurve(pts, sec) {
+      if (!pts.length) return null;
+      if (sec <= pts[0].x) return pts[0].y;
+      for (let i = 1; i < pts.length; i++) {
+        if (sec <= pts[i].x) {
+          const r = (sec - pts[i - 1].x) / Math.max(1, pts[i].x - pts[i - 1].x);
+          return pts[i - 1].y + (pts[i].y - pts[i - 1].y) * r;
+        }
+      }
+      return pts[pts.length - 1].y;
+    }
+
+    const canvas = document.getElementById('roastCanvas');
+    function drawChart() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.round(rect.width * dpr));
+      canvas.height = Math.max(220, Math.round(rect.height * dpr));
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { l: 48, r: 58, t: 18, b: 32 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const maxSec = state.params.maxMin * 60;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#E5E8E2';
+      ctx.lineWidth = 1;
+      ctx.font = '11px sans-serif';
+
+      for (let t = 0; t <= maxSec; t += 120) {
+        const x = pad.l + (t / maxSec) * pw;
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = '#5A6360';
+        ctx.fillText(`${Math.round(t / 60)}分`, x - 10, h - 10);
+      }
+
+      for (let temp = 0; temp <= 240; temp += 40) {
+        const y = pad.t + ph - (temp / 240) * ph;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = '#5A6360';
+        ctx.fillText(`${temp}°`, 8, y + 4);
+        const pctTick = Math.round((temp / 240) * 100);
+        const rorTick = Math.round(-15 + (temp / 240) * 39);
+        ctx.fillStyle = '#1F3A52';
+        ctx.fillText(`${rorTick}/${pctTick}%`, pad.l + pw + 4, y + 4);
+      }
+
+      ctx.strokeStyle = '#D5D9D2';
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      const plot = (pts, color, dash = [], width = 2, minVal = 0, maxVal = 240, stepped = false) => {
+        if (!pts.length) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = pad.l + Math.min(1, p.x / maxSec) * pw;
+          const y = pad.t + ph - Math.max(0, Math.min(1, (p.y - minVal) / (maxVal - minVal))) * ph;
+          if (i === 0) ctx.moveTo(x, y);
+          else if (stepped) {
+            const prevY = pad.t + ph - Math.max(0, Math.min(1, (pts[i - 1].y - minVal) / (maxVal - minVal))) * ph;
+            ctx.lineTo(x, prevY);
+            ctx.lineTo(x, y);
+          } else ctx.lineTo(x, y);
         });
+        ctx.stroke();
+        ctx.restore();
+      };
 
-        // FAQ 手風琴效果
-        document.querySelectorAll('.faq-toggle').forEach(button => {
-            button.addEventListener('click', () => {
-                const content = button.nextElementSibling;
-                const icon = button.querySelector('i');
-                content.classList.toggle('hidden');
-                icon.classList.toggle('rotate-180');
-            });
-        });
+      plot(state.sampleCurve, '#8E9692', [6, 4], 1.8, 0, 240);
+      plot(state.sampleRorCurve, '#B8C5CE', [3, 3], 1.2, -15, 24);
+      plot(state.liveGasCurve, '#C58B2A', [], 1.6, 0, 100, true);
+      plot(state.liveAirCurve, '#2B7A8B', [], 1.6, 0, 100, true);
+      plot(state.liveRorCurve, '#1F3A52', [], 1.5, -15, 24);
+      plot(state.liveCurve, '#C84B31', [], 2.5, 0, 240);
 
-        // 結帳 Modal
-        const checkoutModal = document.getElementById('checkoutModal');
-        const successModal = document.getElementById('successModal');
-        const modalPlanName = document.getElementById('modalPlanName');
-        const modalPlanPrice = document.getElementById('modalPlanPrice');
-        const successTitle = document.getElementById('successTitle');
-        const successDesc = document.getElementById('successDesc');
+      state.markers.forEach(m => {
+        const x = pad.l + Math.min(1, m.x / maxSec) * pw;
+        const y = pad.t + ph - Math.max(0, Math.min(1, m.y / 240)) * ph;
+        ctx.fillStyle = m.color;
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#1C2120';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(m.label, x + 7, y - 5);
+      });
+    }
 
-        function openCheckoutModal(planName, price) {
-            modalPlanName.textContent = planName;
-            modalPlanPrice.textContent = price;
-            checkoutModal.classList.remove('hidden');
+    async function sendDeviceCmd(cmd) {
+      if (state.mode === 'ws' && state.ws && state.ws.readyState === WebSocket.OPEN) {
+        state.ws.send(cmd);
+      } else if (state.mode === 'usb' && state.serialPort && state.serialPort.writable) {
+        try {
+          const writer = state.serialPort.writable.getWriter();
+          await writer.write(new TextEncoder().encode(cmd + '\n'));
+          writer.releaseLock();
+        } catch (err) {
+          console.warn('USB write error:', err);
         }
+      }
+    }
 
-        function closeCheckoutModal() {
-            checkoutModal.classList.add('hidden');
+    function applyGasUI(v) {
+      state.gas = v;
+      const lbl = `${v}% (${(v / 20).toFixed(1)}級)`;
+      document.getElementById('sideGasSlider').value = v;
+      document.getElementById('sideGasLabel').textContent = lbl;
+      document.getElementById('sideGas').textContent = `${v}%`;
+    }
+
+    function applyAirUI(v) {
+      state.air = v;
+      const lbl = `${v}% (${(v / 20).toFixed(1)}級)`;
+      document.getElementById('sideAirSlider').value = v;
+      document.getElementById('sideAirLabel').textContent = lbl;
+      document.getElementById('sideAir').textContent = `${v}%`;
+    }
+
+    function setGasManual(val) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(val) / 5) * 5));
+      state.autoControl = false;
+      updateAutoBtn();
+      applyGasUI(v);
+      logMsg(`手動覆寫火力: ${v}%`);
+      sendDeviceCmd(`HEAT:${v}`);
+    }
+
+    function setAirManual(val) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(val) / 5) * 5));
+      state.autoControl = false;
+      updateAutoBtn();
+      applyAirUI(v);
+      logMsg(`手動覆寫風力: ${v}%`);
+      sendDeviceCmd(`FAN:${v}`);
+    }
+
+    function updateAutoBtn() {
+      const btn = document.getElementById('btnAutoControlToggle');
+      if (state.autoControl) {
+        btn.textContent = '自動控火/控風: ON (前饋+PID)';
+        btn.className = 'btn btn-matcha';
+      } else {
+        btn.textContent = '自動控火/控風: OFF (手動覆寫)';
+        btn.className = 'btn btn-ochre';
+      }
+    }
+
+    function computeAutoFireAndFan(sec, bt, ror) {
+      const key = document.getElementById('beanSelect').value;
+      const bean = BEAN_DB[key] || BEAN_DB.VN_DL_AR;
+      const target = interpolateCurve(state.sampleCurve, sec) ?? state.dropBt;
+      const targetNext = interpolateCurve(state.sampleCurve, sec + 15) ?? target;
+      const desiredRor = (targetNext - target) / 0.25;
+      state.targetBt = target;
+
+      if (sec <= bean.tpSec && ror <= 0) {
+        state.pidIntegral = 0;
+        return { autoFire: 90, autoFan: 80 };
+      }
+
+      const coolLoss = (state.air / 100) * 4.8 + Math.max(0, (bt - 90) * 0.035);
+      const ffFire = Math.max(20, Math.min(100, ((desiredRor + coolLoss) / 18.5) * 100));
+
+      const err = target - bt;
+      state.pidIntegral = Math.max(-25, Math.min(25, state.pidIntegral + err * 0.15));
+      const deriv = err - state.prevPidErr;
+      state.prevPidErr = err;
+      const pidAdj = err * 2.1 + state.pidIntegral * 0.18 + deriv * 1.2;
+
+      const rawFire = Math.max(15, Math.min(100, ffFire + pidAdj));
+      const limitedFire = Math.max(state.gas - 5, Math.min(state.gas + 5, rawFire));
+      const autoFire = Math.round(limitedFire / 5) * 5;
+
+      let autoFan = 95;
+      if (sec <= bean.tpSec) autoFan = 80;
+      else if (bt <= 150) autoFan = 95;
+      else if (bt <= 190) autoFan = Math.round(95 - ((bt - 150) / 40) * 15);
+      else autoFan = Math.round(80 - Math.min(1, (bt - 190) / 35) * 15);
+      autoFan = Math.max(65, Math.min(95, Math.round(autoFan / 5) * 5));
+
+      return { autoFire, autoFan };
+    }
+
+    function updateReadouts() {
+      document.getElementById('liveTime').textContent = fmtTime(state.elapsedSec);
+      document.getElementById('liveBT').textContent = state.bt.toFixed(1);
+      document.getElementById('liveROR').textContent = state.ror.toFixed(1);
+      document.getElementById('sideBT').textContent = state.bt.toFixed(1);
+      document.getElementById('sideET').textContent = state.et.toFixed(1);
+      document.getElementById('sideTarget').textContent = state.targetBt.toFixed(1);
+      document.getElementById('machineState').textContent = `流程: ${state.machineState}`;
+      document.getElementById('dataCount').textContent = `數據: ${state.liveCurve.length}`;
+      const sTemp = interpolateCurve(state.sampleCurve, state.elapsedSec);
+      if (sTemp !== null) {
+        const d = state.bt - sTemp;
+        document.getElementById('liveDiff').textContent = (d >= 0 ? '+' : '') + d.toFixed(1);
+      }
+      updatePhaseUI();
+    }
+
+    function recordPoint(t, bt, et, gas, air, machineState, skipRender = false) {
+      state.elapsedSec = Number(t);
+      state.bt = Number(bt);
+      state.et = Number(et);
+      if (machineState) state.machineState = machineState;
+      if (typeof gas === 'number' && !isNaN(gas)) state.gas = gas;
+      if (typeof air === 'number' && !isNaN(air)) state.air = air;
+
+      state.liveCurve.push({ x: state.elapsedSec, y: Number(state.bt.toFixed(1)) });
+      state.liveGasCurve.push({ x: state.elapsedSec, y: state.gas });
+      state.liveAirCurve.push({ x: state.elapsedSec, y: state.air });
+      state.liveGasLog.push(state.gas);
+      state.liveAirLog.push(state.air);
+
+      const win = state.params.rorWindow;
+      let j = state.liveCurve.length - 1;
+      while (j > 0 && state.elapsedSec - state.liveCurve[j].x < win) j--;
+      const dtMin = (state.elapsedSec - state.liveCurve[j].x) / 60;
+      state.ror = dtMin > 0.05
+        ? Math.max(-15, Math.min(24, (state.bt - state.liveCurve[j].y) / dtMin))
+        : 0;
+      state.liveRorCurve.push({ x: state.elapsedSec, y: Number(state.ror.toFixed(1)) });
+
+      // 自動偵測轉黃點 (155°C) 與一爆點 (fcTemp)
+      if (state.machineState === 'ROASTING') {
+        if (!state.yellowRecorded && state.tpRecorded && state.bt >= 155.0) {
+          state.yellowRecorded = true;
+          state.events.yellowSec = state.elapsedSec;
+          addMarker('轉黃點', '#C58B2A');
         }
-
-        function handleCheckoutSubmit(event) {
-            event.preventDefault();
-            checkoutModal.classList.add('hidden');
-            successTitle.textContent = "訂單建立成功！";
-            successDesc.textContent = "感謝您的訂購！我們已將訂單確認信件發送至您的信箱，將盡速為您安排出貨。";
-            successModal.classList.remove('hidden');
+        if (!state.fcRecorded && state.bt >= state.params.fcTemp) {
+          state.fcRecorded = true;
+          state.events.fcSec = state.elapsedSec;
+          state.alertCount++;
+          document.getElementById('alertCounterBox').textContent = state.alertCount;
+          addMarker('一爆', '#C84B31');
         }
+      }
 
-        function handleB2BSubmit(event) {
-            event.preventDefault();
-            successTitle.textContent = "B2B 企業詢價已送出！";
-            successDesc.textContent = "感謝您的填寫！我們的企業業務專員將於 1 個工作天內與您聯繫，並安排免費樣品寄送。";
-            successModal.classList.remove('hidden');
+      if (!skipRender) {
+        applyGasUI(state.gas);
+        applyAirUI(state.air);
+        updateReadouts();
+        drawChart();
+      }
+    }
+
+    function handleIncomingTelemetry(raw) {
+      try {
+        const d = JSON.parse(raw);
+        const nextT = typeof d.t === 'number' ? d.t : state.elapsedSec;
+        if (d.state === 'PREHEAT' && nextT < state.elapsedSec) resetRoastData();
+        if (typeof d.target === 'number') state.targetBt = d.target;
+        recordPoint(nextT, d.bt ?? state.bt, d.et ?? state.et, d.gas, d.air, d.state);
+      } catch (_) {
+        const parts = raw.split(',').map(Number);
+        if (parts.length >= 3 && !isNaN(parts[1]) && !isNaN(parts[2])) {
+          recordPoint(state.elapsedSec + 1, parts[2], parts[1], parts[3], parts[4]);
+        } else if (!raw.startsWith('#')) {
+          logMsg('RX: ' + raw);
         }
+      }
+    }
 
-        function closeSuccessModal() {
-            successModal.classList.add('hidden');
+    async function readSerialLoop(port) {
+      const decoder = new TextDecoderStream();
+      const inputDone = port.readable.pipeTo(decoder.writable);
+      const reader = decoder.readable.getReader();
+      let buffer = '';
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += value;
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (trimmed) handleIncomingTelemetry(trimmed);
+          }
         }
+      } catch (err) {
+        logMsg('USB 讀取中斷: ' + err.message);
+      } finally {
+        reader.releaseLock();
+        await inputDone.catch(() => {});
+      }
+    }
 
-        window.addEventListener('click', (e) => {
-            if (e.target === checkoutModal) closeCheckoutModal();
-            if (e.target === successModal) closeSuccessModal();
-        });
-    </script>
+    function resetRoastData() {
+      state.elapsedSec = 0;
+      state.tpRecorded = false;
+      state.yellowRecorded = false;
+      state.fcRecorded = false;
+      state.pidIntegral = 0;
+      state.prevPidErr = 0;
+      state.dtrSummary = null;
+      state.events = { chargeSec: 0, tpSec: null, yellowSec: null, fcSec: null, scSec: null, dropSec: null };
+      state.liveCurve = [];
+      state.liveRorCurve = [];
+      state.liveGasCurve = [];
+      state.liveAirCurve = [];
+      state.liveGasLog = [];
+      state.liveAirLog = [];
+      state.markers = [];
+    }
+
+    function startSim() {
+      if (state.running) return;
+      const key = document.getElementById('beanSelect').value;
+      const bean = BEAN_DB[key] || BEAN_DB.VN_DL_AR;
+      state.mode = 'sim';
+      state.running = true;
+      state.machineState = 'ROASTING';
+      document.getElementById('connStatus').textContent = '狀態: 模擬中';
+      document.getElementById('btnSimToggle').textContent = '停止模擬烘豆';
+      document.getElementById('simBadge').style.display = 'inline-block';
+      logMsg(`啟動模擬烘豆 (${bean.name}, ${state.speed}x)`);
+
+      state.timerId = setInterval(() => {
+        const subSteps = state.speed; // 1, 5, or 10 1-second physics steps per tick
+        for (let step = 0; step < subSteps; step++) {
+          const t = state.elapsedSec;
+          const isLast = step === subSteps - 1;
+
+          if (state.machineState === 'COOLING') {
+            state.gas = 0;
+            state.air = 100;
+            const nextBt = Math.max(28, state.bt - 4.8);
+            recordPoint(t, nextBt, nextBt + 5, 0, 100, 'COOLING', !isLast);
+            if (nextBt <= 35.0) {
+              state.machineState = 'DONE';
+              applyGasUI(0);
+              applyAirUI(100);
+              updateReadouts();
+              drawChart();
+              stopSim('已冷卻至 35.0°C，自動停機');
+              return;
+            }
+            state.elapsedSec += 1;
+            continue;
+          }
+
+          if (state.autoControl) {
+            const { autoFire, autoFan } = computeAutoFireAndFan(t, state.bt, state.ror);
+            state.gas = autoFire;
+            state.air = autoFan;
+            const nowMs = Date.now();
+            if (isLast && nowMs - state.lastCmdSendMs >= 2000) {
+              state.lastCmdSendMs = nowMs;
+              sendDeviceCmd(`HEAT:${autoFire}`);
+              sendDeviceCmd(`FAN:${autoFan}`);
+            }
+          }
+
+          let nextBt = state.bt;
+          if (t <= bean.tpSec) {
+            const k = t / Math.max(1, bean.tpSec);
+            nextBt = bean.tp + (bean.charge - bean.tp) * Math.exp(-3.4 * k);
+          } else {
+            const heat = (state.gas / 100) * 18.5;
+            const cool = (state.air / 100) * 4.8 + Math.max(0, (state.bt - 90) * 0.035);
+            nextBt = Math.max(25, Math.min(240, state.bt + (heat - cool) / 60));
+          }
+
+          let nextState = 'ROASTING';
+          if (nextBt >= state.dropBt) {
+            nextState = 'COOLING';
+            state.gas = 0;
+            state.air = 100;
+            state.events.dropSec = t;
+            addMarker('下豆並冷卻', '#1C2120');
+            recordPoint(t, nextBt, nextBt + 20, 0, 100, nextState, false);
+            finalizeRoastDTR(`達目標下豆溫 ${state.dropBt}°C`);
+            state.elapsedSec += 1;
+            break;
+          }
+
+          recordPoint(t, nextBt, nextBt + 20 + state.gas * 0.14, state.gas, state.air, nextState, !isLast);
+
+          if (t >= bean.tpSec && !state.tpRecorded) {
+            state.tpRecorded = true;
+            state.events.tpSec = t;
+            addMarker('回溫點', '#2E6F5E');
+          }
+
+          state.elapsedSec += 1;
+          if (state.elapsedSec > state.params.maxMin * 60) {
+            state.machineState = 'COOLING';
+            state.events.dropSec = state.elapsedSec;
+            finalizeRoastDTR('達最大記錄時間自動下豆');
+            break;
+          }
+        }
+      }, 1000);
+    }
+
+    function stopSim(reason = '已停止') {
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+      state.running = false;
+      document.getElementById('btnSimToggle').textContent = '啟動模擬烘豆';
+      document.getElementById('simBadge').style.display = 'none';
+      logMsg(reason);
+    }
+
+    function addMarker(label, color) {
+      state.markers.push({ x: state.elapsedSec, y: state.bt, label, color });
+      drawChart();
+      logMsg(`標記 [${label}] @ ${state.bt.toFixed(1)}°C`);
+    }
+
+    function downloadCsv(filename, content) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8;' }));
+      a.download = filename;
+      a.click();
+    }
+
+    function setSpeed(val) {
+      state.speed = Number(val);
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.speed) === state.speed);
+      });
+      logMsg(`模擬速度已切換為 ${state.speed}x (1秒物理子步進)`);
+    }
+
+    // ================= 事件綁定 =================
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => setSpeed(btn.dataset.speed));
+    });
+
+    document.getElementById('beanSelect').addEventListener('change', () => syncBeanScaa(false));
+    document.getElementById('scaaInput').addEventListener('change', () => syncBeanScaa(true));
+
+    document.getElementById('btnAutoControlToggle').addEventListener('click', () => {
+      state.autoControl = !state.autoControl;
+      state.pidIntegral = 0;
+      state.prevPidErr = 0;
+      updateAutoBtn();
+      logMsg(`自動控火/控風已切換為 ${state.autoControl ? 'ON' : 'OFF'}`);
+    });
+
+    document.getElementById('btnAutoStart').addEventListener('click', () => {
+      stopSim('重新啟動全自動排程');
+      syncBeanScaa(true);
+      const key = document.getElementById('beanSelect').value;
+      const scaa = Number(document.getElementById('scaaInput').value) || BEAN_DB[key].scaa;
+      resetRoastData();
+      state.autoControl = true;
+      updateAutoBtn();
+      sendDeviceCmd(`AUTO:${key},${scaa}`);
+      addMarker('入豆點', '#1F3A52');
+      if (state.mode !== 'ws' && state.mode !== 'usb') startSim();
+      else logMsg(`已送出全自動指令 AUTO:${key},${scaa}`);
+    });
+
+    document.getElementById('btnConnectWs').addEventListener('click', () => {
+      try {
+        if (state.ws) state.ws.close();
+        state.ws = new WebSocket(state.wsUrl);
+        state.ws.onopen = () => {
+          state.mode = 'ws';
+          document.getElementById('connStatus').textContent = '狀態: WS 已連線';
+          logMsg(`已連線 ${state.wsUrl}`);
+        };
+        state.ws.onmessage = (ev) => handleIncomingTelemetry(ev.data);
+        state.ws.onclose = () => { document.getElementById('connStatus').textContent = '狀態: WS 已斷線'; };
+        state.ws.onerror = () => showModal('WebSocket 連線提示', `無法連線至 ${state.wsUrl}，請先連上 ESP32-S3 熱點或使用模擬模式。`);
+      } catch (e) { showModal('連線失敗', String(e)); }
+    });
+
+    document.getElementById('btnConnectUsb').addEventListener('click', async () => {
+      if (!('serial' in navigator)) { showModal('不支援 Web Serial', '請使用 Chrome/Edge 或改用 Wi-Fi WebSocket。'); return; }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        state.serialPort = port;
+        state.mode = 'usb';
+        document.getElementById('connStatus').textContent = '狀態: USB 已連線';
+        logMsg('USB 115200 連線成功');
+        readSerialLoop(port);
+      } catch (_) { showModal('USB 提示', '已取消配對或裝置忙碌。'); }
+    });
+
+    document.getElementById('btnSimToggle').addEventListener('click', () => {
+      if (state.running) stopSim('手動停止');
+      else startSim();
+    });
+
+    document.getElementById('sideGasSlider').addEventListener('input', e => setGasManual(e.target.value));
+    document.getElementById('sideAirSlider').addEventListener('input', e => setAirManual(e.target.value));
+    document.querySelectorAll('[data-nudge]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-nudge');
+        const d = Number(btn.getAttribute('data-delta'));
+        if (t === 'gas') setGasManual(state.gas + d);
+        else setAirManual(state.air + d);
+      });
+    });
+
+    document.getElementById('btnCharge').addEventListener('click', () => {
+      state.events.chargeSec = state.elapsedSec;
+      sendDeviceCmd('CHARGE');
+      addMarker('入豆點', '#1F3A52');
+    });
+    document.getElementById('btnTP').addEventListener('click', () => {
+      state.tpRecorded = true;
+      state.events.tpSec = state.elapsedSec;
+      addMarker('回溫點', '#2E6F5E');
+    });
+    document.getElementById('btnMark').addEventListener('click', () => addMarker('標記點', '#5A6360'));
+    document.getElementById('btnYellow').addEventListener('click', () => {
+      state.yellowRecorded = true;
+      state.events.yellowSec = state.elapsedSec;
+      addMarker('轉黃點', '#C58B2A');
+      updatePhaseUI();
+    });
+    document.getElementById('btnFC').addEventListener('click', () => {
+      state.fcRecorded = true;
+      state.events.fcSec = state.elapsedSec;
+      addMarker('一爆', '#C84B31');
+      updatePhaseUI();
+    });
+    document.getElementById('btnSC').addEventListener('click', () => {
+      state.events.scSec = state.elapsedSec;
+      addMarker('二爆', '#8A5E14');
+    });
+    document.getElementById('btnDrop').addEventListener('click', () => {
+      sendDeviceCmd('DROP');
+      state.machineState = 'COOLING';
+      state.events.dropSec = state.elapsedSec;
+      applyGasUI(0);
+      applyAirUI(100);
+      addMarker('下豆並冷卻', '#1C2120');
+      finalizeRoastDTR('手動下豆');
+    });
+    document.getElementById('btnCoolStop').addEventListener('click', () => {
+      sendDeviceCmd('COOL');
+      state.machineState = 'COOLING';
+      applyGasUI(0);
+      applyAirUI(100);
+      logMsg('一鍵冷卻啟動，目標 35.0°C 自動停機');
+    });
+
+    document.getElementById('btnClearAlert').addEventListener('click', () => {
+      state.alertCount = 0;
+      document.getElementById('alertCounterBox').textContent = '0';
+      logMsg('已清除警報計數');
+    });
+
+    document.getElementById('btnExportBeansCsv').addEventListener('click', () => {
+      const header = 'Bean_ID,Name,Region,Rec_Level,Rec_SCAA,Charge_C,TP_C,TP_Sec,Drop_C,Total_Sec\n';
+      const rows = Object.entries(BEAN_DB).map(([id, b]) =>
+        `${id},"${b.name}","${b.region}",${b.level},${b.scaa},${b.charge},${b.tp},${b.tpSec},${b.drop},${b.totalSec}`
+      ).join('\n');
+      downloadCsv('beans.csv', header + rows);
+      logMsg('已匯出 20 筆豆種 beans.csv');
+    });
+
+    document.getElementById('btnSaveCurve').addEventListener('click', () => {
+      if (!state.liveCurve.length) { showModal('無資料', '目前沒有可匯出的曲線數據。'); return; }
+      const st = computePhaseStats();
+      const meta =
+        `# Bean=${document.getElementById('beanSelect').value},SCAA=${document.getElementById('scaaInput').value},` +
+        `FC_Sec=${state.events.fcSec ?? ''},Drop_Sec=${state.events.dropSec ?? state.elapsedSec},` +
+        `DTR_Pct=${st.dtrPct !== null ? st.dtrPct.toFixed(1) : ''}\n`;
+      const csv = meta + 'time_sec,bt,fire_pct,fan_pct\n' + state.liveCurve.map((p, i) =>
+        `${p.x},${p.y},${state.liveGasLog[i] ?? state.gas},${state.liveAirLog[i] ?? state.air}`
+      ).join('\n');
+      downloadCsv(`roast_${Date.now()}.csv`, csv);
+    });
+
+    document.getElementById('btnGenData').addEventListener('click', () => {
+      const key = document.getElementById('beanSelect').value;
+      const st = computePhaseStats();
+      const dtrStr = st.dtrPct !== null ? `${st.dtrPct.toFixed(1)}%` : '--';
+      const note = document.getElementById('roastNoteInput').value || '無';
+      logMsg(`摘要: ${BEAN_DB[key].name} | ${state.liveCurve.length} 筆 | SCAA ${document.getElementById('scaaInput').value} | DTR ${dtrStr} | 備註: ${note}`);
+    });
+
+    document.getElementById('fileInput').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const text = ev.target.result;
+          let rows = [];
+          if (f.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            rows = Array.isArray(parsed) ? parsed : (parsed.liveCurve || []);
+          } else {
+            rows = text.split(/\r?\n/).filter(l => l && !l.startsWith('#')).slice(1).map(l => {
+              const [x, y] = l.split(',');
+              return { x: Number(x), y: Number(y) };
+            }).filter(p => !isNaN(p.x) && !isNaN(p.y));
+          }
+          if (rows.length) {
+            state.sampleCurve = rows;
+            state.sampleRorCurve = computeRorSeries(rows, state.params.rorWindow);
+            drawChart();
+            logMsg(`匯入 ${f.name} (${rows.length} 筆)`);
+          }
+        } catch (_) {
+          showModal('匯入失敗', '請確認檔案為有效的 CSV 或 JSON 格式。');
+        }
+      };
+      r.readAsText(f);
+    });
+
+    document.getElementById('btnParamsModal').addEventListener('click', () => document.getElementById('paramsModal').classList.add('open'));
+    document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('paramsModal').classList.remove('open'));
+    document.getElementById('btnSaveParams').addEventListener('click', () => {
+      state.params.rorWindow = Math.max(5, Number(document.getElementById('paramRorWindow').value) || 30);
+      state.params.fcTemp = Number(document.getElementById('paramFcTemp').value) || 196;
+      state.params.maxMin = Math.max(10, Number(document.getElementById('paramMaxMin').value) || 15);
+      state.wsUrl = document.getElementById('paramWsUrl').value.trim() || state.wsUrl;
+      syncBeanScaa(true);
+      document.getElementById('paramsModal').classList.remove('open');
+      logMsg(`參數已更新，WS: ${state.wsUrl}`);
+    });
+    document.getElementById('btnCloseMsgModal').addEventListener('click', () => document.getElementById('msgModal').classList.remove('open'));
+    window.addEventListener('resize', drawChart);
+
+    populateBeanSelect();
+    syncBeanScaa(false);
+    applyGasUI(state.gas);
+    applyAirUI(state.air);
+    updateAutoBtn();
+  </script>
 </body>
 </html>
