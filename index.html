@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RFB-1KG ESP32-S3 Automated Roaster Console</title>
+  <title>RFB-1KG ESP32-S3 Champion Curve Console</title>
   <style>
     :root {
       --bg: #F4F5F2; --panel: #FFFFFF; --panel-sub: #F9FAF8; --border: #D5D9D2;
@@ -81,8 +81,8 @@
       <div class="brand">
         <span class="brand-dot" id="connDot"></span>
         <div>
-          <h1 class="title" id="uiTitle">RFB-1KG ESP32-S3 全自動烘豆控制台</h1>
-          <div class="subtitle" id="uiSubtitle">20 豆種・平滑 4m@150°C 轉黃・1爆後 ROR 5-6°C/m・前饋 + 濾波 PID</div>
+          <h1 class="title" id="uiTitle">RFB-1KG ESP32-S3 冠軍曲線控制台</h1>
+          <div class="subtitle" id="uiSubtitle">歷年冠軍參考曲線・4m@150°C 平滑轉黃・1爆後 ROR 5-6°C/m</div>
         </div>
       </div>
       <div class="row">
@@ -105,12 +105,12 @@
     <div class="row-between">
       <div class="row">
         <button id="btnAutoStart" class="btn btn-matcha">一鍵全自動烘焙</button>
-        <select id="beanSelect" style="max-width:340px"></select>
+        <select id="profileSelect" style="max-width:360px"></select>
         <label class="badge" style="gap:6px">
           <span id="lblScaa">目標 SCAA</span>
-          <input id="scaaInput" type="number" min="30" max="95" value="68" style="width:56px;padding:2px 6px" />
+          <input id="scaaInput" type="number" min="30" max="95" value="76" style="width:56px;padding:2px 6px" />
         </label>
-        <span id="scaaAdvice" class="badge badge-matcha">Light-Med · Drop 205.5°C</span>
+        <span id="scaaAdvice" class="badge badge-matcha">Nordic/Light · Drop 203.0°C</span>
       </div>
       <div class="row">
         <button id="btnConnectWs" class="btn btn-cyan">連線 ESP32-S3 (WS)</button>
@@ -120,7 +120,7 @@
           <span id="lblImport">匯入 CSV/JSON</span>
           <input id="fileInput" type="file" accept=".csv,.json" style="display:none" />
         </label>
-        <button id="btnExportBeansCsv" class="btn">匯出 beans.csv</button>
+        <button id="btnExportChampionsCsv" class="btn">匯出 champions.csv</button>
         <button id="btnSaveCurve" class="btn">儲存曲線</button>
         <button id="btnParamsModal" class="btn btn-ghost">參數設定</button>
       </div>
@@ -132,10 +132,10 @@
       <div class="card">
         <div class="card-title"><span id="lblTelemetry">即時遙測</span><span class="num" style="color:var(--indigo)">MAX31855</span></div>
         <div class="grid-2">
-          <div class="mini-box"><span class="mini-label">豆溫 BT</span><div id="sideBT" class="mini-val num" style="color:var(--vermilion)">185.0°C</div></div>
-          <div class="mini-box"><span class="mini-label">進風 ET</span><div id="sideET" class="mini-val num">205.0°C</div></div>
-          <div class="mini-box"><span class="mini-label">目標 BT</span><div id="sideTarget" class="mini-val num" style="color:var(--indigo)">185.0°C</div></div>
-          <div class="mini-box"><span class="mini-label">下豆溫</span><div id="sideDrop" class="mini-val num" style="color:var(--matcha)">205.5°C</div></div>
+          <div class="mini-box"><span class="mini-label">豆溫 BT</span><div id="sideBT" class="mini-val num" style="color:var(--vermilion)">188.0°C</div></div>
+          <div class="mini-box"><span class="mini-label">進風 ET</span><div id="sideET" class="mini-val num">208.0°C</div></div>
+          <div class="mini-box"><span class="mini-label">目標 BT</span><div id="sideTarget" class="mini-val num" style="color:var(--indigo)">188.0°C</div></div>
+          <div class="mini-box"><span class="mini-label">下豆溫</span><div id="sideDrop" class="mini-val num" style="color:var(--matcha)">203.0°C</div></div>
           <div class="mini-box"><span class="mini-label">火力輸出</span><div id="sideGas" class="mini-val num" style="color:var(--vermilion)">86%</div></div>
           <div class="mini-box"><span class="mini-label">風力 PWM</span><div id="sideAir" class="mini-val num" style="color:var(--cyan)">95%</div></div>
         </div>
@@ -188,7 +188,7 @@
       <div class="card" style="padding:10px 12px">
         <div class="legend-bar">
           <span><i class="swatch" style="background:var(--vermilion)"></i>現烘 BT</span>
-          <span><i class="swatch" style="background:#9CA3AF"></i>目標曲線</span>
+          <span><i class="swatch" style="background:#9CA3AF"></i>冠軍參考曲線</span>
           <span><i class="swatch" style="background:var(--ochre)"></i>火力 %</span>
           <span><i class="swatch" style="background:var(--cyan)"></i>風力 PWM %</span>
         </div>
@@ -197,7 +197,7 @@
 
       <div class="readout-strip">
         <div class="readout-box"><span class="readout-label">烘豆時間</span><div id="liveTime" class="readout-val num">00:00</div></div>
-        <div class="readout-box"><span class="readout-label">BT 豆溫 (°C)</span><div id="liveBT" class="readout-val num" style="color:var(--vermilion)">185.0</div></div>
+        <div class="readout-box"><span class="readout-label">BT 豆溫 (°C)</span><div id="liveBT" class="readout-val num" style="color:var(--vermilion)">188.0</div></div>
         <div class="readout-box"><span class="readout-label">瞬時 ROR (°C/m)</span><div id="liveROR" class="readout-val num" style="color:var(--indigo)">0.0</div></div>
         <div class="readout-box"><span class="readout-label">曲線溫差 (°C)</span><div id="liveDiff" class="readout-val num">0.0</div></div>
         <div class="readout-box"><span class="readout-label">發展率 DTR</span><div id="liveDTR" class="readout-val num" style="color:var(--matcha)">0.0%</div></div>
@@ -206,7 +206,7 @@
 
       <div class="card action-bar">
         <button id="btnCharge" class="btn btn-primary">入豆</button>
-        <label class="badge" style="gap:5px"><span>入豆溫</span><input id="inputChargeTemp" type="number" step="0.5" value="185.0" style="width:62px;padding:2px 5px" /></label>
+        <label class="badge" style="gap:5px"><span>入豆溫</span><input id="inputChargeTemp" type="number" step="0.5" value="188.0" style="width:62px;padding:2px 5px" /></label>
         <button id="btnTP" class="btn btn-matcha">回溫點</button>
         <button id="btnYellow" class="btn btn-ochre">轉黃點</button>
         <button id="btnFC" class="btn btn-vermilion">一爆</button>
@@ -243,41 +243,34 @@
 
   <script>
     const I18N = {
-      zh: { title: 'RFB-1KG ESP32-S3 全自動烘豆控制台', subtitle: '20 豆種・平滑 4m@150°C 轉黃・1爆後 ROR 5-6°C/m・前饋 + 濾波 PID', scaa: '目標 SCAA', importBtn: '匯入 CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
-      en: { title: 'RFB-1KG ESP32-S3 Roaster Console', subtitle: '20 Beans · Smooth 4m@150°C Yellowing · Post-FC ROR 5-6°C/m · FF + PID', scaa: 'Target SCAA', importBtn: 'Import CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
-      vi: { title: 'Bảng điều khiển RFB-1KG ESP32-S3', subtitle: '20 Hạt · Chuyển vàng 4p@150°C mượt · Sau Nổ 1 ROR 5-6°C/p · PID', scaa: 'SCAA mục tiêu', importBtn: 'Nhập CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
+      zh: { title: 'RFB-1KG ESP32-S3 冠軍曲線控制台', subtitle: '歷年冠軍參考曲線・4m@150°C 平滑轉黃・1爆後 ROR 5-6°C/m', scaa: '目標 SCAA', importBtn: '匯入 CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
+      en: { title: 'RFB-1KG ESP32-S3 Champion Console', subtitle: 'WCRC-Inspired Champion Profiles · 4m@150°C · Post-FC ROR 5-6°C/m', scaa: 'Target SCAA', importBtn: 'Import CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
+      vi: { title: 'Bảng điều khiển RFB-1KG Champion', subtitle: 'Đường cong tham chiếu vô địch · 4p@150°C · Sau Nổ 1 ROR 5-6°C/p', scaa: 'SCAA mục tiêu', importBtn: 'Nhập CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
     };
 
-    const BEAN_PROFILES = [
-      { id: 'dalat_s16', name: 'Đà Lạt Arabica S16 (Washed)', level: 'Light-Medium', scaa: 68, charge: 185.0, tpTime: 75, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 574, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 718, dropTemp: 205.5, gasBase: 86, airBase: 95 },
-      { id: 'guji_bisala', name: 'Ethiopia Guji Bisala Washed G1', level: 'Light', scaa: 75, charge: 188.0, tpTime: 70, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 560, fcTemp: 195.0, fcRorTarget: 5.8, maxDevRatio: 20, dropTime: 700, dropTemp: 203.0, gasBase: 84, airBase: 96 },
-      { id: 'yirg_gedeb', name: 'Ethiopia Yirgacheffe Gedeb Natural', level: 'Light', scaa: 74, charge: 186.0, tpTime: 72, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 565, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 20, dropTime: 706, dropTemp: 203.8, gasBase: 85, airBase: 95 },
-      { id: 'robusta_s16_l', name: 'Robusta S16 Honey (Light-Med)', level: 'Light-Medium', scaa: 66, charge: 182.0, tpTime: 78, tpTemp: 94.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 550, fcTemp: 194.0, fcRorTarget: 5.4, maxDevRatio: 20, dropTime: 688, dropTemp: 204.5, gasBase: 82, airBase: 98 },
-      { id: 'robusta_s16_m', name: 'Robusta S16 Fine (Medium)', level: 'Medium', scaa: 58, charge: 186.0, tpTime: 74, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 545, fcTemp: 195.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 209.5, gasBase: 86, airBase: 95 },
-      { id: 'robusta_s16_d', name: 'Robusta S16 Espresso (Med-Dark)', level: 'Medium-Dark', scaa: 48, charge: 190.0, tpTime: 70, tpTemp: 96.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 535, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 20, dropTime: 669, dropTemp: 214.0, gasBase: 90, airBase: 92 },
-      { id: 'blend_s16_b1', name: 'S16 Blend #1 (70A/30R)', level: 'Light-Medium', scaa: 65, charge: 185.0, tpTime: 75, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 558, fcTemp: 195.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 698, dropTemp: 206.0, gasBase: 85, airBase: 95 },
-      { id: 'blend_s16_b2', name: 'S16 Blend #2 (50A/50R)', level: 'Medium', scaa: 56, charge: 188.0, tpTime: 72, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 548, fcTemp: 195.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 685, dropTemp: 210.0, gasBase: 87, airBase: 94 },
-      { id: 'blend_s16_b3', name: 'S16 Blend #3 (30A/70R)', level: 'Medium-Dark', scaa: 46, charge: 192.0, tpTime: 69, tpTemp: 97.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 532, fcTemp: 195.5, fcRorTarget: 5.7, maxDevRatio: 20, dropTime: 665, dropTemp: 215.0, gasBase: 91, airBase: 92 },
-      { id: 'kenya_aa', name: 'Kenya Nyeri AA Washed', level: 'Light', scaa: 73, charge: 189.0, tpTime: 71, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 562, fcTemp: 196.0, fcRorTarget: 5.6, maxDevRatio: 20, dropTime: 703, dropTemp: 204.2, gasBase: 86, airBase: 96 },
-      { id: 'colombia_huila', name: 'Colombia Huila Pink Bourbon', level: 'Light-Medium', scaa: 70, charge: 186.0, tpTime: 74, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 568, fcTemp: 195.5, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 710, dropTemp: 205.8, gasBase: 85, airBase: 95 },
-      { id: 'panama_boquete', name: 'Panama Boquete Geisha', level: 'Ultra-Light', scaa: 80, charge: 187.0, tpTime: 73, tpTemp: 94.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 572, fcTemp: 194.5, fcRorTarget: 5.4, maxDevRatio: 20, dropTime: 715, dropTemp: 201.5, gasBase: 83, airBase: 97 },
-      { id: 'brazil_mogiana', name: 'Brazil Mogiana Pulped Natural', level: 'Medium', scaa: 59, charge: 184.0, tpTime: 76, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 552, fcTemp: 195.0, fcRorTarget: 5.3, maxDevRatio: 20, dropTime: 690, dropTemp: 209.0, gasBase: 84, airBase: 94 },
-      { id: 'costa_rica_tarrazu', name: 'Costa Rica Tarrazu Honey', level: 'Light-Medium', scaa: 69, charge: 186.0, tpTime: 74, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 566, fcTemp: 195.5, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 708, dropTemp: 206.2, gasBase: 85, airBase: 95 },
-      { id: 'guatemala_antigua', name: 'Guatemala Antigua SHB', level: 'Medium', scaa: 60, charge: 185.0, tpTime: 75, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 556, fcTemp: 195.5, fcRorTarget: 5.4, maxDevRatio: 20, dropTime: 695, dropTemp: 209.8, gasBase: 86, airBase: 94 },
-      { id: 'sumatra_gayo', name: 'Indonesia Aceh Gayo Wet-Hulled', level: 'Medium-Dark', scaa: 50, charge: 188.0, tpTime: 72, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 540, fcTemp: 195.0, fcRorTarget: 5.6, maxDevRatio: 20, dropTime: 675, dropTemp: 213.5, gasBase: 88, airBase: 93 },
-      { id: 'lamdong_catimor', name: 'Lam Dong Catimor Washed', level: 'Light-Medium', scaa: 67, charge: 184.0, tpTime: 76, tpTemp: 94.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 564, fcTemp: 195.0, fcRorTarget: 5.4, maxDevRatio: 20, dropTime: 705, dropTemp: 206.0, gasBase: 84, airBase: 95 },
-      { id: 'daklak_robusta', name: 'Dak Lak Highland Robusta', level: 'Medium', scaa: 55, charge: 187.0, tpTime: 73, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 544, fcTemp: 195.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 680, dropTemp: 210.5, gasBase: 87, airBase: 95 },
-      { id: 'peru_cajamarca', name: 'Peru Cajamarca Organic', level: 'Light-Medium', scaa: 68, charge: 185.0, tpTime: 75, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 565, fcTemp: 195.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 706, dropTemp: 205.6, gasBase: 85, airBase: 95 },
-      { id: 'italian_espresso', name: 'Viebucks House Espresso Blend', level: 'Dark', scaa: 40, charge: 194.0, tpTime: 68, tpTemp: 97.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 525, fcTemp: 196.0, fcRorTarget: 5.8, maxDevRatio: 20, dropTime: 656, dropTemp: 219.0, gasBase: 93, airBase: 90 }
+    // 歷年烘豆冠軍參考曲線參數（皆統一 240s/150°C 平滑轉黃與 1 爆後 ROR 5-6°C/m 目標）
+    const CHAMPION_PROFILES = [
+      { id: 'wcrc_2013_nordic', name: 'WCRC 2013 Style — Nordic Clean Filter', level: 'Light', scaa: 78, charge: 192.0, tpTime: 68, tpTemp: 96.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 646, dropTemp: 202.5, gasBase: 86, airBase: 96 },
+      { id: 'wcrc_2014_sweet', name: 'WCRC 2014 Style — High-Sweetness Washed', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 95.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 205.5, gasBase: 85, airBase: 95 },
+      { id: 'wcrc_2015_balance', name: 'WCRC 2015 Style — Balanced Cupping', level: 'Medium', scaa: 68, charge: 186.0, tpTime: 75, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 698, dropTemp: 208.5, gasBase: 85, airBase: 95 },
+      { id: 'wcrc_2016_floral', name: 'WCRC 2016 Style — Geisha Floral Clarity', level: 'Ultra-Light', scaa: 80, charge: 190.0, tpTime: 70, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 538, fcTemp: 195.0, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 648, dropTemp: 201.8, gasBase: 84, airBase: 97 },
+      { id: 'wcrc_2017_honey', name: 'WCRC 2017 Style — Honey Structure', level: 'Light-Medium', scaa: 73, charge: 185.0, tpTime: 74, tpTemp: 95.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 550, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 679, dropTemp: 205.8, gasBase: 84, airBase: 95 },
+      { id: 'wcrc_2018_smooth', name: 'WCRC 2018 Style — Velvet Maillard', level: 'Medium', scaa: 66, charge: 187.0, tpTime: 73, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 693, dropTemp: 209.2, gasBase: 86, airBase: 94 },
+      { id: 'wcrc_2019_ror', name: 'WCRC 2019 Style — Tapered ROR Precision', level: 'Light', scaa: 76, charge: 189.0, tpTime: 71, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 542, fcTemp: 195.8, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 661, dropTemp: 203.8, gasBase: 85, airBase: 96 },
+      { id: 'wcrc_2021_natural', name: 'WCRC 2021 Style — Berry Natural Control', level: 'Light-Medium', scaa: 72, charge: 184.0, tpTime: 76, tpTemp: 94.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 555, fcTemp: 195.5, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 685, dropTemp: 205.2, gasBase: 83, airBase: 96 },
+      { id: 'wcrc_2022_modern', name: 'WCRC 2022 Style — Modern Omni-Roast', level: 'Medium', scaa: 65, charge: 188.0, tpTime: 72, tpTemp: 96.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 22, dropTime: 697, dropTemp: 210.0, gasBase: 87, airBase: 94 },
+      { id: 'wcrc_2023_espresso', name: 'WCRC 2023 Style — Champion Espresso Base', level: 'Medium-Dark', scaa: 54, charge: 191.0, tpTime: 69, tpTemp: 97.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.0, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 693, dropTemp: 213.8, gasBase: 90, airBase: 92 },
+      { id: 'wcrc_2024_turbo', name: 'WCRC 2024 Style — High-Airflow Convective', level: 'Light', scaa: 77, charge: 193.0, tpTime: 66, tpTemp: 96.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 526, fcTemp: 195.5, fcRorTarget: 5.8, maxDevRatio: 18, dropTime: 641, dropTemp: 202.8, gasBase: 88, airBase: 98 },
+      { id: 'wcrc_2025_hybrid', name: 'WCRC 2025 Style — Hybrid Fluid-Bed Peak', level: 'Light-Medium', scaa: 75, charge: 190.0, tpTime: 70, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 196.0, fcRorTarget: 5.7, maxDevRatio: 19, dropTime: 661, dropTemp: 204.5, gasBase: 86, airBase: 97 }
     ];
 
     const state = {
       lang: 'zh', speed: 1, mode: 'IDLE', simRunning: false, autoControl: true,
-      ws: null, bean: BEAN_PROFILES[0], targetScaa: 68, rorWindow: 30, fcAlertTemp: 196,
-      maxMinutes: 15, wsUrl: 'ws://192.168.4.1:81', timeSec: 0, bt: 185.0, et: 205.0,
-      targetBt: 185.0, gas: 86, air: 95, pidIntegral: 0, prevErr: 0, prevDeriv: 0,
+      ws: null, profile: CHAMPION_PROFILES[0], targetScaa: 78, rorWindow: 30, fcAlertTemp: 196,
+      maxMinutes: 15, wsUrl: 'ws://192.168.4.1:81', timeSec: 0, bt: 192.0, et: 212.0,
+      targetBt: 192.0, gas: 86, air: 96, pidIntegral: 0, prevErr: 0, prevDeriv: 0,
       alertCount: 0, tpTime: null, yellowTime: null, fcTime: null, scTime: null, dropTime: null,
-      dropTemp: 205.5, data: [], markers: [], targetCurve: [], logs: []
+      dropTemp: 202.5, data: [], markers: [], targetCurve: [], logs: []
     };
 
     const $ = id => document.getElementById(id);
@@ -303,29 +296,29 @@
       $('btnAutoControlToggle').textContent = state.autoControl ? d.autoOn : d.autoOff;
     }
 
-    function scaaToDropTemp(scaa) { return Number((223 - (clamp(Number(scaa) || 68, 30, 95) - 35) * 0.34).toFixed(1)); }
+    function scaaToDropTemp(scaa) { return Number((223 - (clamp(Number(scaa) || 76, 30, 95) - 35) * 0.34).toFixed(1)); }
 
-    function buildTargetCurve(bean) {
+    function buildTargetCurve(p) {
       const maxSec = state.maxMinutes * 60;
       const curve = [];
-      const tpT = clamp(bean.tpTime, 25, 120);
+      const tpT = clamp(p.tpTime, 25, 120);
       const yT = 240;
-      const fcT = Math.max(yT + 90, bean.fcTime);
-      const fcRor = clamp(bean.fcRorTarget || 5.5, 5.0, 6.0);
+      const fcT = Math.max(yT + 90, p.fcTime);
+      const fcRor = clamp(p.fcRorTarget || 5.5, 5.0, 6.0);
       for (let t = 0; t <= maxSec; t += 2) {
         let bt;
-        if (t <= tpT) bt = bean.charge * (1 - smoothstep(0, tpT, t)) + bean.tpTemp * smoothstep(0, tpT, t);
-        else if (t <= yT) bt = bean.tpTemp + (150.0 - bean.tpTemp) * smoothstep(tpT, yT, t);
-        else if (t <= fcT) bt = 150.0 + (bean.fcTemp - 150.0) * smoothstep(yT, fcT, t);
-        else bt = bean.fcTemp + (fcRor / 60) * (t - fcT);
-        const gas = t < tpT ? 90 : (t < yT ? bean.gasBase : (t < fcT ? bean.gasBase - 6 : clamp(bean.gasBase - 16, 45, 95)));
-        const air = t < fcT ? bean.airBase : clamp(bean.airBase + 4, 75, 100);
+        if (t <= tpT) bt = p.charge * (1 - smoothstep(0, tpT, t)) + p.tpTemp * smoothstep(0, tpT, t);
+        else if (t <= yT) bt = p.tpTemp + (150.0 - p.tpTemp) * smoothstep(tpT, yT, t);
+        else if (t <= fcT) bt = 150.0 + (p.fcTemp - 150.0) * smoothstep(yT, fcT, t);
+        else bt = p.fcTemp + (fcRor / 60) * (t - fcT);
+        const gas = t < tpT ? 90 : (t < yT ? p.gasBase : (t < fcT ? p.gasBase - 6 : clamp(p.gasBase - 16, 45, 95)));
+        const air = t < fcT ? p.airBase : clamp(p.airBase + 3, 75, 100);
         curve.push({ t, bt, gas, air });
       }
       state.targetCurve = curve;
     }
 
-    function getTargetAt(t) { return state.targetCurve[clamp(Math.floor(t / 2), 0, Math.max(0, state.targetCurve.length - 1))] || { bt: state.bean.charge, gas: state.bean.gasBase, air: state.bean.airBase }; }
+    function getTargetAt(t) { return state.targetCurve[clamp(Math.floor(t / 2), 0, Math.max(0, state.targetCurve.length - 1))] || { bt: state.profile.charge, gas: state.profile.gasBase, air: state.profile.airBase }; }
 
     function calcROR() {
       const n = state.data.length;
@@ -352,7 +345,7 @@
       state.prevErr = err;
       let gas = tgt.gas + err * 1.1 + state.pidIntegral * 0.25 + state.prevDeriv * 1.2;
       if (state.fcTime !== null && state.mode === 'ROASTING') {
-        const fcTarget = clamp(state.bean.fcRorTarget || 5.5, 5.0, 6.0);
+        const fcTarget = clamp(state.profile.fcRorTarget || 5.5, 5.0, 6.0);
         if (ror > 6.0) gas -= (ror - 6.0) * 5.0;
         else if (ror < 5.0) gas += (5.0 - ror) * 4.5;
         else gas += (fcTarget - ror) * 1.5;
@@ -360,28 +353,28 @@
       return { gas: clamp(Math.round(gas / 5) * 5, 0, 100), air: clamp(Math.round(tgt.air / 5) * 5, 0, 100), tgtBt: tgt.bt };
     }
 
-    function applyBean(beanId) {
-      const b = BEAN_PROFILES.find(x => x.id === beanId) || BEAN_PROFILES[0];
-      state.bean = { ...b };
-      state.targetScaa = b.scaa; state.dropTemp = b.dropTemp;
-      state.bt = b.charge; state.targetBt = b.charge; state.et = b.charge + 20;
-      state.gas = b.gasBase; state.air = b.airBase;
-      $('scaaInput').value = b.scaa; $('inputChargeTemp').value = b.charge.toFixed(1);
-      $('scaaAdvice').textContent = `${b.level} · Drop ${state.dropTemp.toFixed(1)}°C`;
-      buildTargetCurve(state.bean);
-      $('autoSummary').textContent = `4m→150°C · FC ROR ${clamp(b.fcRorTarget, 5, 6).toFixed(1)} · DTR上限 ${b.maxDevRatio}%`;
+    function applyProfile(id) {
+      const p = CHAMPION_PROFILES.find(x => x.id === id) || CHAMPION_PROFILES[0];
+      state.profile = { ...p };
+      state.targetScaa = p.scaa; state.dropTemp = p.dropTemp;
+      state.bt = p.charge; state.targetBt = p.charge; state.et = p.charge + 20;
+      state.gas = p.gasBase; state.air = p.airBase;
+      $('scaaInput').value = p.scaa; $('inputChargeTemp').value = p.charge.toFixed(1);
+      $('scaaAdvice').textContent = `${p.level} · Drop ${state.dropTemp.toFixed(1)}°C`;
+      buildTargetCurve(state.profile);
+      $('autoSummary').textContent = `4m→150°C · FC ROR ${clamp(p.fcRorTarget, 5, 6).toFixed(1)} · DTR上限 ${p.maxDevRatio}%`;
       updateUI(); drawChart();
     }
 
     function startRoast() {
       state.mode = 'ROASTING'; state.timeSec = 0;
-      state.bt = parseFloat($('inputChargeTemp').value) || state.bean.charge; state.et = state.bt + 20;
+      state.bt = parseFloat($('inputChargeTemp').value) || state.profile.charge; state.et = state.bt + 20;
       state.tpTime = null; state.yellowTime = null; state.fcTime = null; state.scTime = null; state.dropTime = null;
       state.pidIntegral = 0; state.prevErr = 0; state.prevDeriv = 0;
       state.markers = [{ t: 0, bt: state.bt, label: '入豆' }];
       state.data = [{ t: 0, bt: state.bt, et: state.et, targetBt: state.bt, ror: 0, gas: state.gas, air: state.air }];
       state.simRunning = true; $('btnSimToggle').textContent = '停止模擬烘豆';
-      appendLog(`開始烘豆：${state.bean.name} (${state.bt.toFixed(1)}°C)`);
+      appendLog(`開始烘豆：${state.profile.name} (${state.bt.toFixed(1)}°C)`);
     }
 
     function stepSimulation() {
@@ -394,14 +387,14 @@
         const ror = calcROR();
         if (state.autoControl) { const c = computeAutoControl(ror); state.gas = c.gas; state.air = c.air; state.targetBt = c.tgtBt; }
         else state.targetBt = getTargetAt(state.timeSec).bt;
-        if (state.tpTime === null && state.timeSec >= state.bean.tpTime) { state.tpTime = state.timeSec; state.markers.push({ t: state.timeSec, bt: state.bt, label: 'TP' }); }
+        if (state.tpTime === null && state.timeSec >= state.profile.tpTime) { state.tpTime = state.timeSec; state.markers.push({ t: state.timeSec, bt: state.bt, label: 'TP' }); }
         if (state.yellowTime === null && (state.timeSec >= 240 || state.bt >= 150.0)) { state.yellowTime = state.timeSec; state.markers.push({ t: state.timeSec, bt: state.bt, label: '150°C' }); }
-        if (state.fcTime === null && state.bt >= state.bean.fcTemp) { state.fcTime = state.timeSec; state.markers.push({ t: state.timeSec, bt: state.bt, label: 'FC' }); }
-        const ratePerSec = state.fcTime !== null ? clamp(state.bean.fcRorTarget || 5.5, 5.0, 6.0) / 60 : ((state.gas - 50) * 0.045 + (state.targetBt - state.bt) * 0.05);
+        if (state.fcTime === null && state.bt >= state.profile.fcTemp) { state.fcTime = state.timeSec; state.markers.push({ t: state.timeSec, bt: state.bt, label: 'FC' }); }
+        const ratePerSec = state.fcTime !== null ? clamp(state.profile.fcRorTarget || 5.5, 5.0, 6.0) / 60 : ((state.gas - 50) * 0.045 + (state.targetBt - state.bt) * 0.05);
         state.bt = clamp(state.bt + ratePerSec, 25, 272);
         state.et = state.bt + state.gas * 0.25 - state.air * 0.07;
-        const dtrExceeded = state.fcTime !== null && calcDTR() >= (state.bean.maxDevRatio || 20);
-        if (state.bt >= state.dropTemp || state.timeSec >= state.bean.dropTime || dtrExceeded) {
+        const dtrExceeded = state.fcTime !== null && calcDTR() >= (state.profile.maxDevRatio || 20);
+        if (state.bt >= state.dropTemp || state.timeSec >= state.profile.dropTime || dtrExceeded) {
           state.dropTime = state.timeSec; state.dropTemp = state.bt; state.mode = 'COOLING';
           state.markers.push({ t: state.timeSec, bt: state.bt, label: 'Drop' });
           appendLog(`下豆冷卻：${state.bt.toFixed(1)}°C，DTR ${calcDTR().toFixed(1)}%`);
@@ -445,23 +438,23 @@
       $('liveDTR').textContent = `${dtr.toFixed(1)}%`; $('alertCounterBox').textContent = String(state.alertCount);
     }
 
-    $('beanSelect').innerHTML = BEAN_PROFILES.map(b => `<option value="${b.id}">${b.name} · ROR ${b.fcRorTarget.toFixed(1)}</option>`).join('');
-    $('beanSelect').onchange = e => applyBean(e.target.value);
+    $('profileSelect').innerHTML = CHAMPION_PROFILES.map(p => `<option value="${p.id}">${p.name} · ROR ${p.fcRorTarget.toFixed(1)}</option>`).join('');
+    $('profileSelect').onchange = e => applyProfile(e.target.value);
     document.querySelectorAll('#langGroup .seg-btn').forEach(b => { b.onclick = () => applyLanguage(b.dataset.lang); });
     document.querySelectorAll('#speedGroup .seg-btn').forEach(b => { b.onclick = () => { document.querySelectorAll('#speedGroup .seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); state.speed = Number(b.dataset.speed); }; });
-    $('scaaInput').onchange = e => { state.targetScaa = clamp(Number(e.target.value) || 68, 30, 95); state.dropTemp = scaaToDropTemp(state.targetScaa); $('scaaAdvice').textContent = `SCAA ${state.targetScaa} · Drop ${state.dropTemp.toFixed(1)}°C`; buildTargetCurve(state.bean); updateUI(); drawChart(); };
+    $('scaaInput').onchange = e => { state.targetScaa = clamp(Number(e.target.value) || 76, 30, 95); state.dropTemp = scaaToDropTemp(state.targetScaa); $('scaaAdvice').textContent = `SCAA ${state.targetScaa} · Drop ${state.dropTemp.toFixed(1)}°C`; buildTargetCurve(state.profile); updateUI(); drawChart(); };
     $('fileInput').onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return; const text = await file.text();
       if (file.name.endsWith('.json')) { const p = JSON.parse(text); if (Array.isArray(p.data)) state.data = p.data; if (Array.isArray(p.markers)) state.markers = p.markers; }
       else { const imported = text.trim().split(/\r?\n/).slice(1).map(r => { const [t, bt, et, gas, air] = r.split(',').map(Number); return Number.isFinite(t) && Number.isFinite(bt) ? { t, bt, et: et || bt + 15, targetBt: bt, ror: 0, gas: gas || 0, air: air || 100 } : null; }).filter(Boolean); if (imported.length) state.data = imported; }
       appendLog(`已匯入曲線 (${state.data.length} 點)`); updateUI(); drawChart();
     };
-    $('btnExportBeansCsv').onclick = () => {
+    $('btnExportChampionsCsv').onclick = () => {
       const hdr = 'id,name,level,scaa,charge,tpTime,tpTemp,yellowTime,yellowTemp,fcTime,fcTemp,fcRorTarget,maxDevRatio,dropTime,dropTemp,gasBase,airBase';
-      const rows = BEAN_PROFILES.map(b => [b.id, `"${b.name}"`, b.level, b.scaa, b.charge, b.tpTime, b.tpTemp, b.yellowTime, b.yellowTemp, b.fcTime, b.fcTemp, b.fcRorTarget, b.maxDevRatio, b.dropTime, b.dropTemp, b.gasBase, b.airBase].join(','));
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[hdr, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'beans_20_profiles.csv'; a.click();
+      const rows = CHAMPION_PROFILES.map(p => [p.id, `"${p.name}"`, p.level, p.scaa, p.charge, p.tpTime, p.tpTemp, p.yellowTime, p.yellowTemp, p.fcTime, p.fcTemp, p.fcRorTarget, p.maxDevRatio, p.dropTime, p.dropTemp, p.gasBase, p.airBase].join(','));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[hdr, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'champion_curves_reference.csv'; a.click();
     };
-    $('btnSaveCurve').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ bean: state.bean, scaa: state.targetScaa, markers: state.markers, data: state.data }, null, 2)], { type: 'application/json' })); a.download = `roast_${state.bean.id}_${Date.now()}.json`; a.click(); };
+    $('btnSaveCurve').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile: state.profile, scaa: state.targetScaa, markers: state.markers, data: state.data }, null, 2)], { type: 'application/json' })); a.download = `champion_${state.profile.id}_${Date.now()}.json`; a.click(); };
     document.querySelectorAll('[data-nudge]').forEach(b => { b.onclick = () => { state.autoControl = false; applyLanguage(state.lang); const d = Number(b.dataset.delta); if (b.dataset.nudge === 'gas') state.gas = clamp(state.gas + d, 0, 100); else state.air = clamp(state.air + d, 0, 100); updateUI(); }; });
     $('btnAutoControlToggle').onclick = () => { state.autoControl = !state.autoControl; applyLanguage(state.lang); };
     $('btnAutoStart').onclick = startRoast; $('btnCharge').onclick = startRoast;
@@ -470,13 +463,13 @@
     $('btnDrop').onclick = () => { state.dropTime = state.timeSec; state.dropTemp = state.bt; state.mode = 'COOLING'; state.gas = 0; state.air = 100; };
     $('btnClearAlert').onclick = () => { state.alertCount = 0; updateUI(); };
     $('btnParamsModal').onclick = () => $('paramsModal').classList.add('open'); $('btnCloseModal').onclick = () => $('paramsModal').classList.remove('open');
-    $('btnSaveParams').onclick = () => { state.rorWindow = clamp(Number($('paramRorWindow').value) || 30, 5, 60); state.fcAlertTemp = clamp(Number($('paramFcTemp').value) || 196, 180, 215); state.maxMinutes = clamp(Number($('paramMaxMin').value) || 15, 10, 25); state.wsUrl = $('paramWsUrl').value.trim() || state.wsUrl; buildTargetCurve(state.bean); $('paramsModal').classList.remove('open'); drawChart(); };
+    $('btnSaveParams').onclick = () => { state.rorWindow = clamp(Number($('paramRorWindow').value) || 30, 5, 60); state.fcAlertTemp = clamp(Number($('paramFcTemp').value) || 196, 180, 215); state.maxMinutes = clamp(Number($('paramMaxMin').value) || 15, 10, 25); state.wsUrl = $('paramWsUrl').value.trim() || state.wsUrl; buildTargetCurve(state.profile); $('paramsModal').classList.remove('open'); drawChart(); };
 
     let last = performance.now(), acc = 0;
     function loop(now) { acc += ((now - last) / 1000) * state.speed; last = now; if (state.simRunning) while (acc >= 1) { stepSimulation(); acc -= 1; } requestAnimationFrame(loop); }
 
-    applyBean(BEAN_PROFILES[0].id); applyLanguage('zh');
-    appendLog('已還原 20 筆豆種設定檔 (04:00/150°C 平滑轉黃 · 1 爆後 ROR 5–6°C/m · DTR 聯動)。');
+    applyProfile(CHAMPION_PROFILES[0].id); applyLanguage('zh');
+    appendLog('已切換為 12 組歷年烘豆冠軍參考曲線 (04:00/150°C 平滑轉黃 · 1 爆後 ROR 5–6°C/m)。');
     requestAnimationFrame(loop);
   </script>
 </body>
