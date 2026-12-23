@@ -302,55 +302,51 @@
     };
 
     const CHAMPION_PROFILES = [
-      { id: 'wcrc_2013_nordic', category: 'wcrc', name: 'WCRC 2013 Style — Nordic Clean Filter', level: 'Light', scaa: 78, charge: 192.0, tpTime: 68, tpTemp: 96.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 646, dropTemp: 202.5, gasBase: 86, airBase: 96 },
-      { id: 'wcrc_2014_sweet', category: 'wcrc', name: 'WCRC 2014 Style — High-Sweetness Washed', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 95.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 205.5, gasBase: 85, airBase: 95 },
-      { id: 'wcrc_2015_balance', category: 'wcrc', name: 'WCRC 2015 Style — Balanced Cupping', level: 'Medium', scaa: 68, charge: 186.0, tpTime: 75, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 698, dropTemp: 208.5, gasBase: 85, airBase: 95 },
-      { id: 'wcrc_2016_floral', category: 'wcrc', name: 'WCRC 2016 Style — Geisha Floral Clarity', level: 'Ultra-Light', scaa: 80, charge: 190.0, tpTime: 70, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 538, fcTemp: 195.0, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 648, dropTemp: 201.8, gasBase: 84, airBase: 97 },
-      { id: 'wcrc_2017_honey', category: 'wcrc', name: 'WCRC 2017 Style — Honey Structure', level: 'Light-Medium', scaa: 73, charge: 185.0, tpTime: 74, tpTemp: 95.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 550, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 679, dropTemp: 205.8, gasBase: 84, airBase: 95 },
-      { id: 'wcrc_2018_smooth', category: 'wcrc', name: 'WCRC 2018 Style — Velvet Maillard', level: 'Medium', scaa: 66, charge: 187.0, tpTime: 73, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 693, dropTemp: 209.2, gasBase: 86, airBase: 94 },
-      { id: 'wcrc_2019_ror', category: 'wcrc', name: 'WCRC 2019 Style — Tapered ROR Precision', level: 'Light', scaa: 76, charge: 189.0, tpTime: 71, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 542, fcTemp: 195.8, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 661, dropTemp: 203.8, gasBase: 85, airBase: 96 },
-      { id: 'wcrc_2021_natural', category: 'wcrc', name: 'WCRC 2021 Style — Berry Natural Control', level: 'Light-Medium', scaa: 72, charge: 184.0, tpTime: 76, tpTemp: 94.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 555, fcTemp: 195.5, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 685, dropTemp: 205.2, gasBase: 83, airBase: 96 },
-      { id: 'wcrc_2022_modern', category: 'wcrc', name: 'WCRC 2022 Style — Modern Omni-Roast', level: 'Medium', scaa: 65, charge: 188.0, tpTime: 72, tpTemp: 96.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 22, dropTime: 697, dropTemp: 210.0, gasBase: 87, airBase: 94 },
-      { id: 'wcrc_2023_espresso', category: 'wcrc', name: 'WCRC 2023 Style — Champion Espresso Base', level: 'Medium-Dark', scaa: 54, charge: 191.0, tpTime: 69, tpTemp: 97.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.0, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 693, dropTemp: 213.8, gasBase: 90, airBase: 92 },
-      { id: 'wcrc_2024_turbo', category: 'wcrc', name: 'WCRC 2024 Style — High-Airflow Convective', level: 'Light', scaa: 77, charge: 193.0, tpTime: 66, tpTemp: 96.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 526, fcTemp: 195.5, fcRorTarget: 5.8, maxDevRatio: 18, dropTime: 641, dropTemp: 202.8, gasBase: 88, airBase: 98 },
-      { id: 'wcrc_2025_hybrid', category: 'wcrc', name: 'WCRC 2025 Style — Hybrid Fluid-Bed Peak', level: 'Light-Medium', scaa: 75, charge: 190.0, tpTime: 70, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 196.0, fcRorTarget: 5.7, maxDevRatio: 19, dropTime: 661, dropTemp: 204.5, gasBase: 86, airBase: 97 }
+      { id: 'wcrc_2013_nordic', category: 'wcrc', name: 'WCRC 2013 Style — Nordic Clean Filter', level: 'Light', scaa: 78, charge: 192.0, tpTime: 68, tpTemp: 118.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 646, dropTemp: 202.5, gasBase: 86, airBase: 96 },
+      { id: 'wcrc_2014_sweet', category: 'wcrc', name: 'WCRC 2014 Style — High-Sweetness Washed', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 205.5, gasBase: 85, airBase: 95 },
+      { id: 'wcrc_2015_balance', category: 'wcrc', name: 'WCRC 2015 Style — Balanced Cupping', level: 'Medium', scaa: 68, charge: 186.0, tpTime: 75, tpTemp: 115.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 698, dropTemp: 208.5, gasBase: 85, airBase: 95 },
+      { id: 'wcrc_2016_floral', category: 'wcrc', name: 'WCRC 2016 Style — Geisha Floral Clarity', level: 'Ultra-Light', scaa: 80, charge: 190.0, tpTime: 70, tpTemp: 117.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 538, fcTemp: 195.0, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 648, dropTemp: 201.8, gasBase: 84, airBase: 97 },
+      { id: 'wcrc_2017_honey', category: 'wcrc', name: 'WCRC 2017 Style — Honey Structure', level: 'Light-Medium', scaa: 73, charge: 185.0, tpTime: 74, tpTemp: 115.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 550, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 679, dropTemp: 205.8, gasBase: 84, airBase: 95 },
+      { id: 'wcrc_2018_smooth', category: 'wcrc', name: 'WCRC 2018 Style — Velvet Maillard', level: 'Medium', scaa: 66, charge: 187.0, tpTime: 73, tpTemp: 116.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 693, dropTemp: 209.2, gasBase: 86, airBase: 94 },
+      { id: 'wcrc_2019_ror', category: 'wcrc', name: 'WCRC 2019 Style — Tapered ROR Precision', level: 'Light', scaa: 76, charge: 189.0, tpTime: 71, tpTemp: 116.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 542, fcTemp: 195.8, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 661, dropTemp: 203.8, gasBase: 85, airBase: 96 },
+      { id: 'wcrc_2021_natural', category: 'wcrc', name: 'WCRC 2021 Style — Berry Natural Control', level: 'Light-Medium', scaa: 72, charge: 184.0, tpTime: 76, tpTemp: 114.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 555, fcTemp: 195.5, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 685, dropTemp: 205.2, gasBase: 83, airBase: 96 },
+      { id: 'wcrc_2022_modern', category: 'wcrc', name: 'WCRC 2022 Style — Modern Omni-Roast', level: 'Medium', scaa: 65, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 22, dropTime: 697, dropTemp: 210.0, gasBase: 87, airBase: 94 },
+      { id: 'wcrc_2023_espresso', category: 'wcrc', name: 'WCRC 2023 Style — Champion Espresso Base', level: 'Medium-Dark', scaa: 54, charge: 191.0, tpTime: 69, tpTemp: 118.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.0, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 693, dropTemp: 213.8, gasBase: 90, airBase: 92 },
+      { id: 'wcrc_2024_turbo', category: 'wcrc', name: 'WCRC 2024 Style — High-Airflow Convective', level: 'Light', scaa: 77, charge: 193.0, tpTime: 66, tpTemp: 119.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 526, fcTemp: 195.5, fcRorTarget: 5.8, maxDevRatio: 18, dropTime: 641, dropTemp: 202.8, gasBase: 88, airBase: 98 },
+      { id: 'wcrc_2025_hybrid', category: 'wcrc', name: 'WCRC 2025 Style — Hybrid Fluid-Bed Peak', level: 'Light-Medium', scaa: 75, charge: 190.0, tpTime: 70, tpTemp: 117.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 196.0, fcRorTarget: 5.7, maxDevRatio: 19, dropTime: 661, dropTemp: 204.5, gasBase: 86, airBase: 97 }
     ];
 
     const ORIGIN_AND_S16_PROFILES = [
-      // 越南產區 & S16 (8)
-      { id: 'vn_dalat_arabica_s16_washed', category: 'vn_s16', name: 'VN Đà Lạt Arabica S16 — Washed Filter', level: 'Light', scaa: 79, charge: 189.0, tpTime: 72, tpTemp: 95.6, yellowTime: 245, yellowTemp: 150.0, fcTime: 540, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 659, dropTemp: 203.2, gasBase: 85, airBase: 96 },
-      { id: 'vn_dalat_arabica_s16_honey', category: 'vn_s16', name: 'VN Đà Lạt Arabica S16 — Red Honey', level: 'Light-Medium', scaa: 73, charge: 186.0, tpTime: 74, tpTemp: 95.2, yellowTime: 250, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 685, dropTemp: 206.0, gasBase: 84, airBase: 95 },
-      { id: 'vn_bmt_robusta_s16_clean', category: 'vn_s16', name: 'VN Buôn Ma Thuột Robusta S16 — Clean', level: 'Medium', scaa: 56, charge: 194.0, tpTime: 66, tpTemp: 97.5, yellowTime: 235, yellowTemp: 150.0, fcTime: 520, fcTemp: 197.5, fcRorTarget: 5.7, maxDevRatio: 22, dropTime: 666, dropTemp: 211.0, gasBase: 89, airBase: 94 },
-      { id: 'vn_gialai_robusta_s16_honey', category: 'vn_s16', name: 'VN Gia Lai Robusta S16 — Honey', level: 'Medium-Dark', scaa: 48, charge: 192.0, tpTime: 68, tpTemp: 97.0, yellowTime: 242, yellowTemp: 150.0, fcTime: 530, fcTemp: 198.0, fcRorTarget: 5.6, maxDevRatio: 24, dropTime: 697, dropTemp: 215.5, gasBase: 90, airBase: 92 },
-      { id: 'vn_daknong_robusta_s16_comm', category: 'vn_s16', name: 'VN Đắk Nông Robusta S16 — Commercial', level: 'Dark', scaa: 39, charge: 195.0, tpTime: 65, tpTemp: 98.0, yellowTime: 238, yellowTemp: 150.0, fcTime: 518, fcTemp: 198.5, fcRorTarget: 5.7, maxDevRatio: 26, dropTime: 700, dropTemp: 219.0, gasBase: 92, airBase: 90 },
-      { id: 'vn_s16_blend_90_10', category: 'vn_s16', name: 'VN S16 Blend 90:10 (Rob:Ara) — Phin/Espresso', level: 'Dark', scaa: 41, charge: 194.0, tpTime: 66, tpTemp: 97.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 524, fcTemp: 198.0, fcRorTarget: 5.6, maxDevRatio: 25, dropTime: 698, dropTemp: 218.2, gasBase: 91, airBase: 91 },
-      { id: 'vn_s16_blend_70_30', category: 'vn_s16', name: 'VN S16 Blend 70:30 (Rob:Ara) — B2B Cafe', level: 'Medium-Dark', scaa: 52, charge: 191.0, tpTime: 69, tpTemp: 96.8, yellowTime: 242, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.2, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 694, dropTemp: 214.0, gasBase: 88, airBase: 93 },
-      { id: 'vn_s16_blend_30_70', category: 'vn_s16', name: 'VN S16 Blend 30:70 (Rob:Ara) — Omni', level: 'Medium', scaa: 63, charge: 188.0, tpTime: 72, tpTemp: 96.0, yellowTime: 245, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 688, dropTemp: 208.5, gasBase: 86, airBase: 95 },
-      // 非洲產區 (7)
-      { id: 'et_guji_bisala_washed', category: 'africa', name: 'Ethiopia Guji Bisala G1 — Washed', level: 'Ultra-Light', scaa: 83, charge: 191.0, tpTime: 69, tpTemp: 95.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 532, fcTemp: 194.8, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 641, dropTemp: 201.5, gasBase: 85, airBase: 97 },
-      { id: 'et_yirgacheffe_natural', category: 'africa', name: 'Ethiopia Yirgacheffe Kochere — Natural', level: 'Light', scaa: 78, charge: 186.0, tpTime: 75, tpTemp: 94.8, yellowTime: 252, yellowTemp: 150.0, fcTime: 550, fcTemp: 195.2, fcRorTarget: 5.5, maxDevRatio: 18, dropTime: 671, dropTemp: 203.0, gasBase: 83, airBase: 96 },
-      { id: 'ke_nyeri_aa_washed', category: 'africa', name: 'Kenya Nyeri AA — SL28/SL34 Washed', level: 'Light', scaa: 80, charge: 192.0, tpTime: 68, tpTemp: 95.8, yellowTime: 238, yellowTemp: 150.0, fcTime: 534, fcTemp: 195.5, fcRorTarget: 5.7, maxDevRatio: 18, dropTime: 651, dropTemp: 202.8, gasBase: 87, airBase: 97 },
-      { id: 'rw_nyamasheke_bourbon', category: 'africa', name: 'Rwanda Nyamasheke — Red Bourbon', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 95.6, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 672, dropTemp: 205.5, gasBase: 85, airBase: 95 },
-      { id: 'bi_kayanza_washed', category: 'africa', name: 'Burundi Kayanza — Washed', level: 'Light-Medium', scaa: 72, charge: 187.0, tpTime: 73, tpTemp: 95.4, yellowTime: 246, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.2, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 682, dropTemp: 206.2, gasBase: 84, airBase: 95 },
-      { id: 'tz_kilimanjaro_peaberry', category: 'africa', name: 'Tanzania Kilimanjaro — Peaberry', level: 'Medium', scaa: 64, charge: 189.0, tpTime: 71, tpTemp: 96.2, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 196.8, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 683, dropTemp: 208.8, gasBase: 86, airBase: 94 },
-      { id: 'ug_sipi_falls_sl14', category: 'africa', name: 'Uganda Sipi Falls — SL14', level: 'Medium-Dark', scaa: 53, charge: 190.0, tpTime: 70, tpTemp: 96.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 197.4, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 696, dropTemp: 213.8, gasBase: 88, airBase: 93 },
-      // 拉丁美洲產區 (9)
-      { id: 'co_huila_pink_bourbon', category: 'latam', name: 'Colombia Huila — Pink Bourbon', level: 'Light', scaa: 79, charge: 189.0, tpTime: 71, tpTemp: 95.4, yellowTime: 242, yellowTemp: 150.0, fcTime: 538, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 656, dropTemp: 203.0, gasBase: 85, airBase: 96 },
-      { id: 'co_tolima_anaerobic', category: 'latam', name: 'Colombia Tolima — Anaerobic Natural', level: 'Light-Medium', scaa: 75, charge: 184.0, tpTime: 76, tpTemp: 94.6, yellowTime: 254, yellowTemp: 150.0, fcTime: 556, fcTemp: 195.8, fcRorTarget: 5.4, maxDevRatio: 19, dropTime: 687, dropTemp: 205.4, gasBase: 82, airBase: 96 },
-      { id: 'pa_boquete_geisha', category: 'latam', name: 'Panama Boquete — Geisha Washed', level: 'Ultra-Light', scaa: 84, charge: 190.0, tpTime: 70, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 194.6, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 638, dropTemp: 201.2, gasBase: 84, airBase: 97 },
-      { id: 'gt_antigua_bourbon', category: 'latam', name: 'Guatemala Antigua — Bourbon Washed', level: 'Medium', scaa: 66, charge: 188.0, tpTime: 72, tpTemp: 96.0, yellowTime: 242, yellowTemp: 150.0, fcTime: 542, fcTemp: 196.6, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 686, dropTemp: 209.0, gasBase: 86, airBase: 94 },
-      { id: 'cr_tarrazu_black_honey', category: 'latam', name: 'Costa Rica Tarrazu — Black Honey', level: 'Light-Medium', scaa: 72, charge: 185.0, tpTime: 75, tpTemp: 95.2, yellowTime: 250, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.2, fcRorTarget: 5.4, maxDevRatio: 20, dropTime: 690, dropTemp: 206.8, gasBase: 84, airBase: 95 },
-      { id: 'pe_cajamarca_typica', category: 'latam', name: 'Peru Cajamarca — Typica Washed', level: 'Light', scaa: 76, charge: 188.0, tpTime: 72, tpTemp: 95.5, yellowTime: 244, yellowTemp: 150.0, fcTime: 542, fcTemp: 195.8, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 661, dropTemp: 203.6, gasBase: 85, airBase: 96 },
-      { id: 'bo_caranavi_catuai', category: 'latam', name: 'Bolivia Caranavi — Catuai', level: 'Light-Medium', scaa: 74, charge: 189.0, tpTime: 71, tpTemp: 95.7, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 196.0, fcRorTarget: 5.6, maxDevRatio: 19, dropTime: 667, dropTemp: 205.0, gasBase: 85, airBase: 96 },
-      { id: 'br_mogiana_pulped_nat', category: 'latam', name: 'Brazil Mogiana — Pulped Natural', level: 'Medium-Dark', scaa: 51, charge: 187.0, tpTime: 72, tpTemp: 96.4, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 197.2, fcRorTarget: 5.5, maxDevRatio: 23, dropTime: 706, dropTemp: 214.2, gasBase: 87, airBase: 93 },
-      { id: 'mx_chiapas_altura', category: 'latam', name: 'Mexico Chiapas — Altura Washed', level: 'Medium', scaa: 62, charge: 187.0, tpTime: 73, tpTemp: 96.0, yellowTime: 245, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.8, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 691, dropTemp: 208.2, gasBase: 85, airBase: 94 },
-      // 亞洲 / 海島精品產區 (6)
-      { id: 'tw_alishan_sl34', category: 'asia', name: 'Taiwan Alishan — SL34 Washed', level: 'Light', scaa: 81, charge: 190.0, tpTime: 70, tpTemp: 95.3, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 195.2, fcRorTarget: 5.7, maxDevRatio: 18, dropTime: 651, dropTemp: 202.4, gasBase: 86, airBase: 97 },
-      { id: 'id_gayo_aceh_wet', category: 'asia', name: 'Indonesia Aceh Gayo — Wet Hulled', level: 'Dark', scaa: 38, charge: 186.0, tpTime: 74, tpTemp: 96.5, yellowTime: 248, yellowTemp: 150.0, fcTime: 550, fcTemp: 198.2, fcRorTarget: 5.5, maxDevRatio: 26, dropTime: 744, dropTemp: 219.5, gasBase: 89, airBase: 91 },
-      { id: 'id_java_iijen_estate', category: 'asia', name: 'Indonesia Java Ijen — Estate', level: 'Medium-Dark', scaa: 49, charge: 189.0, tpTime: 71, tpTemp: 96.6, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 197.6, fcRorTarget: 5.5, maxDevRatio: 24, dropTime: 710, dropTemp: 215.2, gasBase: 88, airBase: 92 },
-      { id: 'cn_baoshan_catimor', category: 'asia', name: 'Yunnan Baoshan — Catimor Washed', level: 'Medium', scaa: 61, charge: 188.0, tpTime: 72, tpTemp: 96.1, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.7, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 688, dropTemp: 208.0, gasBase: 86, airBase: 94 },
-      { id: 'pg_sigri_aa_washed', category: 'asia', name: 'PNG Sigri AA — Washed', level: 'Light-Medium', scaa: 71, charge: 188.0, tpTime: 72, tpTemp: 95.6, yellowTime: 244, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.2, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 206.4, gasBase: 85, airBase: 95 },
-      { id: 'us_kona_extra_fancy', category: 'asia', name: 'Hawaii Kona Extra Fancy — Typica', level: 'Medium', scaa: 67, charge: 187.0, tpTime: 73, tpTemp: 95.8, yellowTime: 245, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.4, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 691, dropTemp: 208.6, gasBase: 85, airBase: 95 }
+      { id: 'vn_dalat_arabica_s16_washed', category: 'vn_s16', name: 'VN Đà Lạt Arabica S16 — Washed Filter', level: 'Light', scaa: 79, charge: 189.0, tpTime: 72, tpTemp: 116.8, yellowTime: 245, yellowTemp: 150.0, fcTime: 540, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 659, dropTemp: 203.2, gasBase: 85, airBase: 96 },
+      { id: 'vn_dalat_arabica_s16_honey', category: 'vn_s16', name: 'VN Đà Lạt Arabica S16 — Red Honey', level: 'Light-Medium', scaa: 73, charge: 186.0, tpTime: 74, tpTemp: 115.5, yellowTime: 250, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 685, dropTemp: 206.0, gasBase: 84, airBase: 95 },
+      { id: 'vn_bmt_robusta_s16_clean', category: 'vn_s16', name: 'VN Buôn Ma Thuột Robusta S16 — Clean', level: 'Medium', scaa: 56, charge: 194.0, tpTime: 66, tpTemp: 119.5, yellowTime: 235, yellowTemp: 150.0, fcTime: 520, fcTemp: 197.5, fcRorTarget: 5.7, maxDevRatio: 22, dropTime: 666, dropTemp: 211.0, gasBase: 89, airBase: 94 },
+      { id: 'vn_gialai_robusta_s16_honey', category: 'vn_s16', name: 'VN Gia Lai Robusta S16 — Honey', level: 'Medium-Dark', scaa: 48, charge: 192.0, tpTime: 68, tpTemp: 118.5, yellowTime: 242, yellowTemp: 150.0, fcTime: 530, fcTemp: 198.0, fcRorTarget: 5.6, maxDevRatio: 24, dropTime: 697, dropTemp: 215.5, gasBase: 90, airBase: 92 },
+      { id: 'vn_daknong_robusta_s16_comm', category: 'vn_s16', name: 'VN Đắk Nông Robusta S16 — Commercial', level: 'Dark', scaa: 39, charge: 195.0, tpTime: 65, tpTemp: 120.0, yellowTime: 238, yellowTemp: 150.0, fcTime: 518, fcTemp: 198.5, fcRorTarget: 5.7, maxDevRatio: 26, dropTime: 700, dropTemp: 219.0, gasBase: 92, airBase: 90 },
+      { id: 'vn_s16_blend_90_10', category: 'vn_s16', name: 'VN S16 Blend 90:10 (Rob:Ara) — Phin/Espresso', level: 'Dark', scaa: 41, charge: 194.0, tpTime: 66, tpTemp: 119.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 524, fcTemp: 198.0, fcRorTarget: 5.6, maxDevRatio: 25, dropTime: 698, dropTemp: 218.2, gasBase: 91, airBase: 91 },
+      { id: 'vn_s16_blend_70_30', category: 'vn_s16', name: 'VN S16 Blend 70:30 (Rob:Ara) — B2B Cafe', level: 'Medium-Dark', scaa: 52, charge: 191.0, tpTime: 69, tpTemp: 118.0, yellowTime: 242, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.2, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 694, dropTemp: 214.0, gasBase: 88, airBase: 93 },
+      { id: 'vn_s16_blend_30_70', category: 'vn_s16', name: 'VN S16 Blend 30:70 (Rob:Ara) — Omni', level: 'Medium', scaa: 63, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 245, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 688, dropTemp: 208.5, gasBase: 86, airBase: 95 },
+      { id: 'et_guji_bisala_washed', category: 'africa', name: 'Ethiopia Guji Bisala G1 — Washed', level: 'Ultra-Light', scaa: 83, charge: 191.0, tpTime: 69, tpTemp: 117.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 532, fcTemp: 194.8, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 641, dropTemp: 201.5, gasBase: 85, airBase: 97 },
+      { id: 'et_yirgacheffe_natural', category: 'africa', name: 'Ethiopia Yirgacheffe Kochere — Natural', level: 'Light', scaa: 78, charge: 186.0, tpTime: 75, tpTemp: 115.0, yellowTime: 252, yellowTemp: 150.0, fcTime: 550, fcTemp: 195.2, fcRorTarget: 5.5, maxDevRatio: 18, dropTime: 671, dropTemp: 203.0, gasBase: 83, airBase: 96 },
+      { id: 'ke_nyeri_aa_washed', category: 'africa', name: 'Kenya Nyeri AA — SL28/SL34 Washed', level: 'Light', scaa: 80, charge: 192.0, tpTime: 68, tpTemp: 118.2, yellowTime: 238, yellowTemp: 150.0, fcTime: 534, fcTemp: 195.5, fcRorTarget: 5.7, maxDevRatio: 18, dropTime: 651, dropTemp: 202.8, gasBase: 87, airBase: 97 },
+      { id: 'rw_nyamasheke_bourbon', category: 'africa', name: 'Rwanda Nyamasheke — Red Bourbon', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 672, dropTemp: 205.5, gasBase: 85, airBase: 95 },
+      { id: 'bi_kayanza_washed', category: 'africa', name: 'Burundi Kayanza — Washed', level: 'Light-Medium', scaa: 72, charge: 187.0, tpTime: 73, tpTemp: 116.0, yellowTime: 246, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.2, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 682, dropTemp: 206.2, gasBase: 84, airBase: 95 },
+      { id: 'tz_kilimanjaro_peaberry', category: 'africa', name: 'Tanzania Kilimanjaro — Peaberry', level: 'Medium', scaa: 64, charge: 189.0, tpTime: 71, tpTemp: 117.0, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 196.8, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 683, dropTemp: 208.8, gasBase: 86, airBase: 94 },
+      { id: 'ug_sipi_falls_sl14', category: 'africa', name: 'Uganda Sipi Falls — SL14', level: 'Medium-Dark', scaa: 53, charge: 190.0, tpTime: 70, tpTemp: 117.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 197.4, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 696, dropTemp: 213.8, gasBase: 88, airBase: 93 },
+      { id: 'co_huila_pink_bourbon', category: 'latam', name: 'Colombia Huila — Pink Bourbon', level: 'Light', scaa: 79, charge: 189.0, tpTime: 71, tpTemp: 116.5, yellowTime: 242, yellowTemp: 150.0, fcTime: 538, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 656, dropTemp: 203.0, gasBase: 85, airBase: 96 },
+      { id: 'co_tolima_anaerobic', category: 'latam', name: 'Colombia Tolima — Anaerobic Natural', level: 'Light-Medium', scaa: 75, charge: 184.0, tpTime: 76, tpTemp: 114.2, yellowTime: 254, yellowTemp: 150.0, fcTime: 556, fcTemp: 195.8, fcRorTarget: 5.4, maxDevRatio: 19, dropTime: 687, dropTemp: 205.4, gasBase: 82, airBase: 96 },
+      { id: 'pa_boquete_geisha', category: 'latam', name: 'Panama Boquete — Geisha Washed', level: 'Ultra-Light', scaa: 84, charge: 190.0, tpTime: 70, tpTemp: 116.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 194.6, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 638, dropTemp: 201.2, gasBase: 84, airBase: 97 },
+      { id: 'gt_antigua_bourbon', category: 'latam', name: 'Guatemala Antigua — Bourbon Washed', level: 'Medium', scaa: 66, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 242, yellowTemp: 150.0, fcTime: 542, fcTemp: 196.6, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 686, dropTemp: 209.0, gasBase: 86, airBase: 94 },
+      { id: 'cr_tarrazu_black_honey', category: 'latam', name: 'Costa Rica Tarrazu — Black Honey', level: 'Light-Medium', scaa: 72, charge: 185.0, tpTime: 75, tpTemp: 114.8, yellowTime: 250, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.2, fcRorTarget: 5.4, maxDevRatio: 20, dropTime: 690, dropTemp: 206.8, gasBase: 84, airBase: 95 },
+      { id: 'pe_cajamarca_typica', category: 'latam', name: 'Peru Cajamarca — Typica Washed', level: 'Light', scaa: 76, charge: 188.0, tpTime: 72, tpTemp: 116.2, yellowTime: 244, yellowTemp: 150.0, fcTime: 542, fcTemp: 195.8, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 661, dropTemp: 203.6, gasBase: 85, airBase: 96 },
+      { id: 'bo_caranavi_catuai', category: 'latam', name: 'Bolivia Caranavi — Catuai', level: 'Light-Medium', scaa: 74, charge: 189.0, tpTime: 71, tpTemp: 116.8, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 196.0, fcRorTarget: 5.6, maxDevRatio: 19, dropTime: 667, dropTemp: 205.0, gasBase: 85, airBase: 96 },
+      { id: 'br_mogiana_pulped_nat', category: 'latam', name: 'Brazil Mogiana — Pulped Natural', level: 'Medium-Dark', scaa: 51, charge: 187.0, tpTime: 72, tpTemp: 116.2, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 197.2, fcRorTarget: 5.5, maxDevRatio: 23, dropTime: 706, dropTemp: 214.2, gasBase: 87, airBase: 93 },
+      { id: 'mx_chiapas_altura', category: 'latam', name: 'Mexico Chiapas — Altura Washed', level: 'Medium', scaa: 62, charge: 187.0, tpTime: 73, tpTemp: 116.0, yellowTime: 245, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.8, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 691, dropTemp: 208.2, gasBase: 85, airBase: 94 },
+      { id: 'tw_alishan_sl34', category: 'asia', name: 'Taiwan Alishan — SL34 Washed', level: 'Light', scaa: 81, charge: 190.0, tpTime: 70, tpTemp: 117.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 195.2, fcRorTarget: 5.7, maxDevRatio: 18, dropTime: 651, dropTemp: 202.4, gasBase: 86, airBase: 97 },
+      { id: 'id_gayo_aceh_wet', category: 'asia', name: 'Indonesia Aceh Gayo — Wet Hulled', level: 'Dark', scaa: 38, charge: 186.0, tpTime: 74, tpTemp: 116.0, yellowTime: 248, yellowTemp: 150.0, fcTime: 550, fcTemp: 198.2, fcRorTarget: 5.5, maxDevRatio: 26, dropTime: 744, dropTemp: 219.5, gasBase: 89, airBase: 91 },
+      { id: 'id_java_iijen_estate', category: 'asia', name: 'Indonesia Java Ijen — Estate', level: 'Medium-Dark', scaa: 49, charge: 189.0, tpTime: 71, tpTemp: 117.2, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 197.6, fcRorTarget: 5.5, maxDevRatio: 24, dropTime: 710, dropTemp: 215.2, gasBase: 88, airBase: 92 },
+      { id: 'cn_baoshan_catimor', category: 'asia', name: 'Yunnan Baoshan — Catimor Washed', level: 'Medium', scaa: 61, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.7, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 688, dropTemp: 208.0, gasBase: 86, airBase: 94 },
+      { id: 'pg_sigri_aa_washed', category: 'asia', name: 'PNG Sigri AA — Washed', level: 'Light-Medium', scaa: 71, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 244, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.2, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 206.4, gasBase: 85, airBase: 95 },
+      { id: 'us_kona_extra_fancy', category: 'asia', name: 'Hawaii Kona Extra Fancy — Typica', level: 'Medium', scaa: 67, charge: 187.0, tpTime: 73, tpTemp: 116.0, yellowTime: 245, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.4, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 691, dropTemp: 208.6, gasBase: 85, airBase: 95 }
     ];
 
     const ALL_PROFILES = [...CHAMPION_PROFILES, ...ORIGIN_AND_S16_PROFILES];
@@ -393,10 +389,7 @@
       const list = getFilteredProfiles();
       $('profileSelect').innerHTML = list.map((p, i) => `<option value="${p.id}">${i + 1}. ${p.name}</option>`).join('');
       const target = list.find(p => p.id === preferredId) || list[0];
-      if (target) {
-        $('profileSelect').value = target.id;
-        return target;
-      }
+      if (target) { $('profileSelect').value = target.id; return target; }
       return ALL_PROFILES[0];
     }
 
@@ -422,18 +415,19 @@
       const maxSec = state.maxMinutes * 60;
       const curve = [];
       const tpT = clamp(p.tpTime, 25, 120);
+      const tpTemp = clamp(p.tpTemp, 105, 130);
       const yT = clamp(p.yellowTime || 240, tpT + 60, 420);
       const fcT = Math.max(yT + 90, p.fcTime);
       const fcRor = clamp(p.fcRorTarget || 5.5, 5.0, 6.0);
-      const slope = state.roastLevel.allowSecondCrack ? fcRor + 0.8 : fcRor;
+      const slope = state.roastLevel.allowSecondCrack ? fcRor + 0.65 : fcRor;
       for (let t = 0; t <= maxSec; t += 2) {
         let bt;
-        if (t <= tpT) bt = p.charge * (1 - smoothstep(0, tpT, t)) + p.tpTemp * smoothstep(0, tpT, t);
-        else if (t <= yT) bt = p.tpTemp + (150.0 - p.tpTemp) * smoothstep(tpT, yT, t);
+        if (t <= tpT) bt = p.charge * (1 - smoothstep(0, tpT, t)) + tpTemp * smoothstep(0, tpT, t);
+        else if (t <= yT) bt = tpTemp + (150.0 - tpTemp) * smoothstep(tpT, yT, t);
         else if (t <= fcT) bt = 150.0 + (p.fcTemp - 150.0) * smoothstep(yT, fcT, t);
         else bt = p.fcTemp + (slope / 60) * (t - fcT);
-        const gas = t < tpT ? 90 : (t < yT ? p.gasBase : (t < fcT ? p.gasBase - 6 : clamp(p.gasBase - 16, 45, 95)));
-        const air = t < fcT ? p.airBase : clamp(p.airBase + 3, 75, 100);
+        const gas = t < tpT ? 88 : (t < yT ? p.gasBase : (t < fcT ? p.gasBase - 5 : clamp(p.gasBase - 14, 48, 94)));
+        const air = t < fcT ? p.airBase : clamp(p.airBase + 2, 78, 100);
         curve.push({ t, bt, gas, air });
       }
       state.targetCurve = curve;
@@ -464,22 +458,19 @@
       const rawDeriv = err - state.prevErr;
       state.prevDeriv = state.prevDeriv * 0.7 + rawDeriv * 0.3;
       state.prevErr = err;
-      let gas = tgt.gas + err * 1.1 + state.pidIntegral * 0.25 + state.prevDeriv * 1.2;
+      let gas = tgt.gas + err * 1.05 + state.pidIntegral * 0.22 + state.prevDeriv * 1.0;
       if (state.fcTime !== null && state.mode === 'ROASTING') {
         const fcTarget = clamp(state.profile.fcRorTarget || 5.5, 5.0, 6.0);
-        if (ror > 6.0) gas -= (ror - 6.0) * 5.0;
-        else if (ror < 5.0) gas += (5.0 - ror) * 4.5;
-        else gas += (fcTarget - ror) * 1.5;
+        if (ror > 6.0) gas -= (ror - 6.0) * 4.5;
+        else if (ror < 5.0) gas += (5.0 - ror) * 4.0;
+        else gas += (fcTarget - ror) * 1.4;
       }
       return { gas: clamp(Math.round(gas / 5) * 5, 0, 100), air: clamp(Math.round(tgt.air / 5) * 5, 0, 100), tgtBt: tgt.bt };
     }
 
     function applyProfile(id) {
       const p = ALL_PROFILES.find(x => x.id === id) || ALL_PROFILES[0];
-      if (state.category !== 'all' && p.category !== state.category) {
-        state.category = p.category;
-        $('categoryFilter').value = p.category;
-      }
+      if (state.category !== 'all' && p.category !== state.category) { state.category = p.category; $('categoryFilter').value = p.category; }
       renderProfileOptions(p.id);
       state.profile = { ...p };
       state.targetScaa = p.scaa;
@@ -535,20 +526,28 @@
           state.scTime = state.timeSec; addMarker('sc', '二爆點', '#7A3B4E'); appendLog(`二爆點 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C`);
         }
 
-        const ratePerSec = state.fcTime !== null ? clamp(state.profile.fcRorTarget || 5.5, 5.0, 6.0) / 60 : ((state.gas - 50) * 0.045 + (state.targetBt - state.bt) * 0.05);
-        state.bt = clamp(state.bt + ratePerSec, 25, 272);
-        state.et = state.bt + state.gas * 0.25 - state.air * 0.07;
+        // 平滑的熱風床溫度演進（避免深谷回溫跳動）
+        const tgtBt = getTargetAt(state.timeSec).bt;
+        const ratePerSec = state.fcTime !== null
+          ? clamp(state.profile.fcRorTarget || 5.5, 5.0, 6.0) / 60
+          : ((tgtBt - state.bt) * 0.032 + (state.gas - 80) * 0.015);
+        state.bt = clamp(state.bt + ratePerSec, 105, 272);
+        state.et = state.bt + state.gas * 0.24 - state.air * 0.07;
 
+        const minDevAfterSc = state.roastLevel.allowSecondCrack && state.scTime !== null ? (state.timeSec - state.scTime) >= 25 : true;
+        const hardCapDrop = state.bt >= state.dropTemp + 3.5;
         const dtrExceeded = state.fcTime !== null && calcDTR() >= (state.roastLevel.maxDevRatio || 20);
-        if (state.bt >= state.dropTemp || dtrExceeded) {
+        if ((state.bt >= state.dropTemp && minDevAfterSc) || hardCapDrop || (dtrExceeded && minDevAfterSc)) {
           state.dropTime = state.timeSec; state.dropTemp = state.bt;
           if (state.mailTime !== null && state.mailEndTime === null) state.mailEndTime = state.timeSec;
           state.mode = 'COOLING';
           addMarker('drop', '下豆冷卻', '#2B7A8B'); appendLog(`下豆冷卻 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C · ${state.roastLevel.zh}`);
         }
       } else if (state.mode === 'COOLING') {
-        state.gas = 0; state.air = 100; state.bt = Math.max(25, state.bt - 1.5); state.et = Math.max(25, state.et - 2.0);
-        if (state.bt <= 35.0) { state.mode = 'IDLE'; state.simRunning = false; $('btnSimToggle').textContent = '啟動模擬烘豆'; appendLog('冷卻至 ≤ 35.0°C，已自動停機。'); }
+        state.gas = 0; state.air = 100;
+        state.bt = Math.max(40.0, state.bt - 2.6);
+        state.et = Math.max(40.0, state.et - 3.0);
+        if (state.bt <= 40.0) { state.mode = 'IDLE'; state.simRunning = false; $('btnSimToggle').textContent = '啟動模擬烘豆'; appendLog('冷卻至 ≤ 40.0°C（安全停機門檻 35.0°C），已自動停機。'); }
       }
       state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR(), gas: state.gas, air: state.air });
       if (state.data.length > 1800) state.data.shift();
@@ -559,13 +558,19 @@
       const canvas = $('roastCanvas'), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       canvas.width = Math.max(300, rect.width * dpr); canvas.height = Math.max(240, rect.height * dpr);
       const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const w = rect.width, h = rect.height, pad = { l: 48, r: 42, t: 54, b: 36 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const w = rect.width, h = rect.height, isNarrow = w < 480;
+      const pad = { l: isNarrow ? 38 : 48, r: isNarrow ? 36 : 42, t: 54, b: 36 };
+      const pw = Math.max(120, w - pad.l - pad.r), ph = Math.max(120, h - pad.t - pad.b);
       ctx.clearRect(0, 0, w, h);
 
       const maxT = Math.max(state.maxMinutes * 60, state.timeSec + 60);
       const xOf = t => pad.l + (t / maxT) * pw;
-      const yTemp = temp => pad.t + ph - ((temp - 40) / 220) * ph;
+      const yTemp = temp => pad.t + ph - ((clamp(temp, 40, 260) - 40) / 220) * ph;
       const yRight = v => pad.t + ph - (clamp(v, 0, 100) / 100) * ph;
+
+      // 裁切區間：防止冷卻線與標記穿出繪圖框
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
 
       if (state.mode !== 'IDLE' || state.data.length > 1) {
         const endRoast = state.dropTime !== null ? state.dropTime : state.timeSec;
@@ -576,21 +581,20 @@
         const mailStart = state.mailTime !== null ? state.mailTime : state.yellowTime;
 
         const zones = [];
-        if (dryEnd > 0) zones.push({ s: 0, e: dryEnd, color: 'rgba(46,111,94,0.11)', label: `脫水期 ${fmtTime(dryEnd)} · ${((dryEnd / totalRoast) * 100).toFixed(1)}%`, lane: 0 });
+        if (dryEnd > 0) zones.push({ s: 0, e: dryEnd, color: 'rgba(46,111,94,0.11)', label: `脫水 ${((dryEnd / totalRoast) * 100).toFixed(0)}%`, lane: 0 });
         if (hasYellow && mailStart !== null) {
           const mailEnd = state.mailEndTime !== null ? Math.min(state.mailEndTime, endRoast) : (hasFC ? Math.min(state.fcTime, endRoast) : endRoast);
           if (mailEnd > mailStart) {
             const mailElapsed = Math.max(0, mailEnd - mailStart);
-            zones.push({ s: mailStart, e: mailEnd, color: 'rgba(197,139,42,0.16)', label: `梅納期 ${fmtTime(mailElapsed)} · ${((mailElapsed / totalRoast) * 100).toFixed(1)}%`, lane: 1 });
+            zones.push({ s: mailStart, e: mailEnd, color: 'rgba(197,139,42,0.16)', label: `梅納 ${((mailElapsed / totalRoast) * 100).toFixed(0)}%`, lane: 1 });
           }
         }
         if (hasFC && endRoast > state.fcTime) {
           const devElapsed = Math.max(0, endRoast - state.fcTime);
-          zones.push({ s: state.fcTime, e: endRoast, color: 'rgba(200,75,49,0.13)', label: `發展期 ${fmtTime(devElapsed)} · ${((devElapsed / totalRoast) * 100).toFixed(1)}%`, lane: 0 });
+          zones.push({ s: state.fcTime, e: endRoast, color: 'rgba(200,75,49,0.13)', label: `發展 ${((devElapsed / totalRoast) * 100).toFixed(0)}%`, lane: 0 });
         }
         if (state.dropTime !== null && state.timeSec > state.dropTime) {
-          const coolElapsed = Math.max(0, state.timeSec - state.dropTime);
-          zones.push({ s: state.dropTime, e: state.timeSec, color: 'rgba(43,122,139,0.12)', label: `冷卻期 ${fmtTime(coolElapsed)}`, lane: 1 });
+          zones.push({ s: state.dropTime, e: state.timeSec, color: 'rgba(43,122,139,0.12)', label: '冷卻', lane: 1 });
         }
 
         zones.forEach(z => {
@@ -598,31 +602,15 @@
           ctx.fillStyle = z.color; ctx.fillRect(x1, pad.t, zw, ph);
           ctx.font = 'bold 10px sans-serif';
           const textW = ctx.measureText(z.label).width;
-          if (zw >= textW + 10) {
-            const cx = clamp(x1 + zw / 2 - textW / 2, x1 + 4, x2 - textW - 4);
+          if (zw >= textW + 8) {
+            const cx = clamp(x1 + zw / 2 - textW / 2, x1 + 3, x2 - textW - 3);
             const cy = pad.t + 13 + z.lane * 14;
-            ctx.fillStyle = 'rgba(255,255,255,0.86)'; ctx.fillRect(cx - 3, cy - 10, textW + 6, 13);
+            ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillRect(cx - 2, cy - 10, textW + 4, 12);
             ctx.fillStyle = '#2B3532'; ctx.fillText(z.label, cx, cy);
           }
         });
       }
 
-      ctx.save(); ctx.strokeStyle = 'rgba(197,139,42,0.45)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
-      const y180 = yTemp(180); ctx.beginPath(); ctx.moveTo(pad.l, y180); ctx.lineTo(pad.l + pw, y180); ctx.stroke(); ctx.restore();
-
-      ctx.strokeStyle = '#E6EAE4';
-      for (let temp = 40; temp <= 260; temp += 20) {
-        const y = yTemp(temp);
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-        ctx.fillStyle = '#5C6662'; ctx.font = '10px sans-serif'; ctx.fillText(temp, 14, y + 3);
-      }
-      ctx.fillStyle = '#2B7A8B'; ctx.font = '10px sans-serif';
-      for (let pct = 0; pct <= 100; pct += 25) { const y = yRight(pct); ctx.fillText(`${pct}%`, pad.l + pw + 5, y + 3); }
-      for (let t = 0; t <= maxT; t += 60) {
-        const x = xOf(t);
-        ctx.strokeStyle = '#EEF1EC'; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.fillStyle = '#4A5451'; ctx.font = '10px monospace'; ctx.fillText(fmtTime(t), x - 14, pad.t + ph + 16);
-      }
       if (state.targetCurve.length) {
         ctx.strokeStyle = '#9CA3AF'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath();
         state.targetCurve.forEach((p, i) => i ? ctx.lineTo(xOf(p.t), yTemp(p.bt)) : ctx.moveTo(xOf(p.t), yTemp(p.bt)));
@@ -636,28 +624,52 @@
         ctx.strokeStyle = '#C84B31'; ctx.lineWidth = 2.4; ctx.beginPath();
         state.data.forEach((d, i) => i ? ctx.lineTo(xOf(d.t), yTemp(d.bt)) : ctx.moveTo(xOf(d.t), yTemp(d.bt))); ctx.stroke();
       }
+      ctx.restore();
 
+      // 軸線與自適應刻度
+      ctx.strokeStyle = '#E6EAE4';
+      for (let temp = 40; temp <= 260; temp += 20) {
+        const y = yTemp(temp);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = '#5C6662'; ctx.font = '10px sans-serif'; ctx.fillText(temp, 8, y + 3);
+      }
+      ctx.fillStyle = '#2B7A8B'; ctx.font = '10px sans-serif';
+      for (let pct = 0; pct <= 100; pct += 25) { const y = yRight(pct); ctx.fillText(`${pct}%`, pad.l + pw + 4, y + 3); }
+
+      const stepSec = pw < 320 ? 180 : (pw < 540 ? 120 : 60);
+      for (let t = 0; t <= maxT; t += stepSec) {
+        const x = xOf(t);
+        ctx.strokeStyle = '#EEF1EC'; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = '#4A5451'; ctx.font = '10px monospace';
+        const lbl = isNarrow ? `${Math.floor(t / 60)}m` : fmtTime(t);
+        ctx.fillText(lbl, x - (isNarrow ? 8 : 14), pad.t + ph + 16);
+      }
+
+      // 標記點與防重疊標籤
       const placedBoxes = [];
       const sortedMarkers = [...state.markers].sort((a, b) => a.t - b.t);
-      sortedMarkers.forEach(m => {
+      sortedMarkers.forEach((m, idx) => {
         const x = xOf(m.t), y = yTemp(m.bt);
         ctx.save();
         ctx.strokeStyle = m.color || '#1C2120'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = m.color || '#1C2120'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+
+        const prev = idx > 0 ? sortedMarkers[idx - 1] : null;
+        const closeToPrev = prev && Math.abs(m.t - prev.t) < 22;
         const tag = `${m.label} ${fmtTime(m.t)}·${m.bt.toFixed(1)}°`;
         ctx.font = 'bold 10px sans-serif';
         const tw = ctx.measureText(tag).width + 6, th = 13;
-        let tx = clamp(x + 6, pad.l + 2, pad.l + pw - tw);
-        let ty = clamp(y - 14, pad.t + 34, pad.t + ph - th - 4);
-        const offsets = m.type === 'yellow' ? [0, 16, -16, 32] : [0, -16, 16, -32, 32];
+        let tx = clamp(x + (closeToPrev ? 10 : 6), pad.l + 2, pad.l + pw - tw);
+        let ty = clamp(y - 12 + (closeToPrev ? 18 : 0), pad.t + 32, pad.t + ph - th - 4);
+        const offsets = [0, -16, 18, -32, 34];
         for (const dy of offsets) {
-          const candY = clamp(ty + dy, pad.t + 34, pad.t + ph - th - 4);
+          const candY = clamp(ty + dy, pad.t + 32, pad.t + ph - th - 4);
           const hit = placedBoxes.some(b => tx < b.x + b.w + 4 && tx + tw + 4 > b.x && candY < b.y + b.h + 2 && candY + th + 2 > b.y);
           if (!hit) { ty = candY; break; }
         }
         placedBoxes.push({ x: tx, y: ty, w: tw, h: th });
-        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(tx - 2, ty - 10, tw, th);
+        ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.fillRect(tx - 2, ty - 10, tw, th);
         ctx.fillStyle = m.color || '#1C2120'; ctx.fillText(tag, tx, ty);
         ctx.restore();
       });
@@ -692,30 +704,18 @@
     }
 
     function validateProfilesOnStartup(profiles, maxSec = state.maxMinutes * 60) {
-      const seenIds = new Set();
-      const errors = [];
+      const seenIds = new Set(), errors = [];
       if (!Array.isArray(profiles) || profiles.length === 0) return ['設定檔清單為空或不是陣列'];
       if (profiles.length !== 42) errors.push(`預期 42 組曲線，目前為 ${profiles.length} 組`);
-
       profiles.forEach((p, idx) => {
         const prefix = `[#${idx + 1} ${p?.id || 'NO_ID'}]`;
         if (!p || typeof p !== 'object') { errors.push(`${prefix} 項目格式無效`); return; }
         if (!p.id || typeof p.id !== 'string') errors.push(`${prefix} 缺少或無效的 id`);
         else if (seenIds.has(p.id)) errors.push(`${prefix} 重複的 id: "${p.id}"`);
         else seenIds.add(p.id);
-
-        const tempBounds = [
-          ['charge', p.charge, 150, 225],
-          ['tpTemp', p.tpTemp, 70, 130],
-          ['yellowTemp', p.yellowTemp, 135, 168],
-          ['fcTemp', p.fcTemp, 182, 212],
-          ['dropTemp', p.dropTemp, 190, 238]
-        ];
-        for (const [key, val, min, max] of tempBounds) {
-          if (!Number.isFinite(val) || val < min || val > max) errors.push(`${prefix} ${key}=${val} 超出範圍 [${min}, ${max}]`);
-        }
+        const tempBounds = [['charge', p.charge, 150, 225], ['tpTemp', p.tpTemp, 95, 135], ['yellowTemp', p.yellowTemp, 135, 168], ['fcTemp', p.fcTemp, 182, 212], ['dropTemp', p.dropTemp, 190, 238]];
+        for (const [key, val, min, max] of tempBounds) if (!Number.isFinite(val) || val < min || val > max) errors.push(`${prefix} ${key}=${val} 超出範圍 [${min}, ${max}]`);
         if (Number.isFinite(p.fcTemp) && Number.isFinite(p.dropTemp) && p.dropTemp < p.fcTemp) errors.push(`${prefix} dropTemp (${p.dropTemp}) 低於 fcTemp (${p.fcTemp})`);
-
         const timeOrder = [['tpTime', p.tpTime], ['yellowTime', p.yellowTime], ['fcTime', p.fcTime], ['dropTime', p.dropTime]];
         let prevTime = 0;
         for (const [key, t] of timeOrder) {
@@ -737,25 +737,11 @@
       a.download = `roast_summary_${state.profile.id}_${Date.now()}.csv`; a.click();
     }
 
-    $('categoryFilter').onchange = e => {
-      state.category = e.target.value;
-      const first = renderProfileOptions(state.profile?.id);
-      applyProfile(first.id);
-      appendLog(`已切換分類：${e.target.options[e.target.selectedIndex].text}（目前：${first.name}）`);
-    };
+    $('categoryFilter').onchange = e => { state.category = e.target.value; const first = renderProfileOptions(state.profile?.id); applyProfile(first.id); appendLog(`已切換分類：${e.target.options[e.target.selectedIndex].text}`); };
     $('profileSelect').onchange = e => applyProfile(e.target.value);
     $('roastLevelSelect').innerHTML = ROAST_LEVEL_PARAMS.map(lv => `<option value="${lv.id}">${lv.zh} · ${lv.en} (${lv.scaaRange})</option>`).join('');
-    $('roastLevelSelect').onchange = e => {
-      const lv = ROAST_LEVEL_PARAMS.find(x => x.id === e.target.value) || ROAST_LEVEL_PARAMS[1];
-      state.roastLevel = lv; state.targetScaa = Math.round((lv.minScaa + lv.maxScaa) / 2); state.dropTemp = lv.dropTemp;
-      $('scaaInput').value = state.targetScaa; syncRoastLevelUI(); buildTargetCurve(state.profile); updateUI(); drawChart();
-    };
-    $('scaaInput').onchange = e => {
-      state.targetScaa = clamp(Number(e.target.value) || 78, 18, 95);
-      state.roastLevel = getRoastLevelByScaa(state.targetScaa); state.dropTemp = state.roastLevel.dropTemp;
-      syncRoastLevelUI(); buildTargetCurve(state.profile); updateUI(); drawChart();
-    };
-
+    $('roastLevelSelect').onchange = e => { const lv = ROAST_LEVEL_PARAMS.find(x => x.id === e.target.value) || ROAST_LEVEL_PARAMS[1]; state.roastLevel = lv; state.targetScaa = Math.round((lv.minScaa + lv.maxScaa) / 2); state.dropTemp = lv.dropTemp; $('scaaInput').value = state.targetScaa; syncRoastLevelUI(); buildTargetCurve(state.profile); updateUI(); drawChart(); };
+    $('scaaInput').onchange = e => { state.targetScaa = clamp(Number(e.target.value) || 78, 18, 95); state.roastLevel = getRoastLevelByScaa(state.targetScaa); state.dropTemp = state.roastLevel.dropTemp; syncRoastLevelUI(); buildTargetCurve(state.profile); updateUI(); drawChart(); };
     document.querySelectorAll('#langGroup .seg-btn').forEach(b => { b.onclick = () => applyLanguage(b.dataset.lang); });
     document.querySelectorAll('#speedGroup .seg-btn').forEach(b => { b.onclick = () => { document.querySelectorAll('#speedGroup .seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); state.speed = Number(b.dataset.speed); }; });
     $('fileInput').onchange = async e => {
@@ -776,11 +762,7 @@
     $('btnAutoStart').onclick = startRoast; $('btnCharge').onclick = startRoast;
     $('btnTP').onclick = () => { state.tpTime = state.timeSec; addMarker('tp', '回溫點', '#2E6F5E'); drawChart(); updateUI(); };
     $('btnYellow').onclick = () => { state.yellowTime = state.timeSec; if (state.mailTime === null) state.mailTime = state.timeSec; addMarker('yellow', '轉黃點', '#C58B2A'); drawChart(); updateUI(); };
-    $('btnMail').onclick = () => {
-      if (state.fcTime !== null && state.timeSec >= state.fcTime) { appendLog('已進入一爆/發展期，無法將目前時間設為梅納期起點。'); return; }
-      state.mailTime = state.timeSec; if (state.yellowTime === null) state.yellowTime = state.timeSec;
-      addMarker('mail', '梅納期起點', '#9A6B1F'); drawChart(); updateUI();
-    };
+    $('btnMail').onclick = () => { if (state.fcTime !== null && state.timeSec >= state.fcTime) { appendLog('已進入一爆/發展期，無法將目前時間設為梅納期起點。'); return; } state.mailTime = state.timeSec; if (state.yellowTime === null) state.yellowTime = state.timeSec; addMarker('mail', '梅納期起點', '#9A6B1F'); drawChart(); updateUI(); };
     $('btnFC').onclick = () => { state.fcTime = state.timeSec; if (state.mailTime !== null && state.mailEndTime === null) state.mailEndTime = state.timeSec; addMarker('fc', '一爆點', '#C84B31'); drawChart(); updateUI(); };
     $('btnSC').onclick = () => { state.scTime = state.timeSec; addMarker('sc', '二爆點', '#7A3B4E'); drawChart(); };
     $('btnMark').onclick = () => { addMarker('mark', '標記點', '#1C2120'); drawChart(); };
@@ -791,35 +773,19 @@
     $('btnParamsModal').onclick = () => $('paramsModal').classList.add('open'); $('btnCloseModal').onclick = () => $('paramsModal').classList.remove('open');
     $('btnSaveParams').onclick = () => { state.rorWindow = clamp(Number($('paramRorWindow').value) || 30, 5, 60); state.fcAlertTemp = clamp(Number($('paramFcTemp').value) || 196, 180, 215); state.maxMinutes = clamp(Number($('paramMaxMin').value) || 15, 10, 25); state.wsUrl = $('paramWsUrl').value.trim() || state.wsUrl; buildTargetCurve(state.profile); $('paramsModal').classList.remove('open'); drawChart(); };
     $('btnGenData').onclick = () => { const pm = computePhaseMetrics(); appendLog(`摘要 | ${state.profile.name} | 脫水 ${fmtTime(pm.dryEnd)} (${pm.dryPct.toFixed(1)}%) | 梅納 ${fmtTime(pm.mailDur)} (${pm.mailPct.toFixed(1)}%) | DTR ${pm.dtr.toFixed(1)}%`); };
-
     $('btnConnectWs').onclick = () => {
       if (state.ws && state.ws.readyState === WebSocket.OPEN) { state.ws.close(); return; }
       const ws = new WebSocket(state.wsUrl); state.ws = ws;
       ws.onopen = () => { $('connStatus').textContent = '狀態: WS 已連線'; $('connDot').style.background = '#2E6F5E'; appendLog(`已連線 ESP32-S3 (${state.wsUrl})`); };
       ws.onerror = () => { $('connStatus').textContent = '狀態: WS 連線失敗'; $('connDot').style.background = '#C84B31'; appendLog(`WS 連線異常：請確認 ESP32-S3 Wi-Fi 與位址 ${state.wsUrl}`); };
       ws.onclose = () => { $('connStatus').textContent = '狀態: 未連線'; $('connDot').style.background = '#C84B31'; appendLog('ESP32-S3 WS 已斷線'); };
-      ws.onmessage = ev => {
-        try {
-          const m = JSON.parse(ev.data);
-          if (typeof m.bt === 'number') state.bt = m.bt;
-          if (typeof m.et === 'number') state.et = m.et;
-          if (state.mode !== 'IDLE') {
-            if (typeof m.t === 'number') state.timeSec = m.t;
-            state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR(), gas: state.gas, air: state.air });
-            if (state.data.length > 1800) state.data.shift();
-          }
-          updateUI(); drawChart();
-        } catch (_) {}
-      };
+      ws.onmessage = ev => { try { const m = JSON.parse(ev.data); if (typeof m.bt === 'number') state.bt = m.bt; if (typeof m.et === 'number') state.et = m.et; if (state.mode !== 'IDLE') { if (typeof m.t === 'number') state.timeSec = m.t; state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR(), gas: state.gas, air: state.air }); if (state.data.length > 1800) state.data.shift(); } updateUI(); drawChart(); } catch (_) {} };
     };
-
-    $('btnConnectUsb').onclick = async () => {
-      if (!('serial' in navigator)) { appendLog('此瀏覽器不支援 Web Serial API'); return; }
-      try { const port = await navigator.serial.requestPort(); await port.open({ baudRate: 115200 }); state.port = port; $('connStatus').textContent = '狀態: USB 已連線'; $('connDot').style.background = '#2E6F5E'; appendLog('已開啟 USB 序列埠 (115200)'); } catch (err) { appendLog(`USB 連線取消或失敗: ${err.message}`); }
-    };
+    $('btnConnectUsb').onclick = async () => { if (!('serial' in navigator)) { appendLog('此瀏覽器不支援 Web Serial API'); return; } try { const port = await navigator.serial.requestPort(); await port.open({ baudRate: 115200 }); state.port = port; $('connStatus').textContent = '狀態: USB 已連線'; $('connDot').style.background = '#2E6F5E'; appendLog('已開啟 USB 序列埠 (115200)'); } catch (err) { appendLog(`USB 連線取消或失敗: ${err.message}`); } };
 
     let last = performance.now(), acc = 0;
     function loop(now) { acc += ((now - last) / 1000) * state.speed; last = now; if (state.simRunning) while (acc >= 1) { stepSimulation(); acc -= 1; } requestAnimationFrame(loop); }
+    window.addEventListener('resize', drawChart);
 
     renderProfileOptions(ALL_PROFILES[0].id);
     applyProfile(ALL_PROFILES[0].id);
@@ -833,7 +799,6 @@
     } else {
       $('validationBadge').className = 'badge badge-ochre num';
       $('validationBadge').textContent = `校驗: ${startupErrors.length} 異常`;
-      appendLog(`開機校驗發現 ${startupErrors.length} 項異常：`);
       startupErrors.forEach(err => appendLog(`  - ${err}`));
     }
     requestAnimationFrame(loop);
