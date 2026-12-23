@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RFB-1KG ESP32-S3 Champion Curve Console</title>
+  <title>RFB-1KG ESP32-S3 Champion Curve Console (42 Profiles)</title>
   <style>
     :root {
       --bg: #F4F5F2; --panel: #FFFFFF; --panel-sub: #F9FAF8; --border: #D5D9D2;
@@ -35,6 +35,7 @@
     header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .selector-stack { display: flex; flex-direction: column; gap: 4px; min-width: 280px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--matcha); }
     .title { font-size: 16px; font-weight: 700; margin: 0; }
@@ -44,6 +45,7 @@
     .badge-matcha { background: #EBF4F1; color: var(--matcha); border-color: #B8D5CC; }
     .badge-indigo { background: #EDF2F6; color: var(--indigo); border-color: #BCCAD7; }
     .badge-vermilion { background: #FBECE8; color: var(--vermilion); border-color: #E8BCB1; }
+    .badge-ochre { background: #FDF5E6; color: #8A5A0E; border-color: #E5C893; }
     .workspace { display: grid; grid-template-columns: 288px 1fr; gap: 10px; padding: 10px 14px 16px; max-width: 1680px; width: 100%; margin: 0 auto; flex: 1; }
     @media (max-width: 1024px) { .workspace { grid-template-columns: 1fr; } }
     aside, main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -69,7 +71,7 @@
     .readout-label { font-size: 11px; color: var(--text-muted); }
     .readout-val { font-size: 24px; font-weight: 800; line-height: 1.1; }
     .action-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    textarea#logBox { width: 100%; height: 118px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 11.5px; background: var(--panel-sub); }
+    textarea#logBox { width: 100%; height: 132px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 11.5px; background: var(--panel-sub); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(28,33,32,0.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; max-width: 460px; width: 100%; }
@@ -83,7 +85,7 @@
         <span class="brand-dot" id="connDot"></span>
         <div>
           <h1 class="title" id="uiTitle">RFB-1KG ESP32-S3 冠軍曲線控制台</h1>
-          <div class="subtitle" id="uiSubtitle">12 冠軍曲線・8階烘焙參數・回溫後150°C轉黃・梅納期150-180°C</div>
+          <div class="subtitle" id="uiSubtitle">42 曲線 (12 WCRC + 30 產地/越南 S16)・分類篩選・8階烘焙參數・開機校驗</div>
         </div>
       </div>
       <div class="row">
@@ -97,6 +99,7 @@
           <button type="button" class="seg-btn" data-speed="5">5x</button>
           <button type="button" class="seg-btn" data-speed="10">10x</button>
         </div>
+        <span id="validationBadge" class="badge badge-matcha num">校驗: OK</span>
         <span id="connStatus" class="badge">狀態: 未連線</span>
         <span id="machineState" class="badge badge-indigo num">流程: IDLE</span>
         <span id="dataCount" class="badge num">數據量: 0</span>
@@ -106,13 +109,23 @@
     <div class="row-between">
       <div class="row">
         <button id="btnAutoStart" class="btn btn-matcha">一鍵全自動烘焙</button>
-        <select id="profileSelect" style="max-width:300px"></select>
+        <div class="selector-stack">
+          <select id="categoryFilter" aria-label="曲線分類篩選">
+            <option value="all">全部 42 組 (All 42)</option>
+            <option value="wcrc">冠軍曲線 12 組 (WCRC 12)</option>
+            <option value="vn_s16">越南 S16 8 組 (Vietnam S16)</option>
+            <option value="africa">非洲產區 7 組 (Africa)</option>
+            <option value="latam">拉丁美洲 9 組 (Latin America)</option>
+            <option value="asia">亞洲／海島 6 組 (Asia)</option>
+          </select>
+          <select id="profileSelect" style="max-width:340px"></select>
+        </div>
         <select id="roastLevelSelect" style="max-width:220px"></select>
         <label class="badge" style="gap:6px">
           <span id="lblScaa">目標 SCAA</span>
           <input id="scaaInput" type="number" min="18" max="95" value="78" style="width:56px;padding:2px 6px" />
         </label>
-        <span id="scaaAdvice" class="badge badge-matcha">淺焙 · Drop 203.0°C</span>
+        <span id="scaaAdvice" class="badge badge-matcha">淺焙 · Drop 203.5°C</span>
       </div>
       <div class="row">
         <button id="btnConnectWs" class="btn btn-cyan">連線 ESP32-S3 (WS)</button>
@@ -122,6 +135,7 @@
           <span id="lblImport">匯入 CSV/JSON</span>
           <input id="fileInput" type="file" accept=".csv,.json" style="display:none" />
         </label>
+        <button id="btnExportSummaryCsv" class="btn btn-primary">匯出摘要 CSV</button>
         <button id="btnExportChampionsCsv" class="btn">匯出 champions.csv</button>
         <button id="btnSaveCurve" class="btn">儲存曲線</button>
         <button id="btnParamsModal" class="btn btn-ghost">參數設定</button>
@@ -137,7 +151,7 @@
           <div class="mini-box"><span class="mini-label">豆溫 BT</span><div id="sideBT" class="mini-val num" style="color:var(--vermilion)">192.0°C</div></div>
           <div class="mini-box"><span class="mini-label">進風 ET</span><div id="sideET" class="mini-val num">212.0°C</div></div>
           <div class="mini-box"><span class="mini-label">目標 BT</span><div id="sideTarget" class="mini-val num" style="color:var(--indigo)">192.0°C</div></div>
-          <div class="mini-box"><span class="mini-label">下豆溫</span><div id="sideDrop" class="mini-val num" style="color:var(--matcha)">203.0°C</div></div>
+          <div class="mini-box"><span class="mini-label">下豆溫</span><div id="sideDrop" class="mini-val num" style="color:var(--matcha)">203.5°C</div></div>
           <div class="mini-box"><span class="mini-label">火力輸出</span><div id="sideGas" class="mini-val num" style="color:var(--vermilion)">86%</div></div>
           <div class="mini-box"><span class="mini-label">風力 PWM</span><div id="sideAir" class="mini-val num" style="color:var(--cyan)">96%</div></div>
         </div>
@@ -199,7 +213,7 @@
       <div class="card" style="padding:10px 12px">
         <div class="legend-bar">
           <span><i class="swatch" style="background:var(--vermilion)"></i>現烘 BT</span>
-          <span><i class="swatch" style="background:#9CA3AF"></i>冠軍參考曲線</span>
+          <span><i class="swatch" style="background:#9CA3AF"></i>參考曲線</span>
           <span><i class="swatch" style="background:var(--ochre)"></i>火力 %</span>
           <span><i class="swatch" style="background:var(--cyan)"></i>風力 PWM %</span>
           <span><i class="zone-swatch" style="background:rgba(46,111,94,0.16)"></i>脫水期</span>
@@ -282,50 +296,109 @@
     }
 
     const I18N = {
-      zh: { title: 'RFB-1KG ESP32-S3 冠軍曲線控制台', subtitle: '12 冠軍曲線・8階烘焙參數・回溫後150°C轉黃・梅納期150-180°C', scaa: '目標 SCAA', importBtn: '匯入 CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
-      en: { title: 'RFB-1KG ESP32-S3 Champion Console', subtitle: '12 Profiles · 8 Roast Levels · Yellow @150°C · Maillard 150–180°C', scaa: 'Target SCAA', importBtn: 'Import CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
-      vi: { title: 'Bảng điều khiển RFB-1KG Champion', subtitle: '12 Đường cong · 8 Cấp độ rang · Vàng 150°C · Maillard 150–180°C', scaa: 'SCAA mục tiêu', importBtn: 'Nhập CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
+      zh: { title: 'RFB-1KG ESP32-S3 冠軍曲線控制台', subtitle: '42 曲線 (12 WCRC + 30 產地/越南 S16)・分類篩選・8階烘焙參數・開機校驗', scaa: '目標 SCAA', importBtn: '匯入 CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
+      en: { title: 'RFB-1KG ESP32-S3 Champion Console', subtitle: '42 Profiles (12 WCRC + 30 Origin/VN S16) · Category Filter · 8 Roast Levels', scaa: 'Target SCAA', importBtn: 'Import CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
+      vi: { title: 'Bảng điều khiển RFB-1KG Champion', subtitle: '42 Đường cong (12 WCRC + 30 Nguồn gốc/S16 VN) · Lọc nhóm', scaa: 'SCAA mục tiêu', importBtn: 'Nhập CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
     };
 
     const CHAMPION_PROFILES = [
-      { id: 'wcrc_2013_nordic', name: 'WCRC 2013 Style — Nordic Clean Filter', level: 'Light', scaa: 78, charge: 192.0, tpTime: 68, tpTemp: 96.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 646, dropTemp: 202.5, gasBase: 86, airBase: 96 },
-      { id: 'wcrc_2014_sweet', name: 'WCRC 2014 Style — High-Sweetness Washed', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 95.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 205.5, gasBase: 85, airBase: 95 },
-      { id: 'wcrc_2015_balance', name: 'WCRC 2015 Style — Balanced Cupping', level: 'Medium', scaa: 68, charge: 186.0, tpTime: 75, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 698, dropTemp: 208.5, gasBase: 85, airBase: 95 },
-      { id: 'wcrc_2016_floral', name: 'WCRC 2016 Style — Geisha Floral Clarity', level: 'Ultra-Light', scaa: 80, charge: 190.0, tpTime: 70, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 538, fcTemp: 195.0, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 648, dropTemp: 201.8, gasBase: 84, airBase: 97 },
-      { id: 'wcrc_2017_honey', name: 'WCRC 2017 Style — Honey Structure', level: 'Light-Medium', scaa: 73, charge: 185.0, tpTime: 74, tpTemp: 95.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 550, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 679, dropTemp: 205.8, gasBase: 84, airBase: 95 },
-      { id: 'wcrc_2018_smooth', name: 'WCRC 2018 Style — Velvet Maillard', level: 'Medium', scaa: 66, charge: 187.0, tpTime: 73, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 693, dropTemp: 209.2, gasBase: 86, airBase: 94 },
-      { id: 'wcrc_2019_ror', name: 'WCRC 2019 Style — Tapered ROR Precision', level: 'Light', scaa: 76, charge: 189.0, tpTime: 71, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 542, fcTemp: 195.8, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 661, dropTemp: 203.8, gasBase: 85, airBase: 96 },
-      { id: 'wcrc_2021_natural', name: 'WCRC 2021 Style — Berry Natural Control', level: 'Light-Medium', scaa: 72, charge: 184.0, tpTime: 76, tpTemp: 94.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 555, fcTemp: 195.5, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 685, dropTemp: 205.2, gasBase: 83, airBase: 96 },
-      { id: 'wcrc_2022_modern', name: 'WCRC 2022 Style — Modern Omni-Roast', level: 'Medium', scaa: 65, charge: 188.0, tpTime: 72, tpTemp: 96.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 22, dropTime: 697, dropTemp: 210.0, gasBase: 87, airBase: 94 },
-      { id: 'wcrc_2023_espresso', name: 'WCRC 2023 Style — Champion Espresso Base', level: 'Medium-Dark', scaa: 54, charge: 191.0, tpTime: 69, tpTemp: 97.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.0, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 693, dropTemp: 213.8, gasBase: 90, airBase: 92 },
-      { id: 'wcrc_2024_turbo', name: 'WCRC 2024 Style — High-Airflow Convective', level: 'Light', scaa: 77, charge: 193.0, tpTime: 66, tpTemp: 96.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 526, fcTemp: 195.5, fcRorTarget: 5.8, maxDevRatio: 18, dropTime: 641, dropTemp: 202.8, gasBase: 88, airBase: 98 },
-      { id: 'wcrc_2025_hybrid', name: 'WCRC 2025 Style — Hybrid Fluid-Bed Peak', level: 'Light-Medium', scaa: 75, charge: 190.0, tpTime: 70, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 196.0, fcRorTarget: 5.7, maxDevRatio: 19, dropTime: 661, dropTemp: 204.5, gasBase: 86, airBase: 97 }
+      { id: 'wcrc_2013_nordic', category: 'wcrc', name: 'WCRC 2013 Style — Nordic Clean Filter', level: 'Light', scaa: 78, charge: 192.0, tpTime: 68, tpTemp: 96.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 646, dropTemp: 202.5, gasBase: 86, airBase: 96 },
+      { id: 'wcrc_2014_sweet', category: 'wcrc', name: 'WCRC 2014 Style — High-Sweetness Washed', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 95.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 205.5, gasBase: 85, airBase: 95 },
+      { id: 'wcrc_2015_balance', category: 'wcrc', name: 'WCRC 2015 Style — Balanced Cupping', level: 'Medium', scaa: 68, charge: 186.0, tpTime: 75, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 698, dropTemp: 208.5, gasBase: 85, airBase: 95 },
+      { id: 'wcrc_2016_floral', category: 'wcrc', name: 'WCRC 2016 Style — Geisha Floral Clarity', level: 'Ultra-Light', scaa: 80, charge: 190.0, tpTime: 70, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 538, fcTemp: 195.0, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 648, dropTemp: 201.8, gasBase: 84, airBase: 97 },
+      { id: 'wcrc_2017_honey', category: 'wcrc', name: 'WCRC 2017 Style — Honey Structure', level: 'Light-Medium', scaa: 73, charge: 185.0, tpTime: 74, tpTemp: 95.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 550, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 679, dropTemp: 205.8, gasBase: 84, airBase: 95 },
+      { id: 'wcrc_2018_smooth', category: 'wcrc', name: 'WCRC 2018 Style — Velvet Maillard', level: 'Medium', scaa: 66, charge: 187.0, tpTime: 73, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 693, dropTemp: 209.2, gasBase: 86, airBase: 94 },
+      { id: 'wcrc_2019_ror', category: 'wcrc', name: 'WCRC 2019 Style — Tapered ROR Precision', level: 'Light', scaa: 76, charge: 189.0, tpTime: 71, tpTemp: 95.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 542, fcTemp: 195.8, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 661, dropTemp: 203.8, gasBase: 85, airBase: 96 },
+      { id: 'wcrc_2021_natural', category: 'wcrc', name: 'WCRC 2021 Style — Berry Natural Control', level: 'Light-Medium', scaa: 72, charge: 184.0, tpTime: 76, tpTemp: 94.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 555, fcTemp: 195.5, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 685, dropTemp: 205.2, gasBase: 83, airBase: 96 },
+      { id: 'wcrc_2022_modern', category: 'wcrc', name: 'WCRC 2022 Style — Modern Omni-Roast', level: 'Medium', scaa: 65, charge: 188.0, tpTime: 72, tpTemp: 96.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 22, dropTime: 697, dropTemp: 210.0, gasBase: 87, airBase: 94 },
+      { id: 'wcrc_2023_espresso', category: 'wcrc', name: 'WCRC 2023 Style — Champion Espresso Base', level: 'Medium-Dark', scaa: 54, charge: 191.0, tpTime: 69, tpTemp: 97.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.0, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 693, dropTemp: 213.8, gasBase: 90, airBase: 92 },
+      { id: 'wcrc_2024_turbo', category: 'wcrc', name: 'WCRC 2024 Style — High-Airflow Convective', level: 'Light', scaa: 77, charge: 193.0, tpTime: 66, tpTemp: 96.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 526, fcTemp: 195.5, fcRorTarget: 5.8, maxDevRatio: 18, dropTime: 641, dropTemp: 202.8, gasBase: 88, airBase: 98 },
+      { id: 'wcrc_2025_hybrid', category: 'wcrc', name: 'WCRC 2025 Style — Hybrid Fluid-Bed Peak', level: 'Light-Medium', scaa: 75, charge: 190.0, tpTime: 70, tpTemp: 96.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 196.0, fcRorTarget: 5.7, maxDevRatio: 19, dropTime: 661, dropTemp: 204.5, gasBase: 86, airBase: 97 }
     ];
 
+    const ORIGIN_AND_S16_PROFILES = [
+      // 越南產區 & S16 (8)
+      { id: 'vn_dalat_arabica_s16_washed', category: 'vn_s16', name: 'VN Đà Lạt Arabica S16 — Washed Filter', level: 'Light', scaa: 79, charge: 189.0, tpTime: 72, tpTemp: 95.6, yellowTime: 245, yellowTemp: 150.0, fcTime: 540, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 659, dropTemp: 203.2, gasBase: 85, airBase: 96 },
+      { id: 'vn_dalat_arabica_s16_honey', category: 'vn_s16', name: 'VN Đà Lạt Arabica S16 — Red Honey', level: 'Light-Medium', scaa: 73, charge: 186.0, tpTime: 74, tpTemp: 95.2, yellowTime: 250, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 685, dropTemp: 206.0, gasBase: 84, airBase: 95 },
+      { id: 'vn_bmt_robusta_s16_clean', category: 'vn_s16', name: 'VN Buôn Ma Thuột Robusta S16 — Clean', level: 'Medium', scaa: 56, charge: 194.0, tpTime: 66, tpTemp: 97.5, yellowTime: 235, yellowTemp: 150.0, fcTime: 520, fcTemp: 197.5, fcRorTarget: 5.7, maxDevRatio: 22, dropTime: 666, dropTemp: 211.0, gasBase: 89, airBase: 94 },
+      { id: 'vn_gialai_robusta_s16_honey', category: 'vn_s16', name: 'VN Gia Lai Robusta S16 — Honey', level: 'Medium-Dark', scaa: 48, charge: 192.0, tpTime: 68, tpTemp: 97.0, yellowTime: 242, yellowTemp: 150.0, fcTime: 530, fcTemp: 198.0, fcRorTarget: 5.6, maxDevRatio: 24, dropTime: 697, dropTemp: 215.5, gasBase: 90, airBase: 92 },
+      { id: 'vn_daknong_robusta_s16_comm', category: 'vn_s16', name: 'VN Đắk Nông Robusta S16 — Commercial', level: 'Dark', scaa: 39, charge: 195.0, tpTime: 65, tpTemp: 98.0, yellowTime: 238, yellowTemp: 150.0, fcTime: 518, fcTemp: 198.5, fcRorTarget: 5.7, maxDevRatio: 26, dropTime: 700, dropTemp: 219.0, gasBase: 92, airBase: 90 },
+      { id: 'vn_s16_blend_90_10', category: 'vn_s16', name: 'VN S16 Blend 90:10 (Rob:Ara) — Phin/Espresso', level: 'Dark', scaa: 41, charge: 194.0, tpTime: 66, tpTemp: 97.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 524, fcTemp: 198.0, fcRorTarget: 5.6, maxDevRatio: 25, dropTime: 698, dropTemp: 218.2, gasBase: 91, airBase: 91 },
+      { id: 'vn_s16_blend_70_30', category: 'vn_s16', name: 'VN S16 Blend 70:30 (Rob:Ara) — B2B Cafe', level: 'Medium-Dark', scaa: 52, charge: 191.0, tpTime: 69, tpTemp: 96.8, yellowTime: 242, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.2, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 694, dropTemp: 214.0, gasBase: 88, airBase: 93 },
+      { id: 'vn_s16_blend_30_70', category: 'vn_s16', name: 'VN S16 Blend 30:70 (Rob:Ara) — Omni', level: 'Medium', scaa: 63, charge: 188.0, tpTime: 72, tpTemp: 96.0, yellowTime: 245, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 688, dropTemp: 208.5, gasBase: 86, airBase: 95 },
+      // 非洲產區 (7)
+      { id: 'et_guji_bisala_washed', category: 'africa', name: 'Ethiopia Guji Bisala G1 — Washed', level: 'Ultra-Light', scaa: 83, charge: 191.0, tpTime: 69, tpTemp: 95.2, yellowTime: 240, yellowTemp: 150.0, fcTime: 532, fcTemp: 194.8, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 641, dropTemp: 201.5, gasBase: 85, airBase: 97 },
+      { id: 'et_yirgacheffe_natural', category: 'africa', name: 'Ethiopia Yirgacheffe Kochere — Natural', level: 'Light', scaa: 78, charge: 186.0, tpTime: 75, tpTemp: 94.8, yellowTime: 252, yellowTemp: 150.0, fcTime: 550, fcTemp: 195.2, fcRorTarget: 5.5, maxDevRatio: 18, dropTime: 671, dropTemp: 203.0, gasBase: 83, airBase: 96 },
+      { id: 'ke_nyeri_aa_washed', category: 'africa', name: 'Kenya Nyeri AA — SL28/SL34 Washed', level: 'Light', scaa: 80, charge: 192.0, tpTime: 68, tpTemp: 95.8, yellowTime: 238, yellowTemp: 150.0, fcTime: 534, fcTemp: 195.5, fcRorTarget: 5.7, maxDevRatio: 18, dropTime: 651, dropTemp: 202.8, gasBase: 87, airBase: 97 },
+      { id: 'rw_nyamasheke_bourbon', category: 'africa', name: 'Rwanda Nyamasheke — Red Bourbon', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 95.6, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 19, dropTime: 672, dropTemp: 205.5, gasBase: 85, airBase: 95 },
+      { id: 'bi_kayanza_washed', category: 'africa', name: 'Burundi Kayanza — Washed', level: 'Light-Medium', scaa: 72, charge: 187.0, tpTime: 73, tpTemp: 95.4, yellowTime: 246, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.2, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 682, dropTemp: 206.2, gasBase: 84, airBase: 95 },
+      { id: 'tz_kilimanjaro_peaberry', category: 'africa', name: 'Tanzania Kilimanjaro — Peaberry', level: 'Medium', scaa: 64, charge: 189.0, tpTime: 71, tpTemp: 96.2, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 196.8, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 683, dropTemp: 208.8, gasBase: 86, airBase: 94 },
+      { id: 'ug_sipi_falls_sl14', category: 'africa', name: 'Uganda Sipi Falls — SL14', level: 'Medium-Dark', scaa: 53, charge: 190.0, tpTime: 70, tpTemp: 96.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 197.4, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 696, dropTemp: 213.8, gasBase: 88, airBase: 93 },
+      // 拉丁美洲產區 (9)
+      { id: 'co_huila_pink_bourbon', category: 'latam', name: 'Colombia Huila — Pink Bourbon', level: 'Light', scaa: 79, charge: 189.0, tpTime: 71, tpTemp: 95.4, yellowTime: 242, yellowTemp: 150.0, fcTime: 538, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 656, dropTemp: 203.0, gasBase: 85, airBase: 96 },
+      { id: 'co_tolima_anaerobic', category: 'latam', name: 'Colombia Tolima — Anaerobic Natural', level: 'Light-Medium', scaa: 75, charge: 184.0, tpTime: 76, tpTemp: 94.6, yellowTime: 254, yellowTemp: 150.0, fcTime: 556, fcTemp: 195.8, fcRorTarget: 5.4, maxDevRatio: 19, dropTime: 687, dropTemp: 205.4, gasBase: 82, airBase: 96 },
+      { id: 'pa_boquete_geisha', category: 'latam', name: 'Panama Boquete — Geisha Washed', level: 'Ultra-Light', scaa: 84, charge: 190.0, tpTime: 70, tpTemp: 95.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 194.6, fcRorTarget: 5.7, maxDevRatio: 17, dropTime: 638, dropTemp: 201.2, gasBase: 84, airBase: 97 },
+      { id: 'gt_antigua_bourbon', category: 'latam', name: 'Guatemala Antigua — Bourbon Washed', level: 'Medium', scaa: 66, charge: 188.0, tpTime: 72, tpTemp: 96.0, yellowTime: 242, yellowTemp: 150.0, fcTime: 542, fcTemp: 196.6, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 686, dropTemp: 209.0, gasBase: 86, airBase: 94 },
+      { id: 'cr_tarrazu_black_honey', category: 'latam', name: 'Costa Rica Tarrazu — Black Honey', level: 'Light-Medium', scaa: 72, charge: 185.0, tpTime: 75, tpTemp: 95.2, yellowTime: 250, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.2, fcRorTarget: 5.4, maxDevRatio: 20, dropTime: 690, dropTemp: 206.8, gasBase: 84, airBase: 95 },
+      { id: 'pe_cajamarca_typica', category: 'latam', name: 'Peru Cajamarca — Typica Washed', level: 'Light', scaa: 76, charge: 188.0, tpTime: 72, tpTemp: 95.5, yellowTime: 244, yellowTemp: 150.0, fcTime: 542, fcTemp: 195.8, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 661, dropTemp: 203.6, gasBase: 85, airBase: 96 },
+      { id: 'bo_caranavi_catuai', category: 'latam', name: 'Bolivia Caranavi — Catuai', level: 'Light-Medium', scaa: 74, charge: 189.0, tpTime: 71, tpTemp: 95.7, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 196.0, fcRorTarget: 5.6, maxDevRatio: 19, dropTime: 667, dropTemp: 205.0, gasBase: 85, airBase: 96 },
+      { id: 'br_mogiana_pulped_nat', category: 'latam', name: 'Brazil Mogiana — Pulped Natural', level: 'Medium-Dark', scaa: 51, charge: 187.0, tpTime: 72, tpTemp: 96.4, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 197.2, fcRorTarget: 5.5, maxDevRatio: 23, dropTime: 706, dropTemp: 214.2, gasBase: 87, airBase: 93 },
+      { id: 'mx_chiapas_altura', category: 'latam', name: 'Mexico Chiapas — Altura Washed', level: 'Medium', scaa: 62, charge: 187.0, tpTime: 73, tpTemp: 96.0, yellowTime: 245, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.8, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 691, dropTemp: 208.2, gasBase: 85, airBase: 94 },
+      // 亞洲 / 海島精品產區 (6)
+      { id: 'tw_alishan_sl34', category: 'asia', name: 'Taiwan Alishan — SL34 Washed', level: 'Light', scaa: 81, charge: 190.0, tpTime: 70, tpTemp: 95.3, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 195.2, fcRorTarget: 5.7, maxDevRatio: 18, dropTime: 651, dropTemp: 202.4, gasBase: 86, airBase: 97 },
+      { id: 'id_gayo_aceh_wet', category: 'asia', name: 'Indonesia Aceh Gayo — Wet Hulled', level: 'Dark', scaa: 38, charge: 186.0, tpTime: 74, tpTemp: 96.5, yellowTime: 248, yellowTemp: 150.0, fcTime: 550, fcTemp: 198.2, fcRorTarget: 5.5, maxDevRatio: 26, dropTime: 744, dropTemp: 219.5, gasBase: 89, airBase: 91 },
+      { id: 'id_java_iijen_estate', category: 'asia', name: 'Indonesia Java Ijen — Estate', level: 'Medium-Dark', scaa: 49, charge: 189.0, tpTime: 71, tpTemp: 96.6, yellowTime: 242, yellowTemp: 150.0, fcTime: 540, fcTemp: 197.6, fcRorTarget: 5.5, maxDevRatio: 24, dropTime: 710, dropTemp: 215.2, gasBase: 88, airBase: 92 },
+      { id: 'cn_baoshan_catimor', category: 'asia', name: 'Yunnan Baoshan — Catimor Washed', level: 'Medium', scaa: 61, charge: 188.0, tpTime: 72, tpTemp: 96.1, yellowTime: 244, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.7, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 688, dropTemp: 208.0, gasBase: 86, airBase: 94 },
+      { id: 'pg_sigri_aa_washed', category: 'asia', name: 'PNG Sigri AA — Washed', level: 'Light-Medium', scaa: 71, charge: 188.0, tpTime: 72, tpTemp: 95.6, yellowTime: 244, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.2, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 206.4, gasBase: 85, airBase: 95 },
+      { id: 'us_kona_extra_fancy', category: 'asia', name: 'Hawaii Kona Extra Fancy — Typica', level: 'Medium', scaa: 67, charge: 187.0, tpTime: 73, tpTemp: 95.8, yellowTime: 245, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.4, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 691, dropTemp: 208.6, gasBase: 85, airBase: 95 }
+    ];
+
+    const ALL_PROFILES = [...CHAMPION_PROFILES, ...ORIGIN_AND_S16_PROFILES];
+    window.ALL_PROFILES = ALL_PROFILES;
+
     const state = {
-      lang: 'zh', speed: 1, mode: 'IDLE', simRunning: false, autoControl: true,
-      ws: null, port: null, profile: CHAMPION_PROFILES[0], roastLevel: ROAST_LEVEL_PARAMS[1],
+      lang: 'zh', speed: 1, mode: 'IDLE', simRunning: false, autoControl: true, category: 'all',
+      ws: null, port: null, profile: ALL_PROFILES[0], roastLevel: ROAST_LEVEL_PARAMS[1],
       targetScaa: 78, rorWindow: 30, fcAlertTemp: 196, maxMinutes: 15, wsUrl: 'ws://192.168.4.1:81',
       timeSec: 0, bt: 192.0, et: 212.0, targetBt: 192.0, gas: 86, air: 96, pidIntegral: 0, prevErr: 0, prevDeriv: 0,
-      alertCount: 0, chargeTime: 0, tpTime: null, yellowTime: null, mailTime: null, mailEndTime: null,
-      fcTime: null, scTime: null, dropTime: null, dropTemp: 203.5, data: [], markers: [], targetCurve: [], logs: []
+      alertCount: 0, validationErrors: 0, chargeTime: 0, chargeTemp: 192.0, tpTime: null, yellowTime: null,
+      mailTime: null, mailEndTime: null, fcTime: null, scTime: null, dropTime: null, dropTemp: 203.5,
+      data: [], markers: [], targetCurve: [], logs: []
     };
 
     const $ = id => document.getElementById(id);
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / Math.max(1e-6, e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
-    const fmtTime = s => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+    const fmtTime = s => (s === null || s === undefined || !Number.isFinite(s))
+      ? '--:--'
+      : `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 
     function appendLog(msg) {
       const line = `[${fmtTime(state.timeSec)}] ${msg}`;
       state.logs.push(line);
-      if (state.logs.length > 300) state.logs.shift();
+      if (state.logs.length > 500) state.logs.shift();
       $('logBox').value = state.logs.join('\n');
       $('logBox').scrollTop = $('logBox').scrollHeight;
       $('statusMsgBar').textContent = line;
     }
 
     function addMarker(type, label, color) { state.markers.push({ type, t: state.timeSec, bt: state.bt, label, color }); }
+
+    function getFilteredProfiles() {
+      if (state.category === 'all') return ALL_PROFILES;
+      return ALL_PROFILES.filter(p => p.category === state.category);
+    }
+
+    function renderProfileOptions(preferredId) {
+      const list = getFilteredProfiles();
+      $('profileSelect').innerHTML = list.map((p, i) => `<option value="${p.id}">${i + 1}. ${p.name}</option>`).join('');
+      const target = list.find(p => p.id === preferredId) || list[0];
+      if (target) {
+        $('profileSelect').value = target.id;
+        return target;
+      }
+      return ALL_PROFILES[0];
+    }
 
     function applyLanguage(lang) {
       state.lang = I18N[lang] ? lang : 'zh';
@@ -339,10 +412,8 @@
     function syncRoastLevelUI() {
       const lv = state.roastLevel;
       $('roastLevelSelect').value = lv.id;
-      $('levelZh').textContent = lv.zh;
-      $('levelEn').textContent = lv.en;
-      $('levelScaaRange').textContent = lv.scaaRange;
-      $('levelCrackHint').textContent = lv.crackHint;
+      $('levelZh').textContent = lv.zh; $('levelEn').textContent = lv.en;
+      $('levelScaaRange').textContent = lv.scaaRange; $('levelCrackHint').textContent = lv.crackHint;
       $('scaaAdvice').textContent = `${lv.zh} · Drop ${state.dropTemp.toFixed(1)}°C`;
       $('autoSummary').textContent = `${lv.zh} (${lv.en}) · DTR上限 ${lv.maxDevRatio}% · ${lv.crackHint}`;
     }
@@ -351,7 +422,7 @@
       const maxSec = state.maxMinutes * 60;
       const curve = [];
       const tpT = clamp(p.tpTime, 25, 120);
-      const yT = 240;
+      const yT = clamp(p.yellowTime || 240, tpT + 60, 420);
       const fcT = Math.max(yT + 90, p.fcTime);
       const fcRor = clamp(p.fcRorTarget || 5.5, 5.0, 6.0);
       const slope = state.roastLevel.allowSecondCrack ? fcRor + 0.8 : fcRor;
@@ -404,11 +475,17 @@
     }
 
     function applyProfile(id) {
-      const p = CHAMPION_PROFILES.find(x => x.id === id) || CHAMPION_PROFILES[0];
+      const p = ALL_PROFILES.find(x => x.id === id) || ALL_PROFILES[0];
+      if (state.category !== 'all' && p.category !== state.category) {
+        state.category = p.category;
+        $('categoryFilter').value = p.category;
+      }
+      renderProfileOptions(p.id);
       state.profile = { ...p };
       state.targetScaa = p.scaa;
       state.roastLevel = getRoastLevelByScaa(p.scaa);
-      state.dropTemp = state.roastLevel.dropTemp;
+      state.dropTemp = p.dropTemp || state.roastLevel.dropTemp;
+      state.chargeTemp = p.charge;
       state.bt = p.charge; state.targetBt = p.charge; state.et = p.charge + 20;
       state.gas = p.gasBase; state.air = p.airBase;
       $('scaaInput').value = p.scaa; $('inputChargeTemp').value = p.charge.toFixed(1);
@@ -417,14 +494,15 @@
 
     function startRoast() {
       state.mode = 'ROASTING'; state.timeSec = 0; state.chargeTime = 0;
-      state.bt = parseFloat($('inputChargeTemp').value) || state.profile.charge; state.et = state.bt + 20;
+      state.chargeTemp = parseFloat($('inputChargeTemp').value) || state.profile.charge;
+      state.bt = state.chargeTemp; state.et = state.bt + 20;
       state.tpTime = null; state.yellowTime = null; state.mailTime = null; state.mailEndTime = null;
       state.fcTime = null; state.scTime = null; state.dropTime = null;
       state.pidIntegral = 0; state.prevErr = 0; state.prevDeriv = 0;
       state.markers = [{ type: 'charge', t: 0, bt: state.bt, label: '入豆溫點', color: '#1F3A52' }];
       state.data = [{ t: 0, bt: state.bt, et: state.et, targetBt: state.bt, ror: 0, gas: state.gas, air: state.air }];
       state.simRunning = true; $('btnSimToggle').textContent = '停止模擬烘豆';
-      appendLog(`入豆溫點：${state.bt.toFixed(1)}°C · 目標 ${state.roastLevel.zh} (${state.roastLevel.en})`);
+      appendLog(`入豆溫點：${state.bt.toFixed(1)}°C · ${state.profile.name}`);
     }
 
     function stepSimulation() {
@@ -481,7 +559,7 @@
       const canvas = $('roastCanvas'), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       canvas.width = Math.max(300, rect.width * dpr); canvas.height = Math.max(240, rect.height * dpr);
       const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const w = rect.width, h = rect.height, pad = { l: 48, r: 36, t: 54, b: 36 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const w = rect.width, h = rect.height, pad = { l: 48, r: 42, t: 54, b: 36 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
       ctx.clearRect(0, 0, w, h);
 
       const maxT = Math.max(state.maxMinutes * 60, state.timeSec + 60);
@@ -498,22 +576,17 @@
         const mailStart = state.mailTime !== null ? state.mailTime : state.yellowTime;
 
         const zones = [];
-        if (dryEnd > 0) {
-          const dryPct = ((dryEnd / totalRoast) * 100).toFixed(1);
-          zones.push({ s: 0, e: dryEnd, color: 'rgba(46,111,94,0.11)', label: `脫水期 ${fmtTime(dryEnd)} · ${dryPct}%`, lane: 0 });
-        }
+        if (dryEnd > 0) zones.push({ s: 0, e: dryEnd, color: 'rgba(46,111,94,0.11)', label: `脫水期 ${fmtTime(dryEnd)} · ${((dryEnd / totalRoast) * 100).toFixed(1)}%`, lane: 0 });
         if (hasYellow && mailStart !== null) {
           const mailEnd = state.mailEndTime !== null ? Math.min(state.mailEndTime, endRoast) : (hasFC ? Math.min(state.fcTime, endRoast) : endRoast);
           if (mailEnd > mailStart) {
             const mailElapsed = Math.max(0, mailEnd - mailStart);
-            const mailPct = ((mailElapsed / totalRoast) * 100).toFixed(1);
-            zones.push({ s: mailStart, e: mailEnd, color: 'rgba(197,139,42,0.16)', label: `梅納期 ${fmtTime(mailElapsed)} · ${mailPct}%`, lane: 1 });
+            zones.push({ s: mailStart, e: mailEnd, color: 'rgba(197,139,42,0.16)', label: `梅納期 ${fmtTime(mailElapsed)} · ${((mailElapsed / totalRoast) * 100).toFixed(1)}%`, lane: 1 });
           }
         }
         if (hasFC && endRoast > state.fcTime) {
           const devElapsed = Math.max(0, endRoast - state.fcTime);
-          const devPct = ((devElapsed / totalRoast) * 100).toFixed(1);
-          zones.push({ s: state.fcTime, e: endRoast, color: 'rgba(200,75,49,0.13)', label: `發展期 ${fmtTime(devElapsed)} · ${devPct}%`, lane: 0 });
+          zones.push({ s: state.fcTime, e: endRoast, color: 'rgba(200,75,49,0.13)', label: `發展期 ${fmtTime(devElapsed)} · ${((devElapsed / totalRoast) * 100).toFixed(1)}%`, lane: 0 });
         }
         if (state.dropTime !== null && state.timeSec > state.dropTime) {
           const coolElapsed = Math.max(0, state.timeSec - state.dropTime);
@@ -543,6 +616,8 @@
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
         ctx.fillStyle = '#5C6662'; ctx.font = '10px sans-serif'; ctx.fillText(temp, 14, y + 3);
       }
+      ctx.fillStyle = '#2B7A8B'; ctx.font = '10px sans-serif';
+      for (let pct = 0; pct <= 100; pct += 25) { const y = yRight(pct); ctx.fillText(`${pct}%`, pad.l + pw + 5, y + 3); }
       for (let t = 0; t <= maxT; t += 60) {
         const x = xOf(t);
         ctx.strokeStyle = '#EEF1EC'; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
@@ -588,8 +663,20 @@
       });
     }
 
+    function computePhaseMetrics() {
+      const total = Math.max(1, state.dropTime !== null ? state.dropTime : state.timeSec);
+      const dryEnd = state.yellowTime !== null ? Math.min(state.yellowTime, total) : state.timeSec;
+      const mailStart = state.mailTime !== null ? state.mailTime : dryEnd;
+      const mailEnd = state.mailEndTime !== null ? Math.min(state.mailEndTime, total) : (state.fcTime !== null ? Math.min(state.fcTime, total) : state.timeSec);
+      const mailDur = state.mailTime !== null ? Math.max(0, mailEnd - mailStart) : 0;
+      const fcStart = state.fcTime !== null ? state.fcTime : Math.max(mailEnd, state.timeSec);
+      const devEnd = state.fcTime !== null ? Math.max(fcStart, state.dropTime !== null ? state.dropTime : state.timeSec) : fcStart;
+      const devDur = Math.max(0, devEnd - fcStart);
+      return { total, dryEnd, dryPct: (dryEnd / total) * 100, mailStart, mailEnd, mailDur, mailPct: (mailDur / total) * 100, devDur, dtr: calcDTR() };
+    }
+
     function updateUI() {
-      const ror = calcROR(), dtr = calcDTR();
+      const ror = calcROR(), pm = computePhaseMetrics();
       $('machineState').textContent = `流程: ${state.mode}`; $('dataCount').textContent = `數據量: ${state.data.length}`;
       $('sideBT').textContent = `${state.bt.toFixed(1)}°C`; $('sideET').textContent = `${state.et.toFixed(1)}°C`;
       $('sideTarget').textContent = `${state.targetBt.toFixed(1)}°C`; $('sideDrop').textContent = `${state.dropTemp.toFixed(1)}°C`;
@@ -598,36 +685,74 @@
       $('sideGasSlider').value = state.gas; $('sideAirSlider').value = state.air;
       $('liveTime').textContent = fmtTime(state.timeSec); $('liveBT').textContent = state.bt.toFixed(1);
       $('liveROR').textContent = ror.toFixed(1); $('liveDiff').textContent = (state.bt - state.targetBt).toFixed(1);
-      $('liveDTR').textContent = `${dtr.toFixed(1)}%`; $('alertCounterBox').textContent = String(state.alertCount);
-
-      const total = Math.max(1, state.dropTime !== null ? state.dropTime : state.timeSec);
-      const dryEnd = state.yellowTime !== null ? Math.min(state.yellowTime, total) : state.timeSec;
-      const mailStart = state.mailTime !== null ? state.mailTime : dryEnd;
-      const mailEnd = state.mailEndTime !== null ? Math.min(state.mailEndTime, total) : (state.fcTime !== null ? Math.min(state.fcTime, total) : state.timeSec);
-      const mailDur = state.mailTime !== null ? Math.max(0, mailEnd - mailStart) : 0;
-      const fcStart = state.fcTime !== null ? state.fcTime : Math.max(mailEnd, state.timeSec);
-      const devEnd = state.fcTime !== null ? Math.max(fcStart, state.dropTime !== null ? state.dropTime : state.timeSec) : fcStart;
-
-      $('phaseDryTime').textContent = fmtTime(dryEnd); $('phaseDryPct').textContent = `${((dryEnd / total) * 100).toFixed(1)}%`;
-      $('phaseMailTime').textContent = fmtTime(mailDur); $('phaseMailPct').textContent = `${((mailDur / total) * 100).toFixed(1)}%`;
-      $('phaseDevTime').textContent = fmtTime(Math.max(0, devEnd - fcStart)); $('phaseDevPct').textContent = `${dtr.toFixed(1)}%`;
+      $('liveDTR').textContent = `${pm.dtr.toFixed(1)}%`; $('alertCounterBox').textContent = String(state.alertCount);
+      $('phaseDryTime').textContent = fmtTime(pm.dryEnd); $('phaseDryPct').textContent = `${pm.dryPct.toFixed(1)}%`;
+      $('phaseMailTime').textContent = fmtTime(pm.mailDur); $('phaseMailPct').textContent = `${pm.mailPct.toFixed(1)}%`;
+      $('phaseDevTime').textContent = fmtTime(pm.devDur); $('phaseDevPct').textContent = `${pm.dtr.toFixed(1)}%`;
     }
 
-    $('profileSelect').innerHTML = CHAMPION_PROFILES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-    $('roastLevelSelect').innerHTML = ROAST_LEVEL_PARAMS.map(lv => `<option value="${lv.id}">${lv.zh} · ${lv.en} (${lv.scaaRange})</option>`).join('');
+    function validateProfilesOnStartup(profiles, maxSec = state.maxMinutes * 60) {
+      const seenIds = new Set();
+      const errors = [];
+      if (!Array.isArray(profiles) || profiles.length === 0) return ['設定檔清單為空或不是陣列'];
+      if (profiles.length !== 42) errors.push(`預期 42 組曲線，目前為 ${profiles.length} 組`);
+
+      profiles.forEach((p, idx) => {
+        const prefix = `[#${idx + 1} ${p?.id || 'NO_ID'}]`;
+        if (!p || typeof p !== 'object') { errors.push(`${prefix} 項目格式無效`); return; }
+        if (!p.id || typeof p.id !== 'string') errors.push(`${prefix} 缺少或無效的 id`);
+        else if (seenIds.has(p.id)) errors.push(`${prefix} 重複的 id: "${p.id}"`);
+        else seenIds.add(p.id);
+
+        const tempBounds = [
+          ['charge', p.charge, 150, 225],
+          ['tpTemp', p.tpTemp, 70, 130],
+          ['yellowTemp', p.yellowTemp, 135, 168],
+          ['fcTemp', p.fcTemp, 182, 212],
+          ['dropTemp', p.dropTemp, 190, 238]
+        ];
+        for (const [key, val, min, max] of tempBounds) {
+          if (!Number.isFinite(val) || val < min || val > max) errors.push(`${prefix} ${key}=${val} 超出範圍 [${min}, ${max}]`);
+        }
+        if (Number.isFinite(p.fcTemp) && Number.isFinite(p.dropTemp) && p.dropTemp < p.fcTemp) errors.push(`${prefix} dropTemp (${p.dropTemp}) 低於 fcTemp (${p.fcTemp})`);
+
+        const timeOrder = [['tpTime', p.tpTime], ['yellowTime', p.yellowTime], ['fcTime', p.fcTime], ['dropTime', p.dropTime]];
+        let prevTime = 0;
+        for (const [key, t] of timeOrder) {
+          if (!Number.isFinite(t) || t <= prevTime) errors.push(`${prefix} 時間戳逆序 ${key}=${t}（前值=${prevTime}）`);
+          if (Number.isFinite(t) && t > maxSec) errors.push(`${prefix} ${key}=${t}s 超過圖表上限 ${maxSec}s`);
+          prevTime = t;
+        }
+      });
+      return errors;
+    }
+
+    function exportRoastSummaryCsv() {
+      const pm = computePhaseMetrics();
+      const note = ($('roastNoteInput').value || '').replace(/"/g, '""');
+      const headers = ['profile_id', 'category', 'profile_name', 'roast_level_zh', 'roast_level_en', 'scaa_target', 'charge_temp_c', 'tp_time', 'yellow_150c_time', 'maillard_start', 'maillard_end', 'fc_time', 'sc_time', 'drop_time', 'drop_temp_c', 'dry_duration', 'dry_pct', 'maillard_duration', 'maillard_pct', 'dev_duration', 'dtr_pct', 'final_ror_c_min', 'note'];
+      const values = [state.profile.id, state.profile.category, `"${state.profile.name}"`, state.roastLevel.zh, `"${state.roastLevel.en}"`, state.targetScaa, state.chargeTemp.toFixed(1), fmtTime(state.tpTime), fmtTime(state.yellowTime), fmtTime(state.mailTime), fmtTime(state.mailEndTime), fmtTime(state.fcTime), fmtTime(state.scTime), fmtTime(state.dropTime), state.dropTemp.toFixed(1), fmtTime(pm.dryEnd), pm.dryPct.toFixed(1), fmtTime(pm.mailDur), pm.mailPct.toFixed(1), fmtTime(pm.devDur), pm.dtr.toFixed(1), calcROR().toFixed(1), `"${note}"`];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([`${headers.join(',')}\n${values.join(',')}`], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `roast_summary_${state.profile.id}_${Date.now()}.csv`; a.click();
+    }
+
+    $('categoryFilter').onchange = e => {
+      state.category = e.target.value;
+      const first = renderProfileOptions(state.profile?.id);
+      applyProfile(first.id);
+      appendLog(`已切換分類：${e.target.options[e.target.selectedIndex].text}（目前：${first.name}）`);
+    };
     $('profileSelect').onchange = e => applyProfile(e.target.value);
+    $('roastLevelSelect').innerHTML = ROAST_LEVEL_PARAMS.map(lv => `<option value="${lv.id}">${lv.zh} · ${lv.en} (${lv.scaaRange})</option>`).join('');
     $('roastLevelSelect').onchange = e => {
       const lv = ROAST_LEVEL_PARAMS.find(x => x.id === e.target.value) || ROAST_LEVEL_PARAMS[1];
-      state.roastLevel = lv;
-      state.targetScaa = Math.round((lv.minScaa + lv.maxScaa) / 2);
-      state.dropTemp = lv.dropTemp;
-      $('scaaInput').value = state.targetScaa;
-      syncRoastLevelUI(); buildTargetCurve(state.profile); updateUI(); drawChart();
+      state.roastLevel = lv; state.targetScaa = Math.round((lv.minScaa + lv.maxScaa) / 2); state.dropTemp = lv.dropTemp;
+      $('scaaInput').value = state.targetScaa; syncRoastLevelUI(); buildTargetCurve(state.profile); updateUI(); drawChart();
     };
     $('scaaInput').onchange = e => {
       state.targetScaa = clamp(Number(e.target.value) || 78, 18, 95);
-      state.roastLevel = getRoastLevelByScaa(state.targetScaa);
-      state.dropTemp = state.roastLevel.dropTemp;
+      state.roastLevel = getRoastLevelByScaa(state.targetScaa); state.dropTemp = state.roastLevel.dropTemp;
       syncRoastLevelUI(); buildTargetCurve(state.profile); updateUI(); drawChart();
     };
 
@@ -639,18 +764,23 @@
       else { const imported = text.trim().split(/\r?\n/).slice(1).map(r => { const [t, bt, et, gas, air] = r.split(',').map(Number); return Number.isFinite(t) && Number.isFinite(bt) ? { t, bt, et: et || bt + 15, targetBt: bt, ror: 0, gas: gas || 0, air: air || 100 } : null; }).filter(Boolean); if (imported.length) state.data = imported; }
       appendLog(`已匯入曲線 (${state.data.length} 點)`); updateUI(); drawChart();
     };
+    $('btnExportSummaryCsv').onclick = exportRoastSummaryCsv;
     $('btnExportChampionsCsv').onclick = () => {
-      const hdr = 'id,name,level,scaa,roast_zh,roast_en,scaa_range,dropTemp,maxDevRatio';
-      const rows = CHAMPION_PROFILES.map(p => { const lv = getRoastLevelByScaa(p.scaa); return [p.id, `"${p.name}"`, p.level, p.scaa, lv.zh, `"${lv.en}"`, `"${lv.scaaRange}"`, lv.dropTemp, lv.maxDevRatio].join(','); });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[hdr, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'champion_curves_reference.csv'; a.click();
+      const hdr = 'id,category,name,level,scaa,roast_zh,roast_en,charge,tpTime,yellowTime,fcTime,dropTime,dropTemp,fcRorTarget,maxDevRatio';
+      const rows = ALL_PROFILES.map(p => { const lv = getRoastLevelByScaa(p.scaa); return [p.id, p.category, `"${p.name}"`, p.level, p.scaa, lv.zh, `"${lv.en}"`, p.charge, p.tpTime, p.yellowTime, p.fcTime, p.dropTime, p.dropTemp, p.fcRorTarget, p.maxDevRatio].join(','); });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[hdr, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'all_42_roast_profiles.csv'; a.click();
     };
-    $('btnSaveCurve').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ profile: state.profile, roastLevel: state.roastLevel, scaa: state.targetScaa, markers: state.markers, data: state.data }, null, 2)], { type: 'application/json' })); a.download = `champion_${state.profile.id}_${Date.now()}.json`; a.click(); };
+    $('btnSaveCurve').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ category: state.category, profile: state.profile, roastLevel: state.roastLevel, scaa: state.targetScaa, markers: state.markers, data: state.data }, null, 2)], { type: 'application/json' })); a.download = `roast_${state.profile.id}_${Date.now()}.json`; a.click(); };
     document.querySelectorAll('[data-nudge]').forEach(b => { b.onclick = () => { state.autoControl = false; applyLanguage(state.lang); const d = Number(b.dataset.delta); if (b.dataset.nudge === 'gas') state.gas = clamp(state.gas + d, 0, 100); else state.air = clamp(state.air + d, 0, 100); updateUI(); }; });
     $('btnAutoControlToggle').onclick = () => { state.autoControl = !state.autoControl; applyLanguage(state.lang); };
     $('btnAutoStart').onclick = startRoast; $('btnCharge').onclick = startRoast;
     $('btnTP').onclick = () => { state.tpTime = state.timeSec; addMarker('tp', '回溫點', '#2E6F5E'); drawChart(); updateUI(); };
     $('btnYellow').onclick = () => { state.yellowTime = state.timeSec; if (state.mailTime === null) state.mailTime = state.timeSec; addMarker('yellow', '轉黃點', '#C58B2A'); drawChart(); updateUI(); };
-    $('btnMail').onclick = () => { state.mailTime = state.timeSec; if (state.yellowTime === null) state.yellowTime = state.timeSec; addMarker('mail', '梅納期起點', '#9A6B1F'); drawChart(); updateUI(); };
+    $('btnMail').onclick = () => {
+      if (state.fcTime !== null && state.timeSec >= state.fcTime) { appendLog('已進入一爆/發展期，無法將目前時間設為梅納期起點。'); return; }
+      state.mailTime = state.timeSec; if (state.yellowTime === null) state.yellowTime = state.timeSec;
+      addMarker('mail', '梅納期起點', '#9A6B1F'); drawChart(); updateUI();
+    };
     $('btnFC').onclick = () => { state.fcTime = state.timeSec; if (state.mailTime !== null && state.mailEndTime === null) state.mailEndTime = state.timeSec; addMarker('fc', '一爆點', '#C84B31'); drawChart(); updateUI(); };
     $('btnSC').onclick = () => { state.scTime = state.timeSec; addMarker('sc', '二爆點', '#7A3B4E'); drawChart(); };
     $('btnMark').onclick = () => { addMarker('mark', '標記點', '#1C2120'); drawChart(); };
@@ -660,15 +790,26 @@
     $('btnClearAlert').onclick = () => { state.alertCount = 0; updateUI(); };
     $('btnParamsModal').onclick = () => $('paramsModal').classList.add('open'); $('btnCloseModal').onclick = () => $('paramsModal').classList.remove('open');
     $('btnSaveParams').onclick = () => { state.rorWindow = clamp(Number($('paramRorWindow').value) || 30, 5, 60); state.fcAlertTemp = clamp(Number($('paramFcTemp').value) || 196, 180, 215); state.maxMinutes = clamp(Number($('paramMaxMin').value) || 15, 10, 25); state.wsUrl = $('paramWsUrl').value.trim() || state.wsUrl; buildTargetCurve(state.profile); $('paramsModal').classList.remove('open'); drawChart(); };
-    $('btnGenData').onclick = () => appendLog(`摘要 | ${state.roastLevel.zh} (${state.roastLevel.en}) | SCAA ${state.targetScaa} | 時間 ${fmtTime(state.timeSec)} | BT ${state.bt.toFixed(1)}°C | DTR ${calcDTR().toFixed(1)}%`);
+    $('btnGenData').onclick = () => { const pm = computePhaseMetrics(); appendLog(`摘要 | ${state.profile.name} | 脫水 ${fmtTime(pm.dryEnd)} (${pm.dryPct.toFixed(1)}%) | 梅納 ${fmtTime(pm.mailDur)} (${pm.mailPct.toFixed(1)}%) | DTR ${pm.dtr.toFixed(1)}%`); };
 
     $('btnConnectWs').onclick = () => {
       if (state.ws && state.ws.readyState === WebSocket.OPEN) { state.ws.close(); return; }
       const ws = new WebSocket(state.wsUrl); state.ws = ws;
       ws.onopen = () => { $('connStatus').textContent = '狀態: WS 已連線'; $('connDot').style.background = '#2E6F5E'; appendLog(`已連線 ESP32-S3 (${state.wsUrl})`); };
+      ws.onerror = () => { $('connStatus').textContent = '狀態: WS 連線失敗'; $('connDot').style.background = '#C84B31'; appendLog(`WS 連線異常：請確認 ESP32-S3 Wi-Fi 與位址 ${state.wsUrl}`); };
       ws.onclose = () => { $('connStatus').textContent = '狀態: 未連線'; $('connDot').style.background = '#C84B31'; appendLog('ESP32-S3 WS 已斷線'); };
       ws.onmessage = ev => {
-        try { const m = JSON.parse(ev.data); if (typeof m.bt === 'number') state.bt = m.bt; if (typeof m.et === 'number') state.et = m.et; if (typeof m.t === 'number') state.timeSec = m.t; state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR(), gas: state.gas, air: state.air }); updateUI(); drawChart(); } catch (_) {}
+        try {
+          const m = JSON.parse(ev.data);
+          if (typeof m.bt === 'number') state.bt = m.bt;
+          if (typeof m.et === 'number') state.et = m.et;
+          if (state.mode !== 'IDLE') {
+            if (typeof m.t === 'number') state.timeSec = m.t;
+            state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR(), gas: state.gas, air: state.air });
+            if (state.data.length > 1800) state.data.shift();
+          }
+          updateUI(); drawChart();
+        } catch (_) {}
       };
     };
 
@@ -680,8 +821,21 @@
     let last = performance.now(), acc = 0;
     function loop(now) { acc += ((now - last) / 1000) * state.speed; last = now; if (state.simRunning) while (acc >= 1) { stepSimulation(); acc -= 1; } requestAnimationFrame(loop); }
 
-    applyProfile(CHAMPION_PROFILES[0].id); applyLanguage('zh');
-    appendLog('已整合 8 階烘焙參數（極淺焙～義式烘焙）與 SCAA 雙向連動。');
+    renderProfileOptions(ALL_PROFILES[0].id);
+    applyProfile(ALL_PROFILES[0].id);
+    applyLanguage('zh');
+    const startupErrors = validateProfilesOnStartup(ALL_PROFILES, state.maxMinutes * 60);
+    state.validationErrors = startupErrors.length;
+    if (startupErrors.length === 0) {
+      $('validationBadge').className = 'badge badge-matcha num';
+      $('validationBadge').textContent = `校驗: OK (${ALL_PROFILES.length})`;
+      appendLog(`開機校驗通過：已完整檢查 ${ALL_PROFILES.length} 組曲線（12 WCRC + 30 產地/越南 S16），無重複 ID、超溫或時間戳異常。`);
+    } else {
+      $('validationBadge').className = 'badge badge-ochre num';
+      $('validationBadge').textContent = `校驗: ${startupErrors.length} 異常`;
+      appendLog(`開機校驗發現 ${startupErrors.length} 項異常：`);
+      startupErrors.forEach(err => appendLog(`  - ${err}`));
+    }
     requestAnimationFrame(loop);
   </script>
 </body>
