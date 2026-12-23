@@ -58,10 +58,11 @@
     .slider-wrap.air input[type="range"] { accent-color: var(--cyan); }
     .ctrl-nudge { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--panel-sub); font-weight: 700; cursor: pointer; }
     .phase-row { display: flex; justify-content: space-between; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel-sub); font-size: 12px; margin-bottom: 5px; }
-    .legend-bar { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; justify-content: center; }
+    .legend-bar { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; justify-content: center; }
     .legend-bar span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-    .chart-box { position: relative; width: 100%; height: 360px; }
+    .zone-swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; border: 1px solid rgba(0,0,0,0.12); }
+    .chart-box { position: relative; width: 100%; height: 400px; }
     canvas#roastCanvas { width: 100%; height: 100%; display: block; background: #fff; border: 1px solid var(--border); border-radius: 6px; }
     .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
     .readout-box { background: var(--panel-sub); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
@@ -82,7 +83,7 @@
         <span class="brand-dot" id="connDot"></span>
         <div>
           <h1 class="title" id="uiTitle">RFB-1KG ESP32-S3 冠軍曲線控制台</h1>
-          <div class="subtitle" id="uiSubtitle">歷年冠軍參考曲線・4m@150°C 平滑轉黃・1爆後 ROR 5-6°C/m</div>
+          <div class="subtitle" id="uiSubtitle">完整階段標註・4m@150°C 平滑轉黃・1爆後 ROR 5-6°C/m</div>
         </div>
       </div>
       <div class="row">
@@ -108,9 +109,9 @@
         <select id="profileSelect" style="max-width:360px"></select>
         <label class="badge" style="gap:6px">
           <span id="lblScaa">目標 SCAA</span>
-          <input id="scaaInput" type="number" min="30" max="95" value="76" style="width:56px;padding:2px 6px" />
+          <input id="scaaInput" type="number" min="30" max="95" value="78" style="width:56px;padding:2px 6px" />
         </label>
-        <span id="scaaAdvice" class="badge badge-matcha">Nordic/Light · Drop 203.0°C</span>
+        <span id="scaaAdvice" class="badge badge-matcha">Light · Drop 202.5°C</span>
       </div>
       <div class="row">
         <button id="btnConnectWs" class="btn btn-cyan">連線 ESP32-S3 (WS)</button>
@@ -132,12 +133,12 @@
       <div class="card">
         <div class="card-title"><span id="lblTelemetry">即時遙測</span><span class="num" style="color:var(--indigo)">MAX31855</span></div>
         <div class="grid-2">
-          <div class="mini-box"><span class="mini-label">豆溫 BT</span><div id="sideBT" class="mini-val num" style="color:var(--vermilion)">188.0°C</div></div>
-          <div class="mini-box"><span class="mini-label">進風 ET</span><div id="sideET" class="mini-val num">208.0°C</div></div>
-          <div class="mini-box"><span class="mini-label">目標 BT</span><div id="sideTarget" class="mini-val num" style="color:var(--indigo)">188.0°C</div></div>
-          <div class="mini-box"><span class="mini-label">下豆溫</span><div id="sideDrop" class="mini-val num" style="color:var(--matcha)">203.0°C</div></div>
+          <div class="mini-box"><span class="mini-label">豆溫 BT</span><div id="sideBT" class="mini-val num" style="color:var(--vermilion)">192.0°C</div></div>
+          <div class="mini-box"><span class="mini-label">進風 ET</span><div id="sideET" class="mini-val num">212.0°C</div></div>
+          <div class="mini-box"><span class="mini-label">目標 BT</span><div id="sideTarget" class="mini-val num" style="color:var(--indigo)">192.0°C</div></div>
+          <div class="mini-box"><span class="mini-label">下豆溫</span><div id="sideDrop" class="mini-val num" style="color:var(--matcha)">202.5°C</div></div>
           <div class="mini-box"><span class="mini-label">火力輸出</span><div id="sideGas" class="mini-val num" style="color:var(--vermilion)">86%</div></div>
-          <div class="mini-box"><span class="mini-label">風力 PWM</span><div id="sideAir" class="mini-val num" style="color:var(--cyan)">95%</div></div>
+          <div class="mini-box"><span class="mini-label">風力 PWM</span><div id="sideAir" class="mini-val num" style="color:var(--cyan)">96%</div></div>
         </div>
       </div>
 
@@ -153,20 +154,20 @@
           <button type="button" class="ctrl-nudge" data-nudge="gas" data-delta="5">+</button>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--cyan);margin-top:10px">
-          <span>風力 / PWM</span><span id="sideAirLabel" class="num">95%</span>
+          <span>風力 / PWM</span><span id="sideAirLabel" class="num">96%</span>
         </div>
         <div class="slider-wrap air">
           <button type="button" class="ctrl-nudge" data-nudge="air" data-delta="-5">-</button>
-          <input id="sideAirSlider" type="range" min="0" max="100" step="5" value="95" />
+          <input id="sideAirSlider" type="range" min="0" max="100" step="5" value="96" />
           <button type="button" class="ctrl-nudge" data-nudge="air" data-delta="5">+</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title"><span>階段與發展率 (DTR)</span></div>
-        <div class="phase-row"><span>脫水期 (04:00/150°C)</span><span class="num"><strong id="phaseDryTime">00:00</strong> · <span id="phaseDryPct">0.0%</span></span></div>
-        <div class="phase-row"><span>梅納期</span><span class="num"><strong id="phaseMailTime">00:00</strong> · <span id="phaseMailPct">0.0%</span></span></div>
-        <div class="phase-row"><span>發展期 (DTR)</span><span class="num"><strong id="phaseDevTime">00:00</strong> · <span id="phaseDevPct" style="color:var(--vermilion);font-weight:800">0.0%</span></span></div>
+        <div class="phase-row"><span>脫水期 (入豆→轉黃)</span><span class="num"><strong id="phaseDryTime">00:00</strong> · <span id="phaseDryPct">0.0%</span></span></div>
+        <div class="phase-row"><span>梅納期 (轉黃→一爆)</span><span class="num"><strong id="phaseMailTime">00:00</strong> · <span id="phaseMailPct">0.0%</span></span></div>
+        <div class="phase-row"><span>發展期 (一爆→下豆)</span><span class="num"><strong id="phaseDevTime">00:00</strong> · <span id="phaseDevPct" style="color:var(--vermilion);font-weight:800">0.0%</span></span></div>
       </div>
 
       <div class="card">
@@ -191,13 +192,17 @@
           <span><i class="swatch" style="background:#9CA3AF"></i>冠軍參考曲線</span>
           <span><i class="swatch" style="background:var(--ochre)"></i>火力 %</span>
           <span><i class="swatch" style="background:var(--cyan)"></i>風力 PWM %</span>
+          <span><i class="zone-swatch" style="background:rgba(46,111,94,0.16)"></i>脫水期</span>
+          <span><i class="zone-swatch" style="background:rgba(197,139,42,0.18)"></i>梅納期</span>
+          <span><i class="zone-swatch" style="background:rgba(200,75,49,0.18)"></i>發展期</span>
+          <span><i class="zone-swatch" style="background:rgba(43,122,139,0.15)"></i>冷卻期</span>
         </div>
         <div class="chart-box"><canvas id="roastCanvas"></canvas></div>
       </div>
 
       <div class="readout-strip">
         <div class="readout-box"><span class="readout-label">烘豆時間</span><div id="liveTime" class="readout-val num">00:00</div></div>
-        <div class="readout-box"><span class="readout-label">BT 豆溫 (°C)</span><div id="liveBT" class="readout-val num" style="color:var(--vermilion)">188.0</div></div>
+        <div class="readout-box"><span class="readout-label">BT 豆溫 (°C)</span><div id="liveBT" class="readout-val num" style="color:var(--vermilion)">192.0</div></div>
         <div class="readout-box"><span class="readout-label">瞬時 ROR (°C/m)</span><div id="liveROR" class="readout-val num" style="color:var(--indigo)">0.0</div></div>
         <div class="readout-box"><span class="readout-label">曲線溫差 (°C)</span><div id="liveDiff" class="readout-val num">0.0</div></div>
         <div class="readout-box"><span class="readout-label">發展率 DTR</span><div id="liveDTR" class="readout-val num" style="color:var(--matcha)">0.0%</div></div>
@@ -205,12 +210,13 @@
       </div>
 
       <div class="card action-bar">
-        <button id="btnCharge" class="btn btn-primary">入豆</button>
-        <label class="badge" style="gap:5px"><span>入豆溫</span><input id="inputChargeTemp" type="number" step="0.5" value="188.0" style="width:62px;padding:2px 5px" /></label>
+        <button id="btnCharge" class="btn btn-primary">入豆溫點</button>
+        <label class="badge" style="gap:5px"><span>入豆溫</span><input id="inputChargeTemp" type="number" step="0.5" value="192.0" style="width:62px;padding:2px 5px" /></label>
         <button id="btnTP" class="btn btn-matcha">回溫點</button>
         <button id="btnYellow" class="btn btn-ochre">轉黃點</button>
-        <button id="btnFC" class="btn btn-vermilion">一爆</button>
-        <button id="btnSC" class="btn" style="background:#7A3B4E;color:#fff;border-color:#7A3B4E">二爆</button>
+        <button id="btnMail" class="btn" style="background:#9A6B1F;color:#fff;border-color:#9A6B1F">梅納期</button>
+        <button id="btnFC" class="btn btn-vermilion">一爆點</button>
+        <button id="btnSC" class="btn" style="background:#7A3B4E;color:#fff;border-color:#7A3B4E">二爆點</button>
         <button id="btnMark" class="btn">標記點</button>
         <button id="btnDrop" class="btn btn-primary" style="margin-left:auto">下豆並冷卻</button>
       </div>
@@ -243,12 +249,11 @@
 
   <script>
     const I18N = {
-      zh: { title: 'RFB-1KG ESP32-S3 冠軍曲線控制台', subtitle: '歷年冠軍參考曲線・4m@150°C 平滑轉黃・1爆後 ROR 5-6°C/m', scaa: '目標 SCAA', importBtn: '匯入 CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
-      en: { title: 'RFB-1KG ESP32-S3 Champion Console', subtitle: 'WCRC-Inspired Champion Profiles · 4m@150°C · Post-FC ROR 5-6°C/m', scaa: 'Target SCAA', importBtn: 'Import CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
-      vi: { title: 'Bảng điều khiển RFB-1KG Champion', subtitle: 'Đường cong tham chiếu vô địch · 4p@150°C · Sau Nổ 1 ROR 5-6°C/p', scaa: 'SCAA mục tiêu', importBtn: 'Nhập CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
+      zh: { title: 'RFB-1KG ESP32-S3 冠軍曲線控制台', subtitle: '完整階段標註・4m@150°C 平滑轉黃・1爆後 ROR 5-6°C/m', scaa: '目標 SCAA', importBtn: '匯入 CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
+      en: { title: 'RFB-1KG ESP32-S3 Champion Console', subtitle: 'Full Phase Markers · 4m@150°C · Post-FC ROR 5-6°C/m', scaa: 'Target SCAA', importBtn: 'Import CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
+      vi: { title: 'Bảng điều khiển RFB-1KG Champion', subtitle: 'Đầy đủ mốc giai đoạn · 4p@150°C · Sau Nổ 1 ROR 5-6°C/p', scaa: 'SCAA mục tiêu', importBtn: 'Nhập CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
     };
 
-    // 歷年烘豆冠軍參考曲線參數（皆統一 240s/150°C 平滑轉黃與 1 爆後 ROR 5-6°C/m 目標）
     const CHAMPION_PROFILES = [
       { id: 'wcrc_2013_nordic', name: 'WCRC 2013 Style — Nordic Clean Filter', level: 'Light', scaa: 78, charge: 192.0, tpTime: 68, tpTemp: 96.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 646, dropTemp: 202.5, gasBase: 86, airBase: 96 },
       { id: 'wcrc_2014_sweet', name: 'WCRC 2014 Style — High-Sweetness Washed', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 95.8, yellowTime: 240, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 205.5, gasBase: 85, airBase: 95 },
@@ -269,7 +274,7 @@
       ws: null, profile: CHAMPION_PROFILES[0], targetScaa: 78, rorWindow: 30, fcAlertTemp: 196,
       maxMinutes: 15, wsUrl: 'ws://192.168.4.1:81', timeSec: 0, bt: 192.0, et: 212.0,
       targetBt: 192.0, gas: 86, air: 96, pidIntegral: 0, prevErr: 0, prevDeriv: 0,
-      alertCount: 0, tpTime: null, yellowTime: null, fcTime: null, scTime: null, dropTime: null,
+      alertCount: 0, chargeTime: 0, tpTime: null, yellowTime: null, mailTime: null, fcTime: null, scTime: null, dropTime: null,
       dropTemp: 202.5, data: [], markers: [], targetCurve: [], logs: []
     };
 
@@ -287,6 +292,10 @@
       $('statusMsgBar').textContent = line;
     }
 
+    function addMarker(type, label, color) {
+      state.markers.push({ type, t: state.timeSec, bt: state.bt, label, color });
+    }
+
     function applyLanguage(lang) {
       state.lang = I18N[lang] ? lang : 'zh';
       const d = I18N[state.lang];
@@ -296,7 +305,7 @@
       $('btnAutoControlToggle').textContent = state.autoControl ? d.autoOn : d.autoOff;
     }
 
-    function scaaToDropTemp(scaa) { return Number((223 - (clamp(Number(scaa) || 76, 30, 95) - 35) * 0.34).toFixed(1)); }
+    function scaaToDropTemp(scaa) { return Number((223 - (clamp(Number(scaa) || 78, 30, 95) - 35) * 0.34).toFixed(1)); }
 
     function buildTargetCurve(p) {
       const maxSec = state.maxMinutes * 60;
@@ -367,14 +376,14 @@
     }
 
     function startRoast() {
-      state.mode = 'ROASTING'; state.timeSec = 0;
+      state.mode = 'ROASTING'; state.timeSec = 0; state.chargeTime = 0;
       state.bt = parseFloat($('inputChargeTemp').value) || state.profile.charge; state.et = state.bt + 20;
-      state.tpTime = null; state.yellowTime = null; state.fcTime = null; state.scTime = null; state.dropTime = null;
+      state.tpTime = null; state.yellowTime = null; state.mailTime = null; state.fcTime = null; state.scTime = null; state.dropTime = null;
       state.pidIntegral = 0; state.prevErr = 0; state.prevDeriv = 0;
-      state.markers = [{ t: 0, bt: state.bt, label: '入豆' }];
+      state.markers = [{ type: 'charge', t: 0, bt: state.bt, label: '入豆溫點', color: '#1F3A52' }];
       state.data = [{ t: 0, bt: state.bt, et: state.et, targetBt: state.bt, ror: 0, gas: state.gas, air: state.air }];
       state.simRunning = true; $('btnSimToggle').textContent = '停止模擬烘豆';
-      appendLog(`開始烘豆：${state.profile.name} (${state.bt.toFixed(1)}°C)`);
+      appendLog(`入豆溫點：${state.bt.toFixed(1)}°C (${state.profile.name})`);
     }
 
     function stepSimulation() {
@@ -387,17 +396,23 @@
         const ror = calcROR();
         if (state.autoControl) { const c = computeAutoControl(ror); state.gas = c.gas; state.air = c.air; state.targetBt = c.tgtBt; }
         else state.targetBt = getTargetAt(state.timeSec).bt;
-        if (state.tpTime === null && state.timeSec >= state.profile.tpTime) { state.tpTime = state.timeSec; state.markers.push({ t: state.timeSec, bt: state.bt, label: 'TP' }); }
-        if (state.yellowTime === null && (state.timeSec >= 240 || state.bt >= 150.0)) { state.yellowTime = state.timeSec; state.markers.push({ t: state.timeSec, bt: state.bt, label: '150°C' }); }
-        if (state.fcTime === null && state.bt >= state.profile.fcTemp) { state.fcTime = state.timeSec; state.markers.push({ t: state.timeSec, bt: state.bt, label: 'FC' }); }
+        if (state.tpTime === null && state.timeSec >= state.profile.tpTime) {
+          state.tpTime = state.timeSec; addMarker('tp', '回溫點', '#2E6F5E'); appendLog(`回溫點 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C`);
+        }
+        if (state.yellowTime === null && (state.timeSec >= 240 || state.bt >= 150.0)) {
+          state.yellowTime = state.timeSec; state.mailTime = state.timeSec;
+          addMarker('yellow', '轉黃/梅納期', '#C58B2A'); appendLog(`轉黃點與梅納期起點 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C`);
+        }
+        if (state.fcTime === null && state.bt >= state.profile.fcTemp) {
+          state.fcTime = state.timeSec; addMarker('fc', '一爆點/發展期', '#C84B31'); appendLog(`一爆點 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C`);
+        }
         const ratePerSec = state.fcTime !== null ? clamp(state.profile.fcRorTarget || 5.5, 5.0, 6.0) / 60 : ((state.gas - 50) * 0.045 + (state.targetBt - state.bt) * 0.05);
         state.bt = clamp(state.bt + ratePerSec, 25, 272);
         state.et = state.bt + state.gas * 0.25 - state.air * 0.07;
         const dtrExceeded = state.fcTime !== null && calcDTR() >= (state.profile.maxDevRatio || 20);
         if (state.bt >= state.dropTemp || state.timeSec >= state.profile.dropTime || dtrExceeded) {
           state.dropTime = state.timeSec; state.dropTemp = state.bt; state.mode = 'COOLING';
-          state.markers.push({ t: state.timeSec, bt: state.bt, label: 'Drop' });
-          appendLog(`下豆冷卻：${state.bt.toFixed(1)}°C，DTR ${calcDTR().toFixed(1)}%`);
+          addMarker('drop', '下豆冷卻', '#2B7A8B'); appendLog(`下豆冷卻 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C · DTR ${calcDTR().toFixed(1)}%`);
         }
       } else if (state.mode === 'COOLING') {
         state.gas = 0; state.air = 100; state.bt = Math.max(25, state.bt - 1.5); state.et = Math.max(25, state.et - 2.0);
@@ -410,19 +425,79 @@
 
     function drawChart() {
       const canvas = $('roastCanvas'), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(300, rect.width * dpr); canvas.height = Math.max(200, rect.height * dpr);
+      canvas.width = Math.max(300, rect.width * dpr); canvas.height = Math.max(240, rect.height * dpr);
       const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const w = rect.width, h = rect.height, pad = { l: 48, r: 36, t: 16, b: 26 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const w = rect.width, h = rect.height, pad = { l: 48, r: 36, t: 34, b: 36 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
       ctx.clearRect(0, 0, w, h);
+
       const maxT = Math.max(state.maxMinutes * 60, state.timeSec + 60);
-      const xOf = t => pad.l + (t / maxT) * pw, yTemp = temp => pad.t + ph - ((temp - 40) / 220) * ph, yRight = v => pad.t + ph - (clamp(v, 0, 100) / 100) * ph;
+      const xOf = t => pad.l + (t / maxT) * pw;
+      const yTemp = temp => pad.t + ph - ((temp - 40) / 220) * ph;
+      const yRight = v => pad.t + ph - (clamp(v, 0, 100) / 100) * ph;
+
+      // 階段色塊：脫水期 -> 梅納期 -> 發展期 -> 冷卻期
+      const endRoast = state.dropTime !== null ? state.dropTime : state.timeSec;
+      const dryEnd = state.yellowTime !== null ? state.yellowTime : Math.min(endRoast, 240);
+      const mailStart = state.mailTime !== null ? state.mailTime : dryEnd;
+      const fcStart = state.fcTime !== null ? state.fcTime : endRoast;
+      const zones = [
+        { s: 0, e: Math.min(dryEnd, endRoast), color: 'rgba(46,111,94,0.11)', label: '脫水期' },
+        { s: Math.min(mailStart, endRoast), e: Math.min(fcStart, endRoast), color: 'rgba(197,139,42,0.13)', label: '梅納期' },
+        { s: Math.min(fcStart, endRoast), e: endRoast, color: 'rgba(200,75,49,0.13)', label: '發展期' },
+        { s: state.dropTime !== null ? state.dropTime : maxT, e: state.mode === 'COOLING' || state.dropTime !== null ? state.timeSec : state.dropTime, color: 'rgba(43,122,139,0.12)', label: '冷卻期' }
+      ];
+      zones.forEach(z => {
+        if (z.e !== null && z.e > z.s) {
+          const x1 = xOf(z.s), x2 = xOf(z.e);
+          ctx.fillStyle = z.color; ctx.fillRect(x1, pad.t, x2 - x1, ph);
+          if (x2 - x1 > 34) { ctx.fillStyle = '#3C4643'; ctx.font = 'bold 10px sans-serif'; ctx.fillText(z.label, x1 + 4, pad.t + 12); }
+        }
+      });
+
+      // 溫度格線與 Y 軸
       ctx.strokeStyle = '#E6EAE4';
-      for (let temp = 40; temp <= 260; temp += 20) { const y = yTemp(temp); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.fillStyle = '#5C6662'; ctx.font = '10px sans-serif'; ctx.fillText(temp, 14, y + 3); }
-      if (state.targetCurve.length) { ctx.strokeStyle = '#9CA3AF'; ctx.setLineDash([5, 4]); ctx.beginPath(); state.targetCurve.forEach((p, i) => i ? ctx.lineTo(xOf(p.t), yTemp(p.bt)) : ctx.moveTo(xOf(p.t), yTemp(p.bt))); ctx.stroke(); ctx.setLineDash([]); }
-      if (!state.data.length) return;
-      ctx.strokeStyle = '#C58B2A'; ctx.beginPath(); state.data.forEach((d, i) => i ? ctx.lineTo(xOf(d.t), yRight(d.gas)) : ctx.moveTo(xOf(d.t), yRight(d.gas))); ctx.stroke();
-      ctx.strokeStyle = '#2B7A8B'; ctx.beginPath(); state.data.forEach((d, i) => i ? ctx.lineTo(xOf(d.t), yRight(d.air)) : ctx.moveTo(xOf(d.t), yRight(d.air))); ctx.stroke();
-      ctx.strokeStyle = '#C84B31'; ctx.lineWidth = 2.4; ctx.beginPath(); state.data.forEach((d, i) => i ? ctx.lineTo(xOf(d.t), yTemp(d.bt)) : ctx.moveTo(xOf(d.t), yTemp(d.bt))); ctx.stroke();
+      for (let temp = 40; temp <= 260; temp += 20) {
+        const y = yTemp(temp);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        ctx.fillStyle = '#5C6662'; ctx.font = '10px sans-serif'; ctx.fillText(temp, 14, y + 3);
+      }
+
+      // 時間點刻度 (每 60 秒 MM:SS)
+      for (let t = 0; t <= maxT; t += 60) {
+        const x = xOf(t);
+        ctx.strokeStyle = '#EEF1EC'; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = '#4A5451'; ctx.font = '10px monospace'; ctx.fillText(fmtTime(t), x - 14, pad.t + ph + 16);
+      }
+
+      // 目標曲線
+      if (state.targetCurve.length) {
+        ctx.strokeStyle = '#9CA3AF'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath();
+        state.targetCurve.forEach((p, i) => i ? ctx.lineTo(xOf(p.t), yTemp(p.bt)) : ctx.moveTo(xOf(p.t), yTemp(p.bt)));
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      if (state.data.length) {
+        ctx.strokeStyle = '#C58B2A'; ctx.lineWidth = 1.2; ctx.beginPath();
+        state.data.forEach((d, i) => i ? ctx.lineTo(xOf(d.t), yRight(d.gas)) : ctx.moveTo(xOf(d.t), yRight(d.gas))); ctx.stroke();
+        ctx.strokeStyle = '#2B7A8B'; ctx.lineWidth = 1.2; ctx.beginPath();
+        state.data.forEach((d, i) => i ? ctx.lineTo(xOf(d.t), yRight(d.air)) : ctx.moveTo(xOf(d.t), yRight(d.air))); ctx.stroke();
+        ctx.strokeStyle = '#C84B31'; ctx.lineWidth = 2.4; ctx.beginPath();
+        state.data.forEach((d, i) => i ? ctx.lineTo(xOf(d.t), yTemp(d.bt)) : ctx.moveTo(xOf(d.t), yTemp(d.bt))); ctx.stroke();
+      }
+
+      // 事件標記線與時間/溫度標籤
+      state.markers.forEach((m, idx) => {
+        const x = xOf(m.t), y = yTemp(m.bt);
+        ctx.save();
+        ctx.strokeStyle = m.color || '#1C2120'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = m.color || '#1C2120'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+        const tag = `${m.label} ${fmtTime(m.t)} · ${m.bt.toFixed(1)}°C`;
+        const ly = pad.t + 12 + (idx % 2) * 13;
+        ctx.font = 'bold 10px sans-serif'; ctx.fillText(tag, Math.min(pad.l + pw - 96, x + 4), ly);
+        ctx.restore();
+      });
     }
 
     function updateUI() {
@@ -436,13 +511,22 @@
       $('liveTime').textContent = fmtTime(state.timeSec); $('liveBT').textContent = state.bt.toFixed(1);
       $('liveROR').textContent = ror.toFixed(1); $('liveDiff').textContent = (state.bt - state.targetBt).toFixed(1);
       $('liveDTR').textContent = `${dtr.toFixed(1)}%`; $('alertCounterBox').textContent = String(state.alertCount);
+
+      const total = Math.max(1, state.dropTime !== null ? state.dropTime : state.timeSec);
+      const dryEnd = state.yellowTime !== null ? state.yellowTime : Math.min(state.timeSec, 240);
+      const mailStart = state.mailTime !== null ? state.mailTime : dryEnd;
+      const fcStart = state.fcTime !== null ? state.fcTime : Math.max(mailStart, state.timeSec);
+      const devEnd = state.fcTime !== null ? Math.max(fcStart, state.dropTime !== null ? state.dropTime : state.timeSec) : fcStart;
+      $('phaseDryTime').textContent = fmtTime(dryEnd); $('phaseDryPct').textContent = `${((dryEnd / total) * 100).toFixed(1)}%`;
+      $('phaseMailTime').textContent = fmtTime(Math.max(0, fcStart - mailStart)); $('phaseMailPct').textContent = `${((Math.max(0, fcStart - mailStart) / total) * 100).toFixed(1)}%`;
+      $('phaseDevTime').textContent = fmtTime(Math.max(0, devEnd - fcStart)); $('phaseDevPct').textContent = `${dtr.toFixed(1)}%`;
     }
 
     $('profileSelect').innerHTML = CHAMPION_PROFILES.map(p => `<option value="${p.id}">${p.name} · ROR ${p.fcRorTarget.toFixed(1)}</option>`).join('');
     $('profileSelect').onchange = e => applyProfile(e.target.value);
     document.querySelectorAll('#langGroup .seg-btn').forEach(b => { b.onclick = () => applyLanguage(b.dataset.lang); });
     document.querySelectorAll('#speedGroup .seg-btn').forEach(b => { b.onclick = () => { document.querySelectorAll('#speedGroup .seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); state.speed = Number(b.dataset.speed); }; });
-    $('scaaInput').onchange = e => { state.targetScaa = clamp(Number(e.target.value) || 76, 30, 95); state.dropTemp = scaaToDropTemp(state.targetScaa); $('scaaAdvice').textContent = `SCAA ${state.targetScaa} · Drop ${state.dropTemp.toFixed(1)}°C`; buildTargetCurve(state.profile); updateUI(); drawChart(); };
+    $('scaaInput').onchange = e => { state.targetScaa = clamp(Number(e.target.value) || 78, 30, 95); state.dropTemp = scaaToDropTemp(state.targetScaa); $('scaaAdvice').textContent = `SCAA ${state.targetScaa} · Drop ${state.dropTemp.toFixed(1)}°C`; buildTargetCurve(state.profile); updateUI(); drawChart(); };
     $('fileInput').onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return; const text = await file.text();
       if (file.name.endsWith('.json')) { const p = JSON.parse(text); if (Array.isArray(p.data)) state.data = p.data; if (Array.isArray(p.markers)) state.markers = p.markers; }
@@ -458,18 +542,25 @@
     document.querySelectorAll('[data-nudge]').forEach(b => { b.onclick = () => { state.autoControl = false; applyLanguage(state.lang); const d = Number(b.dataset.delta); if (b.dataset.nudge === 'gas') state.gas = clamp(state.gas + d, 0, 100); else state.air = clamp(state.air + d, 0, 100); updateUI(); }; });
     $('btnAutoControlToggle').onclick = () => { state.autoControl = !state.autoControl; applyLanguage(state.lang); };
     $('btnAutoStart').onclick = startRoast; $('btnCharge').onclick = startRoast;
+    $('btnTP').onclick = () => { state.tpTime = state.timeSec; addMarker('tp', '回溫點', '#2E6F5E'); drawChart(); updateUI(); };
+    $('btnYellow').onclick = () => { state.yellowTime = state.timeSec; addMarker('yellow', '轉黃點', '#C58B2A'); drawChart(); updateUI(); };
+    $('btnMail').onclick = () => { state.mailTime = state.timeSec; addMarker('mail', '梅納期', '#9A6B1F'); drawChart(); updateUI(); };
+    $('btnFC').onclick = () => { state.fcTime = state.timeSec; addMarker('fc', '一爆點', '#C84B31'); drawChart(); updateUI(); };
+    $('btnSC').onclick = () => { state.scTime = state.timeSec; addMarker('sc', '二爆點', '#7A3B4E'); drawChart(); updateUI(); };
+    $('btnMark').onclick = () => { addMarker('mark', '標記點', '#1C2120'); drawChart(); };
     $('btnSimToggle').onclick = () => { if (state.mode === 'IDLE') startRoast(); else { state.simRunning = !state.simRunning; $('btnSimToggle').textContent = state.simRunning ? '停止模擬烘豆' : '啟動模擬烘豆'; } };
-    $('btnCoolStop').onclick = () => { state.mode = 'COOLING'; state.simRunning = true; state.gas = 0; state.air = 100; };
-    $('btnDrop').onclick = () => { state.dropTime = state.timeSec; state.dropTemp = state.bt; state.mode = 'COOLING'; state.gas = 0; state.air = 100; };
+    $('btnCoolStop').onclick = () => { state.mode = 'COOLING'; state.simRunning = true; state.gas = 0; state.air = 100; addMarker('cool', '冷卻期', '#2B7A8B'); drawChart(); };
+    $('btnDrop').onclick = () => { state.dropTime = state.timeSec; state.dropTemp = state.bt; state.mode = 'COOLING'; state.gas = 0; state.air = 100; addMarker('drop', '下豆冷卻', '#2B7A8B'); drawChart(); };
     $('btnClearAlert').onclick = () => { state.alertCount = 0; updateUI(); };
     $('btnParamsModal').onclick = () => $('paramsModal').classList.add('open'); $('btnCloseModal').onclick = () => $('paramsModal').classList.remove('open');
     $('btnSaveParams').onclick = () => { state.rorWindow = clamp(Number($('paramRorWindow').value) || 30, 5, 60); state.fcAlertTemp = clamp(Number($('paramFcTemp').value) || 196, 180, 215); state.maxMinutes = clamp(Number($('paramMaxMin').value) || 15, 10, 25); state.wsUrl = $('paramWsUrl').value.trim() || state.wsUrl; buildTargetCurve(state.profile); $('paramsModal').classList.remove('open'); drawChart(); };
+    $('btnGenData').onclick = () => appendLog(`摘要 | ${state.profile.name} | 時間 ${fmtTime(state.timeSec)} | BT ${state.bt.toFixed(1)}°C | ROR ${calcROR().toFixed(1)} | DTR ${calcDTR().toFixed(1)}%`);
 
     let last = performance.now(), acc = 0;
     function loop(now) { acc += ((now - last) / 1000) * state.speed; last = now; if (state.simRunning) while (acc >= 1) { stepSimulation(); acc -= 1; } requestAnimationFrame(loop); }
 
     applyProfile(CHAMPION_PROFILES[0].id); applyLanguage('zh');
-    appendLog('已切換為 12 組歷年烘豆冠軍參考曲線 (04:00/150°C 平滑轉黃 · 1 爆後 ROR 5–6°C/m)。');
+    appendLog('已啟用完整階段色塊與時間點標註（入豆溫點、回溫點、轉黃點、梅納期、一爆點、發展期、冷卻期）。');
     requestAnimationFrame(loop);
   </script>
 </body>
