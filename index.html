@@ -62,7 +62,7 @@
     .legend-bar span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
     .zone-swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; border: 1px solid rgba(0,0,0,0.12); }
-    .chart-box { position: relative; width: 100%; height: 420px; }
+    .chart-box { position: relative; width: 100%; height: 430px; }
     canvas#roastCanvas { width: 100%; height: 100%; display: block; background: #fff; border: 1px solid var(--border); border-radius: 6px; }
     .readout-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
     .readout-box { background: var(--panel-sub); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
@@ -83,7 +83,7 @@
         <span class="brand-dot" id="connDot"></span>
         <div>
           <h1 class="title" id="uiTitle">RFB-1KG ESP32-S3 冠軍曲線控制台</h1>
-          <div class="subtitle" id="uiSubtitle">12 冠軍曲線・錯開階段標註・4m@150°C 平滑轉黃・1爆後 ROR 5-6°C/m</div>
+          <div class="subtitle" id="uiSubtitle">12 冠軍曲線・進程階段色塊・梅納期 MM:SS·%・4m@150°C・1爆後 ROR 5-6°C/m</div>
         </div>
       </div>
       <div class="row">
@@ -249,9 +249,9 @@
 
   <script>
     const I18N = {
-      zh: { title: 'RFB-1KG ESP32-S3 冠軍曲線控制台', subtitle: '12 冠軍曲線・錯開階段標註・4m@150°C 平滑轉黃・1爆後 ROR 5-6°C/m', scaa: '目標 SCAA', importBtn: '匯入 CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
-      en: { title: 'RFB-1KG ESP32-S3 Champion Console', subtitle: '12 Champion Profiles · Staggered Phases · 4m@150°C · Post-FC ROR 5-6°C/m', scaa: 'Target SCAA', importBtn: 'Import CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
-      vi: { title: 'Bảng điều khiển RFB-1KG Champion', subtitle: '12 Đường cong vô địch · Phân tầng giai đoạn · 4p@150°C · ROR 5-6°C/p', scaa: 'SCAA mục tiêu', importBtn: 'Nhập CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
+      zh: { title: 'RFB-1KG ESP32-S3 冠軍曲線控制台', subtitle: '12 冠軍曲線・進程階段色塊・梅納期 MM:SS·%・4m@150°C・1爆後 ROR 5-6°C/m', scaa: '目標 SCAA', importBtn: '匯入 CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
+      en: { title: 'RFB-1KG ESP32-S3 Champion Console', subtitle: '12 Champion Profiles · Progressive Phases · Maillard MM:SS·% · 4m@150°C', scaa: 'Target SCAA', importBtn: 'Import CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
+      vi: { title: 'Bảng điều khiển RFB-1KG Champion', subtitle: '12 Đường cong vô địch · Giai đoạn tiến trình · Maillard MM:SS·%', scaa: 'SCAA mục tiêu', importBtn: 'Nhập CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
     };
 
     const CHAMPION_PROFILES = [
@@ -271,7 +271,7 @@
 
     const state = {
       lang: 'zh', speed: 1, mode: 'IDLE', simRunning: false, autoControl: true,
-      ws: null, profile: CHAMPION_PROFILES[0], targetScaa: 78, rorWindow: 30, fcAlertTemp: 196,
+      ws: null, port: null, profile: CHAMPION_PROFILES[0], targetScaa: 78, rorWindow: 30, fcAlertTemp: 196,
       maxMinutes: 15, wsUrl: 'ws://192.168.4.1:81', timeSec: 0, bt: 192.0, et: 212.0,
       targetBt: 192.0, gas: 86, air: 96, pidIntegral: 0, prevErr: 0, prevDeriv: 0,
       alertCount: 0, chargeTime: 0, tpTime: null, yellowTime: null, mailTime: null, fcTime: null, scTime: null, dropTime: null,
@@ -401,10 +401,10 @@
         }
         if (state.yellowTime === null && (state.timeSec >= 240 || state.bt >= 150.0)) {
           state.yellowTime = state.timeSec; state.mailTime = state.timeSec;
-          addMarker('yellow', '轉黃/梅納期', '#C58B2A'); appendLog(`轉黃點與梅納期起點 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C`);
+          addMarker('yellow', '轉黃點', '#C58B2A'); appendLog(`轉黃點與梅納期起點 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C`);
         }
         if (state.fcTime === null && state.bt >= state.profile.fcTemp) {
-          state.fcTime = state.timeSec; addMarker('fc', '一爆點/發展期', '#C84B31'); appendLog(`一爆點 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C`);
+          state.fcTime = state.timeSec; addMarker('fc', '一爆點', '#C84B31'); appendLog(`一爆點 ${fmtTime(state.timeSec)} · ${state.bt.toFixed(1)}°C`);
         }
         const ratePerSec = state.fcTime !== null ? clamp(state.profile.fcRorTarget || 5.5, 5.0, 6.0) / 60 : ((state.gas - 50) * 0.045 + (state.targetBt - state.bt) * 0.05);
         state.bt = clamp(state.bt + ratePerSec, 25, 272);
@@ -427,7 +427,7 @@
       const canvas = $('roastCanvas'), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       canvas.width = Math.max(300, rect.width * dpr); canvas.height = Math.max(240, rect.height * dpr);
       const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const w = rect.width, h = rect.height, pad = { l: 48, r: 36, t: 48, b: 36 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const w = rect.width, h = rect.height, pad = { l: 48, r: 36, t: 54, b: 36 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
       ctx.clearRect(0, 0, w, h);
 
       const maxT = Math.max(state.maxMinutes * 60, state.timeSec + 60);
@@ -435,31 +435,51 @@
       const yTemp = temp => pad.t + ph - ((temp - 40) / 220) * ph;
       const yRight = v => pad.t + ph - (clamp(v, 0, 100) / 100) * ph;
 
-      const endRoast = state.dropTime !== null ? state.dropTime : state.timeSec;
-      const dryEnd = state.yellowTime !== null ? state.yellowTime : Math.min(endRoast, 240);
-      const mailStart = state.mailTime !== null ? state.mailTime : dryEnd;
-      const fcStart = state.fcTime !== null ? state.fcTime : endRoast;
-      const zones = [
-        { s: 0, e: Math.min(dryEnd, endRoast), color: 'rgba(46,111,94,0.11)', label: '脫水期' },
-        { s: Math.min(mailStart, endRoast), e: Math.min(fcStart, endRoast), color: 'rgba(197,139,42,0.13)', label: '梅納期' },
-        { s: Math.min(fcStart, endRoast), e: endRoast, color: 'rgba(200,75,49,0.13)', label: '發展期' },
-        { s: state.dropTime !== null ? state.dropTime : maxT, e: (state.mode === 'COOLING' || state.dropTime !== null) ? state.timeSec : null, color: 'rgba(43,122,139,0.12)', label: '冷卻期' }
-      ];
+      // 依烘焙進程逐段顯現色塊（IDLE 不畫進行中階段）
+      if (state.mode !== 'IDLE' || state.data.length > 1) {
+        const endRoast = state.dropTime !== null ? state.dropTime : state.timeSec;
+        const totalRoast = Math.max(1, endRoast);
+        const hasYellow = state.yellowTime !== null;
+        const hasFC = state.fcTime !== null;
+        const dryEnd = hasYellow ? Math.min(state.yellowTime, endRoast) : endRoast;
+        const mailStart = state.mailTime !== null ? state.mailTime : state.yellowTime;
 
-      let lastZoneTextRight = -Infinity;
-      zones.forEach((z, i) => {
-        if (z.e === null || z.e <= z.s) return;
-        const x1 = xOf(z.s), x2 = xOf(z.e), zw = x2 - x1;
-        ctx.fillStyle = z.color; ctx.fillRect(x1, pad.t, zw, ph);
-        ctx.font = 'bold 10px sans-serif';
-        const textW = ctx.measureText(z.label).width;
-        const staggerY = pad.t + 12 + (i % 2) * 13;
-        let tx = Math.max(x1 + 4, lastZoneTextRight + 6);
-        if (zw >= textW + 6 && tx + textW <= pad.l + pw) {
-          ctx.fillStyle = '#2B3532'; ctx.fillText(z.label, tx, staggerY);
-          lastZoneTextRight = tx + textW;
+        const zones = [];
+        if (dryEnd > 0) {
+          const dryPct = ((dryEnd / totalRoast) * 100).toFixed(1);
+          zones.push({ s: 0, e: dryEnd, color: 'rgba(46,111,94,0.11)', label: `脫水期 ${fmtTime(dryEnd)} · ${dryPct}%`, lane: 0 });
         }
-      });
+        if (hasYellow && mailStart !== null && endRoast > mailStart) {
+          const mailEnd = hasFC ? Math.min(state.fcTime, endRoast) : endRoast;
+          if (mailEnd > mailStart) {
+            const mailElapsed = Math.max(0, mailEnd - mailStart);
+            const mailPct = ((mailElapsed / totalRoast) * 100).toFixed(1);
+            zones.push({ s: mailStart, e: mailEnd, color: 'rgba(197,139,42,0.15)', label: `梅納期 ${fmtTime(mailElapsed)} · ${mailPct}%`, lane: 1 });
+          }
+        }
+        if (hasFC && endRoast > state.fcTime) {
+          const devElapsed = Math.max(0, endRoast - state.fcTime);
+          const devPct = ((devElapsed / totalRoast) * 100).toFixed(1);
+          zones.push({ s: state.fcTime, e: endRoast, color: 'rgba(200,75,49,0.13)', label: `發展期 ${fmtTime(devElapsed)} · ${devPct}%`, lane: 0 });
+        }
+        if (state.dropTime !== null && state.timeSec > state.dropTime) {
+          const coolElapsed = Math.max(0, state.timeSec - state.dropTime);
+          zones.push({ s: state.dropTime, e: state.timeSec, color: 'rgba(43,122,139,0.12)', label: `冷卻期 ${fmtTime(coolElapsed)}`, lane: 1 });
+        }
+
+        zones.forEach(z => {
+          const x1 = xOf(z.s), x2 = xOf(z.e), zw = x2 - x1;
+          ctx.fillStyle = z.color; ctx.fillRect(x1, pad.t, zw, ph);
+          ctx.font = 'bold 10px sans-serif';
+          const textW = ctx.measureText(z.label).width;
+          if (zw >= textW + 10) {
+            const cx = clamp(x1 + zw / 2 - textW / 2, x1 + 4, x2 - textW - 4);
+            const cy = pad.t + 13 + z.lane * 14;
+            ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(cx - 3, cy - 10, textW + 6, 13);
+            ctx.fillStyle = '#2B3532'; ctx.fillText(z.label, cx, cy);
+          }
+        });
+      }
 
       ctx.strokeStyle = '#E6EAE4';
       for (let temp = 40; temp <= 260; temp += 20) {
@@ -490,7 +510,8 @@
       }
 
       const placedBoxes = [];
-      state.markers.forEach(m => {
+      const sortedMarkers = [...state.markers].sort((a, b) => a.t - b.t);
+      sortedMarkers.forEach(m => {
         const x = xOf(m.t), y = yTemp(m.bt);
         ctx.save();
         ctx.strokeStyle = m.color || '#1C2120'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
@@ -501,15 +522,16 @@
         const tag = `${m.label} ${fmtTime(m.t)}·${m.bt.toFixed(1)}°`;
         ctx.font = 'bold 10px sans-serif';
         const tw = ctx.measureText(tag).width + 6, th = 13;
-        let tx = clamp(x + 4, pad.l + 2, pad.l + pw - tw);
-        let ty = clamp(y - 16, pad.t + 28, pad.t + ph - th - 4);
-        for (const dy of [0, -15, 15, -30, 30]) {
-          const candY = clamp(ty + dy, pad.t + 28, pad.t + ph - th - 4);
-          const hit = placedBoxes.some(b => tx < b.x + b.w + 3 && tx + tw + 3 > b.x && candY < b.y + b.h + 2 && candY + th + 2 > b.y);
+        let tx = clamp(x + 6, pad.l + 2, pad.l + pw - tw);
+        let ty = clamp(y - 14, pad.t + 34, pad.t + ph - th - 4);
+        const offsets = m.type === 'yellow' ? [0, 16, -16, 32] : [0, -16, 16, -32, 32];
+        for (const dy of offsets) {
+          const candY = clamp(ty + dy, pad.t + 34, pad.t + ph - th - 4);
+          const hit = placedBoxes.some(b => tx < b.x + b.w + 4 && tx + tw + 4 > b.x && candY < b.y + b.h + 2 && candY + th + 2 > b.y);
           if (!hit) { ty = candY; break; }
         }
         placedBoxes.push({ x: tx, y: ty, w: tw, h: th });
-        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillRect(tx - 2, ty - 10, tw, th);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(tx - 2, ty - 10, tw, th);
         ctx.fillStyle = m.color || '#1C2120'; ctx.fillText(tag, tx, ty);
         ctx.restore();
       });
@@ -558,8 +580,8 @@
     $('btnAutoControlToggle').onclick = () => { state.autoControl = !state.autoControl; applyLanguage(state.lang); };
     $('btnAutoStart').onclick = startRoast; $('btnCharge').onclick = startRoast;
     $('btnTP').onclick = () => { state.tpTime = state.timeSec; addMarker('tp', '回溫點', '#2E6F5E'); drawChart(); updateUI(); };
-    $('btnYellow').onclick = () => { state.yellowTime = state.timeSec; addMarker('yellow', '轉黃點', '#C58B2A'); drawChart(); updateUI(); };
-    $('btnMail').onclick = () => { state.mailTime = state.timeSec; addMarker('mail', '梅納期', '#9A6B1F'); drawChart(); updateUI(); };
+    $('btnYellow').onclick = () => { state.yellowTime = state.timeSec; if (state.mailTime === null) state.mailTime = state.timeSec; addMarker('yellow', '轉黃點', '#C58B2A'); drawChart(); updateUI(); };
+    $('btnMail').onclick = () => { state.mailTime = state.timeSec; if (state.yellowTime === null) state.yellowTime = state.timeSec; addMarker('mail', '梅納期起點', '#9A6B1F'); drawChart(); updateUI(); };
     $('btnFC').onclick = () => { state.fcTime = state.timeSec; addMarker('fc', '一爆點', '#C84B31'); drawChart(); updateUI(); };
     $('btnSC').onclick = () => { state.scTime = state.timeSec; addMarker('sc', '二爆點', '#7A3B4E'); drawChart(); updateUI(); };
     $('btnMark').onclick = () => { addMarker('mark', '標記點', '#1C2120'); drawChart(); };
@@ -571,11 +593,41 @@
     $('btnSaveParams').onclick = () => { state.rorWindow = clamp(Number($('paramRorWindow').value) || 30, 5, 60); state.fcAlertTemp = clamp(Number($('paramFcTemp').value) || 196, 180, 215); state.maxMinutes = clamp(Number($('paramMaxMin').value) || 15, 10, 25); state.wsUrl = $('paramWsUrl').value.trim() || state.wsUrl; buildTargetCurve(state.profile); $('paramsModal').classList.remove('open'); drawChart(); };
     $('btnGenData').onclick = () => appendLog(`摘要 | ${state.profile.name} | 時間 ${fmtTime(state.timeSec)} | BT ${state.bt.toFixed(1)}°C | ROR ${calcROR().toFixed(1)} | DTR ${calcDTR().toFixed(1)}%`);
 
+    $('btnConnectWs').onclick = () => {
+      if (state.ws && state.ws.readyState === WebSocket.OPEN) { state.ws.close(); return; }
+      const ws = new WebSocket(state.wsUrl);
+      state.ws = ws;
+      ws.onopen = () => { $('connStatus').textContent = '狀態: WS 已連線'; $('connDot').style.background = '#2E6F5E'; appendLog(`已連線 ESP32-S3 (${state.wsUrl})`); };
+      ws.onclose = () => { $('connStatus').textContent = '狀態: 未連線'; $('connDot').style.background = '#C84B31'; appendLog('ESP32-S3 WS 已斷線'); };
+      ws.onmessage = ev => {
+        try {
+          const m = JSON.parse(ev.data);
+          if (typeof m.bt === 'number') state.bt = m.bt;
+          if (typeof m.et === 'number') state.et = m.et;
+          if (typeof m.t === 'number') state.timeSec = m.t;
+          state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR(), gas: state.gas, air: state.air });
+          updateUI(); drawChart();
+        } catch (_) {}
+      };
+    };
+
+    $('btnConnectUsb').onclick = async () => {
+      if (!('serial' in navigator)) { appendLog('此瀏覽器不支援 Web Serial API'); return; }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        state.port = port;
+        $('connStatus').textContent = '狀態: USB 已連線';
+        $('connDot').style.background = '#2E6F5E';
+        appendLog('已開啟 USB 序列埠 (115200)');
+      } catch (err) { appendLog(`USB 連線取消或失敗: ${err.message}`); }
+    };
+
     let last = performance.now(), acc = 0;
     function loop(now) { acc += ((now - last) / 1000) * state.speed; last = now; if (state.simRunning) while (acc >= 1) { stepSimulation(); acc -= 1; } requestAnimationFrame(loop); }
 
     applyProfile(CHAMPION_PROFILES[0].id); applyLanguage('zh');
-    appendLog('完整單檔已載入：12 組冠軍曲線、錯開階段標籤、04:00/150°C 平滑轉黃與 1 爆後 ROR 5–6°C/m。');
+    appendLog('完整單檔已載入：12 組冠軍曲線、進程階段色塊、梅納期 MM:SS·% 與碰撞避讓。');
     requestAnimationFrame(loop);
   </script>
 </body>
