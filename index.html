@@ -31,14 +31,29 @@
     }
     .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-    /* Topbar: single-row clean editorial bar */
+    /* Topbar: editorial header + integrated background/file bar below subtitle */
     .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; flex-direction: column; gap: 8px;
       padding: 10px 18px; background: var(--surface); border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 30;
     }
+    .topbar-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
     .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; color: var(--indigo); }
-    .brand .sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .brand .sub { font-size: 11px; color: var(--text-muted); }
+    .topbar-io {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding-top: 7px; border-top: 1px dashed var(--border);
+    }
+    .io-status {
+      font-size: 11px; color: var(--text-muted); background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px;
+      max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .io-sep { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
+
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
@@ -179,21 +194,45 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <h1 id="uiTitle">RFB-1KG ESP32-S3 × Artisan Pro 控制台</h1>
-      <div id="uiSubtitle" class="sub">42 曲線 (12 WCRC + 30 產地/越南 S16) · 雙軸 ΔBT/ET · 背景對齊 · AUC · QC 品管報告</div>
+    <div class="topbar-head">
+      <div class="brand">
+        <h1 id="uiTitle">RFB-1KG ESP32-S3 × Artisan Pro 控制台</h1>
+        <div id="uiSubtitle" class="sub">42 曲線 (12 WCRC + 30 產地/越南 S16) · 雙軸 ΔBT/ET · 背景對齊 · AUC · QC 品管報告</div>
+      </div>
+      <div class="row">
+        <span class="badge"><i id="connDot" class="dot"></i><span id="connStatus">未連線</span></span>
+        <span id="machineState" class="badge badge-matcha">IDLE</span>
+        <span id="dataCount" class="badge num">0 pts</span>
+        <span id="historyBadge" class="badge num">歷史 0</span>
+        <span id="validationBadge" class="badge badge-matcha num">校驗 OK</span>
+        <button id="btnConnectWs" class="btn btn-xs">WS</button>
+        <button id="btnConnectUsb" class="btn btn-xs">USB</button>
+        <button id="btnOpenQcReport" class="btn btn-xs btn-matcha">品管報告卡</button>
+        <button id="btnHistoryModal" class="btn btn-xs">歷史</button>
+        <button id="btnParamsModal" class="btn btn-xs">參數</button>
+      </div>
     </div>
-    <div class="row">
-      <span class="badge"><i id="connDot" class="dot"></i><span id="connStatus">未連線</span></span>
-      <span id="machineState" class="badge badge-matcha">IDLE</span>
-      <span id="dataCount" class="badge num">0 pts</span>
-      <span id="historyBadge" class="badge num">歷史 0</span>
-      <span id="validationBadge" class="badge badge-matcha num">校驗 OK</span>
-      <button id="btnConnectWs" class="btn btn-xs">WS</button>
-      <button id="btnConnectUsb" class="btn btn-xs">USB</button>
-      <button id="btnOpenQcReport" class="btn btn-xs btn-matcha">品管報告卡</button>
-      <button id="btnHistoryModal" class="btn btn-xs">歷史</button>
-      <button id="btnParamsModal" class="btn btn-xs">參數</button>
+
+    <!-- 整合於副標題下方的背景對齊與檔案列 -->
+    <div class="topbar-io" aria-label="背景對齊與檔案">
+      <span id="bgStatus" class="io-status">未載入背景曲線</span>
+      <button id="btnAlignBgCharge" class="btn btn-xs">對齊入豆</button>
+      <button id="btnAlignBgYellow" class="btn btn-xs">對齊轉黃</button>
+      <button id="btnAlignBgFc" class="btn btn-xs">對齊一爆</button>
+      <button id="btnClearBg" class="btn btn-xs">清除</button>
+      <span class="io-sep"></span>
+      <label class="btn btn-xs">
+        <span id="lblImport">匯入 .alog/CSV/JSON</span>
+        <input id="fileInput" type="file" accept=".alog,.csv,.json" hidden />
+      </label>
+      <button id="btnSaveCurve" class="btn btn-xs btn-matcha">存 JSON</button>
+      <button id="btnExportPng" class="btn btn-xs">曲線 PNG</button>
+      <button id="btnExportSummaryCsv" class="btn btn-xs">摘要 CSV</button>
+      <button id="btnExportAlog" class="btn btn-xs">.alog</button>
+      <button id="btnExportChampionsCsv" class="btn btn-xs">42 曲線 CSV</button>
+      <span class="io-sep"></span>
+      <button id="btnSimToggle" class="btn btn-xs btn-primary">啟動模擬烘豆</button>
+      <button id="btnClearAlert" class="btn btn-xs">警報 <span id="alertCounterBox" class="num">0</span></button>
     </div>
   </header>
 
@@ -235,7 +274,7 @@
         <div id="autoSummary" style="font-size:11px;color:var(--text-muted);margin-top:2px"></div>
       </section>
 
-      <!-- 2. 控火 / 控風與熱能（已移除批次條件） -->
+      <!-- 2. 控火 / 控風與熱能 -->
       <section class="card">
         <div class="card-title"><span>控火 / 控風與熱能</span><span id="lblTelemetry" class="badge">PID</span></div>
         <div class="kv-strip">
@@ -260,35 +299,6 @@
           <button id="btnAutoControlToggle" class="btn btn-xs btn-matcha" style="flex:1">自動控火/控風: ON</button>
           <button id="btnAutoStart" class="btn btn-xs btn-primary">一鍵入豆</button>
         </div>
-      </section>
-
-      <!-- 3. 背景對齊與檔案操作 -->
-      <section class="card">
-        <div class="card-title"><span>背景對齊與檔案</span></div>
-        <div id="bgStatus" style="font-size:11px;color:var(--text-muted);margin-bottom:6px">未載入背景曲線</div>
-        <div class="row" style="margin-bottom:8px">
-          <button id="btnAlignBgCharge" class="btn btn-xs">對齊入豆</button>
-          <button id="btnAlignBgYellow" class="btn btn-xs">對齊轉黃</button>
-          <button id="btnAlignBgFc" class="btn btn-xs">對齊一爆</button>
-          <button id="btnClearBg" class="btn btn-xs">清除</button>
-        </div>
-        <div class="row" style="margin-bottom:6px">
-          <label class="btn btn-xs" style="flex:1;justify-content:center">
-            <span id="lblImport">匯入 .alog/CSV/JSON</span>
-            <input id="fileInput" type="file" accept=".alog,.csv,.json" hidden />
-          </label>
-          <button id="btnSaveCurve" class="btn btn-xs btn-matcha">存 JSON</button>
-        </div>
-        <div class="row" style="margin-bottom:6px">
-          <button id="btnExportPng" class="btn btn-xs">曲線 PNG</button>
-          <button id="btnExportSummaryCsv" class="btn btn-xs">摘要 CSV</button>
-          <button id="btnExportAlog" class="btn btn-xs">.alog</button>
-        </div>
-        <div class="row">
-          <button id="btnSimToggle" class="btn btn-xs btn-primary" style="flex:1">啟動模擬烘豆</button>
-          <button id="btnClearAlert" class="btn btn-xs">警報 <span id="alertCounterBox" class="num">0</span></button>
-        </div>
-        <button id="btnExportChampionsCsv" class="btn btn-xs" style="width:100%;justify-content:center;margin-top:6px">匯出 42 組曲線 CSV</button>
       </section>
     </aside>
 
