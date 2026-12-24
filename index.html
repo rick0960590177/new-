@@ -119,7 +119,7 @@
     .chart-box { position: relative; width: 100%; height: 410px; background: #fff; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
     #roastCanvas { width: 100%; height: 100%; display: block; }
 
-    /* Single live readout strip (deduplicated from sidebar) */
+    /* Single live readout strip */
     .readout-strip {
       display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; gap: 1px;
       background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
@@ -235,9 +235,9 @@
         <div id="autoSummary" style="font-size:11px;color:var(--text-muted);margin-top:2px"></div>
       </section>
 
-      <!-- 2. 控火/控風與重量環境（去除重複溫度數值卡） -->
+      <!-- 2. 控火 / 控風與熱能（已移除批次條件） -->
       <section class="card">
-        <div class="card-title"><span>控火 / 控風與批次條件</span><span id="lblTelemetry" class="badge">PID</span></div>
+        <div class="card-title"><span>控火 / 控風與熱能</span><span id="lblTelemetry" class="badge">PID</span></div>
         <div class="kv-strip">
           <div class="kv-cell"><span class="kv-lbl">ΔET ROR</span><div id="sideRorEt" class="kv-val num" style="color:var(--plum)">0.0°C/m</div></div>
           <div class="kv-cell"><span class="kv-lbl">AUC 熱能</span><div id="sideAuc" class="kv-val num">0</div></div>
@@ -255,12 +255,6 @@
           <input id="sideAirSlider" type="range" min="0" max="100" step="5" value="96" />
           <button class="btn btn-xs" data-nudge="air" data-delta="5">+5</button>
           <span id="sideAirLabel" class="num" style="width:34px;text-align:right">96%</span>
-        </div>
-        <div class="kv-strip">
-          <label class="kv-cell"><span class="kv-lbl">生豆 (g)</span><input id="greenWeightInput" type="number" value="500" style="width:100%;margin-top:2px;padding:3px 6px" /></label>
-          <label class="kv-cell"><span class="kv-lbl">熟豆 (g)</span><input id="roastedWeightInput" type="number" value="435" style="width:100%;margin-top:2px;padding:3px 6px" /></label>
-          <label class="kv-cell"><span class="kv-lbl">室溫 (°C)</span><input id="envTempInput" type="number" value="28" style="width:100%;margin-top:2px;padding:3px 6px" /></label>
-          <label class="kv-cell"><span class="kv-lbl">濕度 (%RH)</span><input id="envHumInput" type="number" value="65" style="width:100%;margin-top:2px;padding:3px 6px" /></label>
         </div>
         <div class="row">
           <button id="btnAutoControlToggle" class="btn btn-xs btn-matcha" style="flex:1">自動控火/控風: ON</button>
@@ -381,7 +375,7 @@
         <img id="completedChartImg" alt="烘焙完成曲線圖表" />
       </section>
 
-      <!-- 品管/杯測欄位（單一來源，同步 QC Modal / PNG / localStorage）與日誌 -->
+      <!-- 品管/杯測欄位與日誌 -->
       <section class="card">
         <div class="qc-inline-grid">
           <input id="cuppingScoreInput" type="number" step="0.25" min="0" max="100" placeholder="杯測分數 (如 86.5)" />
@@ -563,6 +557,8 @@
       ws: null, port: null, serialWriter: null, serialReader: null, serialBuffer: '',
       profile: ALL_PROFILES[0], roastLevel: ROAST_LEVEL_PARAMS[1],
       targetScaa: 78, rorWindow: 30, aucBase: 100, fcAlertTemp: 196, dtrAlarmPct: 22, rorAlarmVal: 18, maxMinutes: 15, wsUrl: 'ws://192.168.4.1:81',
+      defaultWeights: { green: 500, roasted: 435 },
+      defaultEnvironment: { temp: 28, humidity: 65 },
       timeSec: 0, bt: 192.0, et: 212.0, targetBt: 192.0, gas: 86, air: 96, pidIntegral: 0, prevErr: 0, prevDeriv: 0,
       alertCount: 0, validationErrors: 0, dtrAlarmed: false,
       chargeTime: 0, chargeTemp: 192.0, tpTime: null, yellowTime: null,
@@ -725,8 +721,8 @@
     }
 
     function calcWeightLoss() {
-      const g = Number($('greenWeightInput').value) || 0;
-      const r = Number($('roastedWeightInput').value) || 0;
+      const g = state.defaultWeights.green || 0;
+      const r = state.defaultWeights.roasted || 0;
       if (g <= 0 || r <= 0 || r > g) return null;
       return ((g - r) / g) * 100;
     }
@@ -849,8 +845,8 @@
         batchId, savedAt: new Date().toISOString(), category: state.category, profile: state.profile, roastLevel: state.roastLevel,
         targetScaa: state.targetScaa, note: ($('roastNoteInput').value || '').trim(), alertCount: state.alertCount,
         quality,
-        weights: { green: Number($('greenWeightInput').value) || 0, roasted: Number($('roastedWeightInput').value) || 0, lossPct: pm.weightLoss },
-        environment: { temp: Number($('envTempInput').value) || 28, humidity: Number($('envHumInput').value) || 65 },
+        weights: { green: state.defaultWeights.green, roasted: state.defaultWeights.roasted, lossPct: pm.weightLoss },
+        environment: { temp: state.defaultEnvironment.temp, humidity: state.defaultEnvironment.humidity },
         events: { chargeTime: state.chargeTime, chargeTemp: state.chargeTemp, tpTime: state.tpTime, yellowTime: state.yellowTime, mailTime: state.mailTime, mailEndTime: state.mailEndTime, fcTime: state.fcTime, scTime: state.scTime, dropTime: state.dropTime, dropTemp: state.dropTemp },
         metrics: { ...pm, finalRor: Number(calcROR('bt').toFixed(2)) },
         markers: [...state.markers], data: [...state.data], logs: [...state.logs]
@@ -1329,7 +1325,6 @@
     $('btnAlignBgCharge').onclick = () => alignBackground('chargeTime');
     $('btnAlignBgYellow').onclick = () => alignBackground('yellowTime');
     $('btnAlignBgFc').onclick = () => alignBackground('fcTime');
-    $('greenWeightInput').oninput = updateUI; $('roastedWeightInput').oninput = updateUI;
     $('categoryFilter').onchange = e => { state.category = e.target.value; const first = renderProfileOptions(state.profile?.id); applyProfile(first.id); };
     $('profileSelect').onchange = e => applyProfile(e.target.value);
     $('roastLevelSelect').innerHTML = ROAST_LEVEL_PARAMS.map(lv => `<option value="${lv.id}">${lv.zh} · ${lv.en} (${lv.scaaRange})</option>`).join('');
