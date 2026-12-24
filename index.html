@@ -213,7 +213,6 @@
       </div>
     </div>
 
-    <!-- 整合於副標題下方的背景對齊與檔案列 -->
     <div class="topbar-io" aria-label="背景對齊與檔案">
       <span id="bgStatus" class="io-status">未載入背景曲線</span>
       <button id="btnAlignBgCharge" class="btn btn-xs">對齊入豆</button>
@@ -238,7 +237,6 @@
 
   <div class="workspace">
     <aside class="sidebar">
-      <!-- 1. 曲線與烘焙度 -->
       <section class="card">
         <div class="card-title"><span>曲線與烘焙度</span></div>
         <div class="field-row">
@@ -274,7 +272,6 @@
         <div id="autoSummary" style="font-size:11px;color:var(--text-muted);margin-top:2px"></div>
       </section>
 
-      <!-- 2. 控火 / 控風與熱能 -->
       <section class="card">
         <div class="card-title"><span>控火 / 控風與熱能</span><span id="lblTelemetry" class="badge">PID</span></div>
         <div class="kv-strip">
@@ -303,7 +300,6 @@
     </aside>
 
     <main class="main">
-      <!-- 曲線主畫布 + 階段條 + 語系/倍率 -->
       <section class="card">
         <div class="row-between" style="margin-bottom:8px">
           <div class="phase-strip" style="flex:1">
@@ -341,7 +337,6 @@
         <div class="chart-box"><canvas id="roastCanvas"></canvas></div>
       </section>
 
-      <!-- 即時數值列 -->
       <section class="readout-strip">
         <div class="readout-box"><span class="readout-label">時間</span><div id="liveTime" class="readout-val num">00:00</div></div>
         <div class="readout-box"><span class="readout-label">BT 豆溫</span><div id="liveBT" class="readout-val num" style="color:var(--vermilion)">192.0</div></div>
@@ -352,7 +347,6 @@
         <div class="readout-cta"><button id="btnCoolStop" class="btn btn-cyan" style="padding:8px 11px">冷卻 35°C</button></div>
       </section>
 
-      <!-- 事件標記與流程操作 -->
       <section class="card action-bar">
         <button id="btnCharge" class="btn btn-primary">入豆溫點</button>
         <label class="badge" style="gap:5px"><span>入豆</span><input id="inputChargeTemp" type="number" step="0.5" value="192.0" style="width:58px;padding:2px 4px" /></label>
@@ -366,7 +360,6 @@
         <button id="btnDrop" class="btn btn-primary" style="margin-left:auto">下豆並冷卻</button>
       </section>
 
-      <!-- 完成後保留圖表卡 -->
       <section id="completedReportCard" class="card report-card">
         <div class="row-between" style="margin-bottom:8px">
           <div>
@@ -385,7 +378,6 @@
         <img id="completedChartImg" alt="烘焙完成曲線圖表" />
       </section>
 
-      <!-- 品管/杯測欄位與日誌 -->
       <section class="card">
         <div class="qc-inline-grid">
           <input id="cuppingScoreInput" type="number" step="0.25" min="0" max="100" placeholder="杯測分數 (如 86.5)" />
@@ -586,9 +578,16 @@
       ? '--:--'
       : `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 
+    function normalizeCuppingScore(raw) {
+      const trimmed = (raw || '').trim();
+      if (trimmed === '') return '';
+      const num = Number(trimmed);
+      if (!Number.isFinite(num)) return '';
+      return String(clamp(num, 0, 100));
+    }
+
     function getQualityInput() {
-      const scoreRaw = ($('cuppingScoreInput').value || '').trim();
-      const cuppingScore = scoreRaw === '' ? '' : String(clamp(Number(scoreRaw), 0, 100));
+      const cuppingScore = normalizeCuppingScore($('cuppingScoreInput').value);
       const agtron = ($('agtronInput').value || '').trim();
       const flavorNotes = ($('flavorNotesInput').value || '').trim();
       return { cuppingScore, agtron, flavorNotes };
@@ -604,8 +603,7 @@
     }
 
     function syncQualityFromQcInputs() {
-      const scoreRaw = ($('qcCuppingInput').value || '').trim();
-      const cuppingScore = scoreRaw === '' ? '' : String(clamp(Number(scoreRaw), 0, 100));
+      const cuppingScore = normalizeCuppingScore($('qcCuppingInput').value);
       const agtron = ($('qcAgtronInput').value || '').trim();
       const flavorNotes = ($('qcFlavorInput').value || '').trim();
       $('cuppingScoreInput').value = cuppingScore;
@@ -615,7 +613,8 @@
     }
 
     function downloadWithCleanup(content, filename, mime) {
-      const blob = new Blob(['\uFEFF' + content], { type: mime });
+      const prefix = mime.startsWith('text/csv') ? '\uFEFF' : '';
+      const blob = new Blob([prefix + content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
@@ -780,7 +779,8 @@
       state.lastCompletedRecord = null;
       state.lastCompletedPngUrl = '';
       state.mode = 'ROASTING'; state.timeSec = 0; state.chargeTime = 0; state.autoSavedBatch = false; state.dtrAlarmed = false;
-      state.chargeTemp = parseFloat($('inputChargeTemp').value) || state.profile.charge;
+      const parsedCharge = parseFloat($('inputChargeTemp').value);
+      state.chargeTemp = Number.isFinite(parsedCharge) ? parsedCharge : state.profile.charge;
       state.bt = state.chargeTemp; state.et = state.bt + 20;
       state.tpTime = null; state.yellowTime = null; state.mailTime = null; state.mailEndTime = null;
       state.fcTime = null; state.scTime = null; state.dropTime = null;
@@ -852,14 +852,14 @@
       const batchId = existingBatchId || `RFB_${state.profile.id}_${new Date().toISOString().replace(/[:.]/g, '-')}`;
       const quality = getQualityInput();
       return {
-        batchId, savedAt: new Date().toISOString(), category: state.category, profile: state.profile, roastLevel: state.roastLevel,
+        batchId, savedAt: new Date().toISOString(), category: state.category, profile: { ...state.profile }, roastLevel: { ...state.roastLevel },
         targetScaa: state.targetScaa, note: ($('roastNoteInput').value || '').trim(), alertCount: state.alertCount,
         quality,
         weights: { green: state.defaultWeights.green, roasted: state.defaultWeights.roasted, lossPct: pm.weightLoss },
         environment: { temp: state.defaultEnvironment.temp, humidity: state.defaultEnvironment.humidity },
         events: { chargeTime: state.chargeTime, chargeTemp: state.chargeTemp, tpTime: state.tpTime, yellowTime: state.yellowTime, mailTime: state.mailTime, mailEndTime: state.mailEndTime, fcTime: state.fcTime, scTime: state.scTime, dropTime: state.dropTime, dropTemp: state.dropTemp },
         metrics: { ...pm, finalRor: Number(calcROR('bt').toFixed(2)) },
-        markers: [...state.markers], data: [...state.data], logs: [...state.logs]
+        markers: state.markers.map(m => ({ ...m })), data: state.data.map(d => ({ ...d })), logs: [...state.logs]
       };
     }
 
@@ -1346,7 +1346,7 @@
     $('fileInput').onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
       try {
-        const text = await file.text();
+        const text = (await file.text()).replace(/^\uFEFF/, '');
         const lower = file.name.toLowerCase();
         if (lower.endsWith('.alog')) {
           const alog = JSON.parse(text);
@@ -1526,12 +1526,14 @@
     applyLanguage('zh');
     syncHistoryBadge();
     const startupErrors = validateProfilesOnStartup(ALL_PROFILES, state.maxMinutes * 60);
+    state.validationErrors = startupErrors.length;
     if (startupErrors.length === 0) {
       $('validationBadge').textContent = `校驗 ${ALL_PROFILES.length}`;
       appendLog(`RFB-1KG × Artisan Pro 啟動完成：42 組曲線校驗通過。`);
     } else {
       $('validationBadge').className = 'badge badge-ochre num';
       $('validationBadge').textContent = `校驗 ${startupErrors.length}`;
+      appendLog(`校驗警告：${startupErrors.join('；')}`);
     }
     requestAnimationFrame(loop);
   </script>
