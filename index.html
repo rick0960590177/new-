@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RFB-1KG ESP32-S3 × Artisan Pro Console (42 Profiles)</title>
+  <title>RFB-1KG ESP32-S3 × Artisan Pro Console (42 Profiles + QC Report)</title>
   <style>
     :root {
       --bg: #F4F5F2; --panel: #FFFFFF; --panel-sub: #F9FAF8; --border: #D5D9D2;
@@ -77,11 +77,37 @@
     .readout-val { font-size: 22px; font-weight: 800; line-height: 1.15; }
     .action-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     textarea#logBox { width: 100%; height: 132px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; background: var(--panel-sub); }
+    .report-card { display: none; border-color: #9CC5B8; background: #F7FBF9; }
+    .report-card.open { display: block; }
+    .report-card img { width: 100%; max-height: 360px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(28,33,32,0.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; max-width: 600px; width: 100%; max-height: 86vh; overflow: auto; }
+    .modal-qc { max-width: 860px; }
     .modal-field { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed #E8ECE6; }
     .hist-item { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; background: var(--panel-sub); font-size: 12px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+
+    /* 單頁品管報告卡樣式 */
+    .qc-sheet { border: 1px solid var(--border-strong); border-radius: 8px; padding: 16px; background: #fff; }
+    .qc-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--indigo); padding-bottom: 10px; margin-bottom: 12px; gap: 12px; }
+    .qc-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .qc-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .qc-kpi { border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: var(--panel-sub); }
+    .qc-kpi .k-lbl { font-size: 10.5px; color: var(--text-muted); }
+    .qc-kpi .k-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .qc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+    .qc-table th, .qc-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .qc-table th { background: var(--panel-sub); color: var(--text-muted); font-weight: 700; }
+    .qc-chart-img { width: 100%; max-height: 300px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; background: #fff; }
+    .qc-notes { border: 1px solid var(--border); border-radius: 6px; padding: 10px; background: var(--panel-sub); font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
+
+    @media print {
+      body { background: #fff; }
+      header, .workspace, #paramsModal, #historyModal, .no-print { display: none !important; }
+      #qcModal.open { position: static; background: none; padding: 0; display: block !important; }
+      .modal-qc { max-width: 100%; max-height: none; border: none; box-shadow: none; padding: 0; }
+      .qc-sheet { border: none; padding: 0; page-break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -91,7 +117,7 @@
         <span class="brand-dot" id="connDot"></span>
         <div>
           <h1 class="title" id="uiTitle">RFB-1KG ESP32-S3 × Artisan Pro 控制台</h1>
-          <div class="subtitle" id="uiSubtitle">42 曲線 (12 WCRC + 30 產地/越南 S16)・雙軸 ΔBT/ET・背景曲線對齊・AUC 熱能・.alog 互通</div>
+          <div class="subtitle" id="uiSubtitle">42 曲線 (12 WCRC + 30 產地/越南 S16)・雙軸 ΔBT/ET・背景曲線對齊・AUC 熱能・QC 單頁報告</div>
         </div>
       </div>
       <div class="row">
@@ -142,6 +168,8 @@
           <span id="lblImport">匯入 .alog/CSV/JSON</span>
           <input id="fileInput" type="file" accept=".alog,.csv,.json" style="display:none" />
         </label>
+        <button id="btnOpenQcReport" class="btn btn-matcha">品管報告卡</button>
+        <button id="btnExportPng" class="btn">匯出 PNG</button>
         <button id="btnExportAlog" class="btn btn-primary">匯出 .alog</button>
         <button id="btnExportSummaryCsv" class="btn">匯出摘要 CSV</button>
         <button id="btnExportChampionsCsv" class="btn">匯出 42 曲線</button>
@@ -271,6 +299,24 @@
         <button id="btnDrop" class="btn btn-primary" style="margin-left:auto">下豆並冷卻</button>
       </div>
 
+      <div id="completedReportCard" class="card report-card">
+        <div class="row-between" style="margin-bottom:8px">
+          <div>
+            <strong style="font-size:13px;color:var(--matcha)">烘焙完成 — 曲線圖表已產生</strong>
+            <div id="completedMeta" style="font-size:11.5px;color:var(--text-muted)"></div>
+          </div>
+          <div class="row">
+            <button id="btnCardOpenQc" class="btn btn-xs btn-matcha">單頁品管報告卡</button>
+            <button id="btnDownloadReportPng" class="btn btn-xs">下載曲線 PNG</button>
+            <button id="btnDownloadReportCsv" class="btn btn-xs">下載 CSV</button>
+            <button id="btnDownloadReportJson" class="btn btn-xs">下載 JSON</button>
+            <button id="btnDownloadReportAlog" class="btn btn-xs btn-primary">下載 .alog</button>
+            <button id="btnNextBatchReset" class="btn btn-xs btn-ochre">清除重設下一鍋</button>
+          </div>
+        </div>
+        <img id="completedChartImg" alt="烘焙完成曲線圖表" />
+      </div>
+
       <div class="card">
         <div class="row" style="margin-bottom:6px">
           <strong style="font-size:12px">現烘紀錄 / Artisan 事件日誌</strong>
@@ -281,6 +327,37 @@
         <textarea id="logBox" readonly></textarea>
       </div>
     </main>
+  </div>
+
+  <!-- 單頁烘焙品管報告卡 Modal -->
+  <div id="qcModal" class="modal-backdrop">
+    <div class="modal modal-qc">
+      <div class="row-between no-print" style="margin-bottom:10px">
+        <h3 style="margin:0">單頁烘焙品管報告卡 (QC Report Card)</h3>
+        <div class="row">
+          <button id="btnQcSavePng" class="btn btn-matcha">另存報告 PNG</button>
+          <button id="btnQcPrint" class="btn btn-primary">列印 / 存 PDF</button>
+          <button id="btnCloseQc" class="btn">關閉</button>
+        </div>
+      </div>
+      <div id="qcSheet" class="qc-sheet">
+        <div class="qc-head">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--matcha)">RFB-1KG ESP32-S3 × ARTISAN PRO · QC REPORT</div>
+            <h2 id="qcTitle" style="margin:2px 0;font-size:18px"></h2>
+            <div id="qcSubtitle" style="font-size:12px;color:var(--text-muted)"></div>
+          </div>
+          <div style="text-align:right;font-size:11.5px;color:var(--text-muted)">
+            <div id="qcBatchId" class="num"></div>
+            <div id="qcSavedAt" class="num"></div>
+          </div>
+        </div>
+        <div class="qc-kpis" id="qcKpis"></div>
+        <img id="qcChartImg" class="qc-chart-img" alt="烘焙曲線圖" />
+        <table class="qc-table" id="qcEventsTable"></table>
+        <div class="qc-notes" id="qcNotes"></div>
+      </div>
+    </div>
   </div>
 
   <div id="paramsModal" class="modal-backdrop">
@@ -340,9 +417,9 @@
     }
 
     const I18N = {
-      zh: { title: 'RFB-1KG ESP32-S3 × Artisan Pro 控制台', subtitle: '42 曲線 (12 WCRC + 30 產地/越南 S16)・雙軸 ΔBT/ET・背景曲線對齊・AUC 熱能・.alog 互通', scaa: '目標 SCAA', importBtn: '匯入 .alog/CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
-      en: { title: 'RFB-1KG ESP32-S3 × Artisan Pro Console', subtitle: '42 Profiles · Dual ΔBT/ET · Background Align · AUC Energy · .alog I/O', scaa: 'Target SCAA', importBtn: 'Import .alog/CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
-      vi: { title: 'Bảng điều khiển RFB-1KG × Artisan Pro', subtitle: '42 Đường cong · ΔBT/ET · Nền tham chiếu · AUC · .alog', scaa: 'SCAA mục tiêu', importBtn: 'Nhập .alog/CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
+      zh: { title: 'RFB-1KG ESP32-S3 × Artisan Pro 控制台', subtitle: '42 曲線 (12 WCRC + 30 產地/越南 S16)・雙軸 ΔBT/ET・背景曲線對齊・AUC 熱能・QC 單頁報告', scaa: '目標 SCAA', importBtn: '匯入 .alog/CSV/JSON', telemetry: '即時遙測', autoOn: '自動控火/控風: ON', autoOff: '自動控火/控風: OFF', overtemp: '超溫聯鎖觸發 (BT ≥ 265.0°C)！已切換冷卻並累計警報。' },
+      en: { title: 'RFB-1KG ESP32-S3 × Artisan Pro Console', subtitle: '42 Profiles · Dual ΔBT/ET · Background Align · AUC Energy · QC Report', scaa: 'Target SCAA', importBtn: 'Import .alog/CSV/JSON', telemetry: 'Live Telemetry', autoOn: 'Auto Fire/Fan: ON', autoOff: 'Auto Fire/Fan: OFF', overtemp: 'OVERTEMP INTERLOCK (BT ≥ 265.0°C)! Cooling engaged.' },
+      vi: { title: 'Bảng điều khiển RFB-1KG × Artisan Pro', subtitle: '42 Đường cong · ΔBT/ET · Nền tham chiếu · AUC · Báo cáo QC', scaa: 'SCAA mục tiêu', importBtn: 'Nhập .alog/CSV/JSON', telemetry: 'Thông số trực tiếp', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
     };
 
     const CHAMPION_PROFILES = [
@@ -407,6 +484,7 @@
       mailTime: null, mailEndTime: null, fcTime: null, scTime: null, dropTime: null, dropTemp: 203.5,
       layers: { bt: true, et: true, rorBt: true, rorEt: false, target: true, bg: true, gas: true, air: true },
       bgProfile: null, bgOffsetSec: 0,
+      lastCompletedRecord: null, lastCompletedPngUrl: '',
       data: [], markers: [], targetCurve: [], logs: []
     };
 
@@ -422,6 +500,14 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function downloadDataUrl(dataUrl, filename) {
+      if (!dataUrl) return;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      a.click();
     }
 
     function appendLog(msg) {
@@ -564,6 +650,9 @@
     }
 
     function startRoast() {
+      $('completedReportCard').classList.remove('open');
+      state.lastCompletedRecord = null;
+      state.lastCompletedPngUrl = '';
       state.mode = 'ROASTING'; state.timeSec = 0; state.chargeTime = 0; state.autoSavedBatch = false; state.dtrAlarmed = false;
       state.chargeTemp = parseFloat($('inputChargeTemp').value) || state.profile.charge;
       state.bt = state.chargeTemp; state.et = state.bt + 20;
@@ -589,53 +678,54 @@
       return { total, dryEnd, dryPct: (dryEnd / total) * 100, mailStart, mailEnd, mailDur, mailPct: (mailDur / total) * 100, devDur, dtr: calcDTR(), auc: calcAUC(), weightLoss: calcWeightLoss() };
     }
 
-    function buildSummaryCsvContent() {
-      const pm = computePhaseMetrics();
-      const note = ($('roastNoteInput').value || '').replace(/"/g, '""');
-      const headers = ['profile_id', 'category', 'profile_name', 'roast_level_zh', 'scaa_target', 'green_g', 'roasted_g', 'weight_loss_pct', 'auc', 'env_temp', 'env_hum', 'charge_temp_c', 'tp_time', 'yellow_150c_time', 'fc_time', 'sc_time', 'drop_time', 'drop_temp_c', 'dry_duration', 'dry_pct', 'maillard_duration', 'maillard_pct', 'dev_duration', 'dtr_pct', 'final_ror_c_min', 'alert_count', 'note'];
-      const values = [state.profile.id, state.profile.category, `"${state.profile.name}"`, state.roastLevel.zh, state.targetScaa, $('greenWeightInput').value, $('roastedWeightInput').value, pm.weightLoss !== null ? pm.weightLoss.toFixed(1) : '', pm.auc.toFixed(0), $('envTempInput').value, $('envHumInput').value, state.chargeTemp.toFixed(1), fmtTime(state.tpTime), fmtTime(state.yellowTime), fmtTime(state.fcTime), fmtTime(state.scTime), fmtTime(state.dropTime), state.dropTemp.toFixed(1), fmtTime(pm.dryEnd), pm.dryPct.toFixed(1), fmtTime(pm.mailDur), pm.mailPct.toFixed(1), fmtTime(pm.devDur), pm.dtr.toFixed(1), calcROR('bt').toFixed(1), state.alertCount, `"${note}"`];
+    function buildSummaryCsvContent(rec) {
+      const source = rec || buildFullRoastRecord();
+      const pm = source.metrics;
+      const note = (source.note || '').replace(/"/g, '""');
+      const headers = ['batch_id', 'profile_id', 'category', 'profile_name', 'roast_level_zh', 'scaa_target', 'green_g', 'roasted_g', 'weight_loss_pct', 'auc', 'env_temp', 'env_hum', 'charge_temp_c', 'tp_time', 'yellow_150c_time', 'fc_time', 'sc_time', 'drop_time', 'drop_temp_c', 'dry_duration', 'dry_pct', 'maillard_duration', 'maillard_pct', 'dev_duration', 'dtr_pct', 'final_ror_c_min', 'alert_count', 'note'];
+      const values = [source.batchId, source.profile.id, source.profile.category, `"${source.profile.name}"`, source.roastLevel.zh, source.targetScaa, source.weights.green, source.weights.roasted, pm.weightLoss !== null ? pm.weightLoss.toFixed(1) : '', pm.auc.toFixed(0), source.environment.temp, source.environment.humidity, source.events.chargeTemp.toFixed(1), fmtTime(source.events.tpTime), fmtTime(source.events.yellowTime), fmtTime(source.events.fcTime), fmtTime(source.events.scTime), fmtTime(source.events.dropTime), source.events.dropTemp.toFixed(1), fmtTime(pm.dryEnd), pm.dryPct.toFixed(1), fmtTime(pm.mailDur), pm.mailPct.toFixed(1), fmtTime(pm.devDur), pm.dtr.toFixed(1), pm.finalRor.toFixed(1), source.alertCount, `"${note}"`];
       return `${headers.join(',')}\n${values.join(',')}`;
     }
 
-    function buildArtisanAlogContent() {
+    function buildArtisanAlogContent(rec) {
+      const source = rec || buildFullRoastRecord();
+      const rows = source.data || [];
       const idxOfTime = target => {
-        if (target === null || target === undefined || !state.data.length) return 0;
+        if (target === null || target === undefined || !rows.length) return 0;
         let best = 0, minD = Infinity;
-        state.data.forEach((d, i) => { const diff = Math.abs(d.t - target); if (diff < minD) { minD = diff; best = i; } });
+        rows.forEach((d, i) => { const diff = Math.abs(d.t - target); if (diff < minD) { minD = diff; best = i; } });
         return best;
       };
-      const timex = state.data.map(d => Number(d.t.toFixed(1)));
-      const temp1 = state.data.map(d => Number(d.et.toFixed(1)));
-      const temp2 = state.data.map(d => Number(d.bt.toFixed(1)));
-      const timeindex = [
-        idxOfTime(state.chargeTime),
-        state.yellowTime !== null ? idxOfTime(state.yellowTime) : 0,
-        state.fcTime !== null ? idxOfTime(state.fcTime) : 0,
-        0,
-        state.scTime !== null ? idxOfTime(state.scTime) : 0,
-        0,
-        state.dropTime !== null ? idxOfTime(state.dropTime) : (state.data.length ? state.data.length - 1 : 0),
-        0
-      ];
-      const alogObj = {
+      return JSON.stringify({
         recording_version: 'RFB-1KG-ArtisanPro',
-        title: state.profile.name,
-        roastdate: new Date().toISOString().slice(0, 10),
-        beans: state.profile.name,
-        roastnotes: $('roastNoteInput').value || '',
-        weight: [Number($('greenWeightInput').value) || 0, Number($('roastedWeightInput').value) || 0, 'g'],
-        ambientTemp: Number($('envTempInput').value) || 28,
-        ambient_humidity: Number($('envHumInput').value) || 65,
+        title: source.profile.name,
+        roastdate: (source.savedAt || new Date().toISOString()).slice(0, 10),
+        beans: source.profile.name,
+        roastnotes: source.note || '',
+        weight: [source.weights.green || 0, source.weights.roasted || 0, 'g'],
+        ambientTemp: source.environment.temp || 28,
+        ambient_humidity: source.environment.humidity || 65,
         mode: 'C',
-        timex, temp1, temp2, timeindex,
-        specialevents: state.markers.map(m => idxOfTime(m.t)),
-        specialeventsStrings: state.markers.map(m => m.label)
-      };
-      return JSON.stringify(alogObj, null, 2);
+        timex: rows.map(d => Number(d.t.toFixed(1))),
+        temp1: rows.map(d => Number(d.et.toFixed(1))),
+        temp2: rows.map(d => Number(d.bt.toFixed(1))),
+        timeindex: [
+          idxOfTime(source.events.chargeTime),
+          source.events.yellowTime !== null ? idxOfTime(source.events.yellowTime) : 0,
+          source.events.fcTime !== null ? idxOfTime(source.events.fcTime) : 0,
+          0,
+          source.events.scTime !== null ? idxOfTime(source.events.scTime) : 0,
+          0,
+          source.events.dropTime !== null ? idxOfTime(source.events.dropTime) : (rows.length ? rows.length - 1 : 0),
+          0
+        ],
+        specialevents: (source.markers || []).map(m => idxOfTime(m.t)),
+        specialeventsStrings: (source.markers || []).map(m => m.label)
+      }, null, 2);
     }
 
-    function exportRoastSummaryCsv() { downloadWithCleanup(buildSummaryCsvContent(), `roast_summary_${state.profile.id}_${Date.now()}.csv`, 'text/csv;charset=utf-8;'); }
-    function exportArtisanAlog() { downloadWithCleanup(buildArtisanAlogContent(), `artisan_${state.profile.id}_${Date.now()}.alog`, 'application/json;charset=utf-8;'); appendLog('已匯出 Artisan 相容 .alog 檔。'); }
+    function exportRoastSummaryCsv() { downloadWithCleanup(buildSummaryCsvContent(state.lastCompletedRecord), `roast_summary_${state.profile.id}_${Date.now()}.csv`, 'text/csv;charset=utf-8;'); }
+    function exportArtisanAlog() { downloadWithCleanup(buildArtisanAlogContent(state.lastCompletedRecord), `artisan_${state.profile.id}_${Date.now()}.alog`, 'application/json;charset=utf-8;'); appendLog('已匯出 Artisan 相容 .alog 檔。'); }
 
     function buildFullRoastRecord() {
       const pm = computePhaseMetrics();
@@ -644,13 +734,146 @@
         batchId, savedAt: new Date().toISOString(), category: state.category, profile: state.profile, roastLevel: state.roastLevel,
         targetScaa: state.targetScaa, note: ($('roastNoteInput').value || '').trim(), alertCount: state.alertCount,
         weights: { green: Number($('greenWeightInput').value) || 0, roasted: Number($('roastedWeightInput').value) || 0, lossPct: pm.weightLoss },
+        environment: { temp: Number($('envTempInput').value) || 28, humidity: Number($('envHumInput').value) || 65 },
         events: { chargeTime: state.chargeTime, chargeTemp: state.chargeTemp, tpTime: state.tpTime, yellowTime: state.yellowTime, mailTime: state.mailTime, mailEndTime: state.mailEndTime, fcTime: state.fcTime, scTime: state.scTime, dropTime: state.dropTime, dropTemp: state.dropTemp },
         metrics: { ...pm, finalRor: Number(calcROR('bt').toFixed(2)) },
         markers: [...state.markers], data: [...state.data], logs: [...state.logs]
       };
     }
 
+    function generateChartPngDataUrl() {
+      drawChart();
+      return $('roastCanvas').toDataURL('image/png');
+    }
+
+    function populateQcReport(record) {
+      const rec = record || buildFullRoastRecord();
+      const pm = rec.metrics;
+      const chartUrl = state.lastCompletedPngUrl || generateChartPngDataUrl();
+      $('qcTitle').textContent = `${rec.profile.name} (${rec.roastLevel.zh} · SCAA ${rec.targetScaa})`;
+      $('qcSubtitle').textContent = `生豆 ${rec.weights.green || '--'}g → 熟豆 ${rec.weights.roasted || '--'}g · 環境 ${rec.environment.temp}°C / ${rec.environment.humidity}%`;
+      $('qcBatchId').textContent = rec.batchId;
+      $('qcSavedAt').textContent = new Date(rec.savedAt).toLocaleString();
+      $('qcChartImg').src = chartUrl;
+
+      const kpis = [
+        ['總時間', fmtTime(pm.total)],
+        ['發展率 DTR', `${pm.dtr.toFixed(1)}%`],
+        ['AUC 熱能', pm.auc.toFixed(0)],
+        ['失重率', pm.weightLoss !== null ? `${pm.weightLoss.toFixed(1)}%` : '--%'],
+        ['下豆溫度', `${rec.events.dropTemp.toFixed(1)}°C`]
+      ];
+      $('qcKpis').innerHTML = kpis.map(([l, v]) => `<div class="qc-kpi"><div class="k-lbl">${l}</div><div class="k-val num">${v}</div></div>`).join('');
+
+      const rows = [
+        ['入豆溫點', fmtTime(rec.events.chargeTime), `${rec.events.chargeTemp.toFixed(1)}°C`],
+        ['回溫點 (TP)', fmtTime(rec.events.tpTime), '—'],
+        ['轉黃點 (150°C)', fmtTime(rec.events.yellowTime), `脫水 ${fmtTime(pm.dryEnd)} (${pm.dryPct.toFixed(1)}%)`],
+        ['梅納期 (150–180°C)', `${fmtTime(rec.events.mailTime)} → ${fmtTime(rec.events.mailEndTime)}`, `歷時 ${fmtTime(pm.mailDur)} (${pm.mailPct.toFixed(1)}%)`],
+        ['一爆點 (FC)', fmtTime(rec.events.fcTime), `發展 ${fmtTime(pm.devDur)} (DTR ${pm.dtr.toFixed(1)}%)`],
+        ['二爆點 (SC)', fmtTime(rec.events.scTime), rec.roastLevel.allowSecondCrack ? '允許' : '未啟用'],
+        ['下豆冷卻 (Drop)', fmtTime(rec.events.dropTime), `${rec.events.dropTemp.toFixed(1)}°C · 警報 ${rec.alertCount}`]
+      ];
+      $('qcEventsTable').innerHTML =
+        `<thead><tr><th>烘焙階段 / 事件</th><th>時間</th><th>量化 / 備註</th></tr></thead><tbody>` +
+        rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`).join('') +
+        `</tbody>`;
+
+      $('qcNotes').textContent = `批次備註：${rec.note || '（無）'}\n收尾 ROR：${pm.finalRor.toFixed(1)}°C/min · 曲線取樣點：${rec.data.length}`;
+    }
+
+    function openQcReport() {
+      const rec = state.lastCompletedRecord || buildFullRoastRecord();
+      populateQcReport(rec);
+      $('qcModal').classList.add('open');
+    }
+
+    function exportQcReportPng() {
+      const rec = state.lastCompletedRecord || buildFullRoastRecord();
+      populateQcReport(rec);
+      const pm = rec.metrics;
+      const chartCanvas = $('roastCanvas');
+      drawChart();
+
+      const out = document.createElement('canvas');
+      out.width = 1240;
+      out.height = 1754;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, out.width, out.height);
+
+      // 頁首
+      ctx.fillStyle = '#1F3A52';
+      ctx.fillRect(0, 0, out.width, 118);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
+      ctx.fillText('RFB-1KG × ARTISAN PRO — 單頁烘焙品管報告卡', 44, 56);
+      ctx.font = '16px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#DCE6EE';
+      ctx.fillText(`${rec.profile.name}  |  ${rec.batchId}`, 44, 92);
+
+      // KPI 區
+      const kpis = [
+        ['總時間', fmtTime(pm.total)],
+        ['發展率 DTR', `${pm.dtr.toFixed(1)}%`],
+        ['AUC 熱能', pm.auc.toFixed(0)],
+        ['失重率', pm.weightLoss !== null ? `${pm.weightLoss.toFixed(1)}%` : '--%'],
+        ['下豆溫度', `${rec.events.dropTemp.toFixed(1)}°C`]
+      ];
+      kpis.forEach(([lbl, val], i) => {
+        const x = 44 + i * 234, y = 146, bw = 216, bh = 104;
+        ctx.fillStyle = '#F9FAF8'; ctx.fillRect(x, y, bw, bh);
+        ctx.strokeStyle = '#D5D9D2'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, bw, bh);
+        ctx.fillStyle = '#5C6662'; ctx.font = '15px "Noto Sans TC", sans-serif'; ctx.fillText(lbl, x + 16, y + 34);
+        ctx.fillStyle = '#1C2120'; ctx.font = 'bold 30px "Noto Sans TC", sans-serif'; ctx.fillText(val, x + 16, y + 82);
+      });
+
+      // 曲線圖
+      ctx.strokeStyle = '#D5D9D2'; ctx.strokeRect(44, 278, 1152, 620);
+      ctx.drawImage(chartCanvas, 52, 286, 1136, 604);
+
+      // 事件表
+      const rows = [
+        ['烘焙度 / 目標 SCAA', `${rec.roastLevel.zh} (${rec.roastLevel.en})`, `SCAA ${rec.targetScaa}`],
+        ['生豆 / 熟豆 / 環境', `${rec.weights.green || '--'}g / ${rec.weights.roasted || '--'}g`, `${rec.environment.temp}°C · ${rec.environment.humidity}% RH`],
+        ['入豆溫點 / 回溫點', fmtTime(rec.events.chargeTime), `${rec.events.chargeTemp.toFixed(1)}°C · TP ${fmtTime(rec.events.tpTime)}`],
+        ['脫水期 / 轉黃 (150°C)', fmtTime(rec.events.yellowTime), `歷時 ${fmtTime(pm.dryEnd)} (${pm.dryPct.toFixed(1)}%)`],
+        ['梅納期 (150–180°C)', `${fmtTime(rec.events.mailTime)} → ${fmtTime(rec.events.mailEndTime)}`, `歷時 ${fmtTime(pm.mailDur)} (${pm.mailPct.toFixed(1)}%)`],
+        ['一爆 / 二爆 / 下豆', `FC ${fmtTime(rec.events.fcTime)} · SC ${fmtTime(rec.events.scTime)}`, `Drop ${fmtTime(rec.events.dropTime)} (${rec.events.dropTemp.toFixed(1)}°C)`]
+      ];
+      let ty = 934;
+      ctx.font = 'bold 18px "Noto Sans TC", sans-serif'; ctx.fillStyle = '#1F3A52';
+      ctx.fillText('階段量化與事件紀錄', 44, ty); ty += 18;
+      rows.forEach(([k, v1, v2], idx) => {
+        const ry = ty + idx * 54;
+        ctx.fillStyle = idx % 2 === 0 ? '#F9FAF8' : '#FFFFFF';
+        ctx.fillRect(44, ry, 1152, 54);
+        ctx.strokeStyle = '#D5D9D2'; ctx.strokeRect(44, ry, 1152, 54);
+        ctx.fillStyle = '#5C6662'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.fillText(k, 60, ry + 34);
+        ctx.fillStyle = '#1C2120'; ctx.font = '16px "Noto Sans TC", sans-serif'; ctx.fillText(v1, 340, ry + 34);
+        ctx.fillStyle = '#2E6F5E'; ctx.font = 'bold 16px "Noto Sans TC", sans-serif'; ctx.fillText(v2, 760, ry + 34);
+      });
+
+      // 批次備註
+      const ny = ty + rows.length * 54 + 28;
+      ctx.fillStyle = '#F9FAF8'; ctx.fillRect(44, ny, 1152, 230);
+      ctx.strokeStyle = '#B8C0B4'; ctx.strokeRect(44, ny, 1152, 230);
+      ctx.fillStyle = '#1F3A52'; ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+      ctx.fillText('批次備註與品管簽核', 64, ny + 40);
+      ctx.fillStyle = '#1C2120'; ctx.font = '17px "Noto Sans TC", sans-serif';
+      ctx.fillText(`備註：${rec.note || '（無）'}`, 64, ny + 84);
+      ctx.fillText(`收尾 ROR：${pm.finalRor.toFixed(1)}°C/min   |   警報次數：${rec.alertCount}   |   取樣點：${rec.data.length}`, 64, ny + 128);
+      ctx.fillStyle = '#5C6662'; ctx.font = '14px "Noto Sans TC", sans-serif';
+      ctx.fillText(`產出時間：${new Date(rec.savedAt).toLocaleString()}`, 64, ny + 196);
+
+      downloadDataUrl(out.toDataURL('image/png'), `${rec.batchId}_qc_report.png`);
+      appendLog(`已另存單頁品管報告卡 PNG (${rec.batchId}_qc_report.png)。`);
+    }
+
     function resetBatchForNextRoast(keepStatusMsg) {
+      $('completedReportCard').classList.remove('open');
+      state.lastCompletedRecord = null;
+      state.lastCompletedPngUrl = '';
       state.mode = 'IDLE'; state.simRunning = false; state.autoSavedBatch = false; state.dtrAlarmed = false;
       state.timeSec = 0; state.chargeTime = 0;
       state.tpTime = null; state.yellowTime = null; state.mailTime = null; state.mailEndTime = null;
@@ -665,15 +888,54 @@
       updateUI(); drawChart();
     }
 
-    function finalizeSaveAndReset(reasonLabel = '冷卻達標 35.0°C') {
-      if (state.autoSavedBatch) return;
+    function renderCompletedReportCard(record, pngUrl) {
+      const pm = record.metrics;
+      $('completedChartImg').src = pngUrl;
+      $('completedMeta').textContent =
+        `${record.batchId} · 總時 ${fmtTime(pm.total)} · 下豆 ${record.events.dropTemp.toFixed(1)}°C · DTR ${pm.dtr.toFixed(1)}% · AUC ${pm.auc.toFixed(0)} · 點數 ${record.data.length}`;
+      $('completedReportCard').classList.add('open');
+    }
+
+    function onCoolingCompleted(reasonLabel = '冷卻停機 BT ≤ 35.0°C', options = {}) {
+      if (state.mode === 'COMPLETED' && state.lastCompletedRecord) return;
       state.autoSavedBatch = true;
+      state.mode = 'COMPLETED';
+      state.simRunning = false;
+      state.gas = 0;
+      state.air = 100;
+      syncSimButton();
+      sendHardwareCommand({ cmd: 'stop', gas: 0, air: 100 });
+
       const record = buildFullRoastRecord();
-      downloadWithCleanup(buildSummaryCsvContent(), `${record.batchId}_summary.csv`, 'text/csv;charset=utf-8;');
-      downloadWithCleanup(JSON.stringify(record, null, 2), `${record.batchId}_full.json`, 'application/json;charset=utf-8;');
+      state.lastCompletedRecord = record;
+
       const localOk = saveHistoryToLocalStorage(record);
-      sendHardwareCommand({ cmd: 'stop', gas: 0, air: 0 });
-      resetBatchForNextRoast(`儲存完成（${reasonLabel} · ${record.batchId} · ${record.data.length} 點 · 本機 ${localOk ? 'OK' : '略過'}），已清除數據重設。`);
+      updateUI();
+      const pngUrl = generateChartPngDataUrl();
+      state.lastCompletedPngUrl = pngUrl;
+      renderCompletedReportCard(record, pngUrl);
+
+      if (options.autoDownloadPng !== false) {
+        downloadDataUrl(pngUrl, `${record.batchId}_curve.png`);
+      }
+      if (options.downloadBundle) {
+        downloadWithCleanup(buildSummaryCsvContent(record), `${record.batchId}_summary.csv`, 'text/csv;charset=utf-8;');
+        downloadWithCleanup(JSON.stringify(record, null, 2), `${record.batchId}_full.json`, 'application/json;charset=utf-8;');
+        downloadWithCleanup(buildArtisanAlogContent(record), `${record.batchId}.alog`, 'application/json;charset=utf-8;');
+      }
+
+      appendLog(
+        `冷卻完成並保留曲線圖表（${reasonLabel} · ${record.batchId} · 本機 ${localOk ? 'OK' : '略過'}）。` +
+        `可點「單頁品管報告卡」列印/另存，或再按一次「完成存檔並重設」開始下一鍋。`
+      );
+    }
+
+    function handleCompleteResetButton() {
+      if (state.mode === 'COMPLETED') {
+        resetBatchForNextRoast('已清除上一鍋曲線與圖表，準備開始下一鍋。');
+        return;
+      }
+      onCoolingCompleted('手動完成存檔', { autoDownloadPng: true, downloadBundle: true });
     }
 
     function setBackgroundProfile(rec, label) {
@@ -741,7 +1003,7 @@
         state.et = Math.max(35.0, state.et - 3.0);
         state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR('bt'), rorEt: calcROR('et'), gas: state.gas, air: state.air });
         if (state.data.length > 1800) state.data.shift();
-        if (state.bt <= 35.0) { finalizeSaveAndReset('冷卻停機 BT ≤ 35.0°C'); return; }
+        if (state.bt <= 35.0) { onCoolingCompleted('冷卻停機 BT ≤ 35.0°C', { autoDownloadPng: true }); return; }
         updateUI(); drawChart(); return;
       }
       state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR('bt'), rorEt: calcROR('et'), gas: state.gas, air: state.air });
@@ -749,12 +1011,30 @@
       updateUI(); drawChart();
     }
 
+    function drawCompletionSummaryOverlay(ctx, w, h, record) {
+      const pm = record.metrics;
+      const lines = [
+        `COMPLETED · ${record.profile.name}`,
+        `Total ${fmtTime(pm.total)} | Drop ${record.events.dropTemp.toFixed(1)}°C | DTR ${pm.dtr.toFixed(1)}%`,
+        `Dry ${fmtTime(pm.dryEnd)} (${pm.dryPct.toFixed(0)}%) | Maillard ${fmtTime(pm.mailDur)} (${pm.mailPct.toFixed(0)}%) | AUC ${pm.auc.toFixed(0)}`
+      ];
+      ctx.save();
+      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+      const boxW = Math.min(w - 108, Math.max(...lines.map(l => ctx.measureText(l).width)) + 20);
+      const boxH = 56, bx = 54, by = 6;
+      ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = '#2E6F5E'; ctx.lineWidth = 1.2;
+      ctx.fillRect(bx, by, boxW, boxH); ctx.strokeRect(bx, by, boxW, boxH);
+      ctx.fillStyle = '#1C2120';
+      lines.forEach((txt, i) => ctx.fillText(txt, bx + 10, by + 16 + i * 16));
+      ctx.restore();
+    }
+
     function drawChart() {
       const canvas = $('roastCanvas'), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       canvas.width = Math.max(300, rect.width * dpr); canvas.height = Math.max(240, rect.height * dpr);
       const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const w = rect.width, h = rect.height, isNarrow = w < 480;
-      const pad = { l: isNarrow ? 38 : 46, r: isNarrow ? 38 : 48, t: 48, b: 34 };
+      const pad = { l: isNarrow ? 38 : 46, r: isNarrow ? 38 : 48, t: state.mode === 'COMPLETED' ? 68 : 48, b: 34 };
       const pw = Math.max(120, w - pad.l - pad.r), ph = Math.max(120, h - pad.t - pad.b);
       ctx.clearRect(0, 0, w, h);
 
@@ -849,6 +1129,10 @@
         ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.fillRect(tx - 2, ty - 10, tw, th);
         ctx.fillStyle = m.color || '#1C2120'; ctx.fillText(tag, tx, ty); ctx.restore();
       });
+
+      if (state.mode === 'COMPLETED' && state.lastCompletedRecord) {
+        drawCompletionSummaryOverlay(ctx, w, h, state.lastCompletedRecord);
+      }
     }
 
     function updateUI() {
@@ -867,6 +1151,7 @@
       $('phaseDryTime').textContent = fmtTime(pm.dryEnd); $('phaseDryPct').textContent = `${pm.dryPct.toFixed(1)}%`;
       $('phaseMailTime').textContent = fmtTime(pm.mailDur); $('phaseMailPct').textContent = `${pm.mailPct.toFixed(1)}%`;
       $('phaseDevTime').textContent = fmtTime(pm.devDur); $('phaseDevPct').textContent = `${pm.dtr.toFixed(1)}%`;
+      $('btnCompleteReset').textContent = state.mode === 'COMPLETED' ? '清除重設下一鍋' : '完成存檔並重設';
     }
 
     function validateProfilesOnStartup(profiles, maxSec = state.maxMinutes * 60) {
@@ -892,12 +1177,16 @@
           </div>
           <div class="row">
             <button type="button" class="btn btn-xs btn-matcha" data-bg-hist="${idx}">設為背景</button>
+            <button type="button" class="btn btn-xs" data-qc-hist="${idx}">品管卡</button>
             <button type="button" class="btn btn-xs btn-primary" data-dl-hist="${idx}">下載 JSON</button>
           </div>
         </div>
       `).join('');
       $('historyList').querySelectorAll('[data-bg-hist]').forEach(btn => {
         btn.onclick = () => { const item = list[Number(btn.dataset.bgHist)]; if (item) { setBackgroundProfile(item, item.profile?.name); $('historyModal').classList.remove('open'); } };
+      });
+      $('historyList').querySelectorAll('[data-qc-hist]').forEach(btn => {
+        btn.onclick = () => { const item = list[Number(btn.dataset.qcHist)]; if (item) { $('historyModal').classList.remove('open'); populateQcReport(item); $('qcModal').classList.add('open'); } };
       });
       $('historyList').querySelectorAll('[data-dl-hist]').forEach(btn => {
         btn.onclick = () => { const item = list[Number(btn.dataset.dlHist)]; if (item) downloadWithCleanup(JSON.stringify(item, null, 2), `${item.batchId || 'roast_record'}.json`, 'application/json;charset=utf-8;'); };
@@ -949,6 +1238,32 @@
       } catch (err) { appendLog(`匯入失敗：${err.message}`); } finally { e.target.value = ''; }
     };
 
+    $('btnOpenQcReport').onclick = openQcReport;
+    $('btnCardOpenQc').onclick = openQcReport;
+    $('btnQcSavePng').onclick = exportQcReportPng;
+    $('btnQcPrint').onclick = () => { populateQcReport(state.lastCompletedRecord || buildFullRoastRecord()); window.print(); };
+    $('btnCloseQc').onclick = () => $('qcModal').classList.remove('open');
+
+    $('btnExportPng').onclick = () => {
+      const pngUrl = generateChartPngDataUrl();
+      const batchId = state.lastCompletedRecord?.batchId || `RFB_${state.profile.id}_${Date.now()}`;
+      state.lastCompletedPngUrl = pngUrl;
+      $('completedChartImg').src = pngUrl;
+      downloadDataUrl(pngUrl, `${batchId}_curve.png`);
+      appendLog(`已匯出曲線 PNG (${batchId}_curve.png)。`);
+    };
+    $('btnDownloadReportPng').onclick = () => {
+      const pngUrl = state.lastCompletedPngUrl || generateChartPngDataUrl();
+      downloadDataUrl(pngUrl, `${state.lastCompletedRecord?.batchId || state.profile.id}_curve.png`);
+    };
+    $('btnDownloadReportCsv').onclick = exportRoastSummaryCsv;
+    $('btnDownloadReportJson').onclick = () => {
+      const rec = state.lastCompletedRecord || buildFullRoastRecord();
+      downloadWithCleanup(JSON.stringify(rec, null, 2), `${rec.batchId}_full.json`, 'application/json;charset=utf-8;');
+    };
+    $('btnDownloadReportAlog').onclick = exportArtisanAlog;
+    $('btnNextBatchReset').onclick = () => resetBatchForNextRoast('已清除上一鍋曲線與圖表，準備開始下一鍋。');
+
     $('btnExportAlog').onclick = exportArtisanAlog;
     $('btnExportSummaryCsv').onclick = exportRoastSummaryCsv;
     $('btnExportChampionsCsv').onclick = () => {
@@ -974,8 +1289,8 @@
     $('btnFC').onclick = () => { state.fcTime = state.timeSec; if (state.mailTime !== null && state.mailEndTime === null) state.mailEndTime = state.timeSec; addMarker('fc', '一爆點', '#C84B31'); drawChart(); updateUI(); };
     $('btnSC').onclick = () => { state.scTime = state.timeSec; addMarker('sc', '二爆點', '#7A3B4E'); drawChart(); };
     $('btnMark').onclick = () => { addMarker('mark', '標記點', '#1C2120'); drawChart(); };
-    $('btnCompleteReset').onclick = () => finalizeSaveAndReset('手動完成存檔');
-    $('btnSimToggle').onclick = () => { if (state.mode === 'IDLE') startRoast(); else { state.simRunning = !state.simRunning; syncSimButton(); } };
+    $('btnCompleteReset').onclick = handleCompleteResetButton;
+    $('btnSimToggle').onclick = () => { if (state.mode === 'IDLE' || state.mode === 'COMPLETED') startRoast(); else { state.simRunning = !state.simRunning; syncSimButton(); } };
     $('btnCoolStop').onclick = () => { state.mode = 'COOLING'; state.simRunning = true; state.gas = 0; state.air = 100; sendHardwareCommand({ cmd: 'cool', gas: 0, air: 100 }); addMarker('cool', '冷卻期', '#2B7A8B'); syncSimButton(); drawChart(); };
     $('btnDrop').onclick = () => { state.dropTime = state.timeSec; state.dropTemp = state.bt; if (state.mailTime !== null && state.mailEndTime === null) state.mailEndTime = state.timeSec; state.mode = 'COOLING'; state.simRunning = true; state.gas = 0; state.air = 100; sendHardwareCommand({ cmd: 'drop_cool', gas: 0, air: 100 }); addMarker('drop', '下豆冷卻', '#2B7A8B'); syncSimButton(); drawChart(); };
     $('btnClearAlert').onclick = () => { state.alertCount = 0; updateUI(); };
@@ -1010,11 +1325,11 @@
           if (typeof m.et === 'number') state.et = m.et;
           if (typeof m.gas === 'number') state.gas = clamp(Math.round(m.gas), 0, 100);
           if (typeof m.air === 'number') state.air = clamp(Math.round(m.air), 0, 100);
-          if (state.mode !== 'IDLE') {
+          if (state.mode !== 'IDLE' && state.mode !== 'COMPLETED') {
             if (typeof m.t === 'number') state.timeSec = m.t;
             state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR('bt'), rorEt: calcROR('et'), gas: state.gas, air: state.air });
             if (state.data.length > 1800) state.data.shift();
-            if (state.mode === 'COOLING' && state.bt <= 35.0) finalizeSaveAndReset('ESP32 冷卻達標 35.0°C');
+            if (state.mode === 'COOLING' && state.bt <= 35.0) onCoolingCompleted('ESP32 冷卻達標 35.0°C', { autoDownloadPng: true });
           }
           updateUI(); drawChart();
         } catch (_) {}
@@ -1047,11 +1362,11 @@
                   const m = JSON.parse(line);
                   if (typeof m.bt === 'number') state.bt = m.bt;
                   if (typeof m.et === 'number') state.et = m.et;
-                  if (state.mode !== 'IDLE') {
+                  if (state.mode !== 'IDLE' && state.mode !== 'COMPLETED') {
                     if (typeof m.t === 'number') state.timeSec = m.t;
                     state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR('bt'), rorEt: calcROR('et'), gas: state.gas, air: state.air });
                     if (state.data.length > 1800) state.data.shift();
-                    if (state.mode === 'COOLING' && state.bt <= 35.0) finalizeSaveAndReset('USB 冷卻達標 35.0°C');
+                    if (state.mode === 'COOLING' && state.bt <= 35.0) onCoolingCompleted('USB 冷卻達標 35.0°C', { autoDownloadPng: true });
                   }
                   updateUI(); drawChart();
                 } catch (_) {}
