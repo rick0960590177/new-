@@ -51,7 +51,7 @@
       top: 0;
       z-index: 30;
     }
-    .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.3px; color: var(--indigo); }
     .brand .sub { font-size: 11px; color: var(--text-muted); }
 
@@ -100,6 +100,19 @@
     .btn-cyan { background: var(--cyan); border-color: var(--cyan); color: #fff; }
     .btn-plum { background: var(--plum); border-color: var(--plum); color: #fff; }
 
+    /* 收合側欄切換按鈕樣式 */
+    .btn-toggle-sidebar {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+      color: var(--indigo);
+      font-weight: 700;
+    }
+    body.sidebar-collapsed .btn-toggle-sidebar {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+
     .seg-group {
       display: inline-flex;
       border: 1px solid var(--border);
@@ -127,7 +140,7 @@
       border-color: var(--indigo);
     }
 
-    /* ── 主工作區：左側緊湊控制欄 280px + 右側寬幅主視區 ── */
+    /* ── 主工作區：支援雙欄與側欄收合（全寬曲線）切換 ── */
     .workspace {
       display: grid;
       grid-template-columns: 280px minmax(0, 1fr);
@@ -135,6 +148,13 @@
       padding: 14px 18px 28px;
       max-width: 1720px;
       margin: 0 auto;
+    }
+    body.sidebar-collapsed .workspace {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 100%;
+    }
+    body.sidebar-collapsed .sidebar {
+      display: none;
     }
     @media (max-width: 1024px) {
       .workspace { grid-template-columns: 1fr; }
@@ -222,10 +242,14 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       overflow: hidden;
+      transition: height 0.2s ease;
+    }
+    body.sidebar-collapsed .chart-box {
+      height: 500px;
     }
     #roastCanvas { width: 100%; height: 100%; display: block; }
 
-    /* ── 單一整合即時數據列（消除重複） ── */
+    /* ── 單一整合即時數據列 ── */
     .kpi-strip {
       display: grid;
       grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -309,9 +333,10 @@
   </style>
 </head>
 <body>
-  <!-- 頂部極簡列：只放連線狀態與全域彈窗入口 -->
+  <!-- 頂部極簡列：含左側欄收合切換鈕 -->
   <header class="topbar">
     <div class="brand">
+      <button id="btnToggleSidebar" class="btn btn-xs btn-toggle-sidebar" title="切換左側控制欄 (快捷鍵 S)">◀ 收合側欄</button>
       <h1 id="uiTitle">RFB-1KG ESP32-S3 × Artisan Pro</h1>
       <span id="uiSubtitle" class="sub">42 曲線・雙軸 ΔBT/ET・背景對齊・AUC 熱能・品管報告</span>
     </div>
@@ -328,8 +353,8 @@
   </header>
 
   <div class="workspace">
-    <!-- 左側緊湊控制欄 -->
-    <aside class="sidebar">
+    <!-- 左側可收合控制欄 -->
+    <aside id="sidebarPanel" class="sidebar">
       <div class="card">
         <div class="card-title"><span>目標曲線與烘焙度</span></div>
         <div class="field-row">
@@ -461,10 +486,10 @@
           <span style="display:inline-flex;align-items:center;gap:4px"><i class="zone-swatch" style="background:rgba(196,70,46,0.2)"></i>發展</span>
         </div>
 
-        <div class="chart-box"><canvas id="roastCanvas"></canvas></div>
+        <div id="chartBox" class="chart-box"><canvas id="roastCanvas"></canvas></div>
       </div>
 
-      <!-- 單一整合即時數據列（原本重複在側邊欄的項目已集中至此） -->
+      <!-- 單一整合即時數據列 -->
       <div class="kpi-strip">
         <div class="kpi-box"><span class="kpi-label">時間</span><div id="liveTime" class="kpi-val num">00:00</div></div>
         <div class="kpi-box"><span class="kpi-label">BT 豆溫</span><div id="liveBT" class="kpi-val num" style="color:var(--vermilion)">192.0</div></div>
@@ -477,7 +502,7 @@
         <div class="kpi-box"><span class="kpi-label">火力 %</span><div id="sideGas" class="kpi-val num" style="color:var(--ochre)">86%</div></div>
       </div>
 
-      <!-- 單一整合操作列：左邊標記事件，右邊流程控制 -->
+      <!-- 單一整合操作列 -->
       <div class="card action-bar">
         <div class="event-group">
           <button id="btnCharge" class="btn btn-primary">入豆</button>
@@ -612,9 +637,58 @@
   </div>
 
   <script>
-    // 將你原本完整的 JavaScript 邏輯貼在此處即可直接運作
-    // 若原先腳本內有更新 #sideBT / #sideET / #sideRorBt，可改為對 null 做安全檢查：
-    // const el = document.getElementById(id); if (el) el.textContent = value;
+    // ── 左側欄收合與圖表自適應重繪控制 ──
+    (function initSidebarToggle() {
+      const STORAGE_SIDEBAR_KEY = 'rfb1kg_sidebar_collapsed';
+      const btnToggle = document.getElementById('btnToggleSidebar');
+      const chartBox = document.getElementById('chartBox');
+
+      function applySidebarState(collapsed) {
+        document.body.classList.toggle('sidebar-collapsed', collapsed);
+        if (btnToggle) {
+          btnToggle.textContent = collapsed ? '▶ 展開側欄' : '◀ 收合側欄';
+        }
+        try {
+          localStorage.setItem(STORAGE_SIDEBAR_KEY, collapsed ? '1' : '0');
+        } catch (e) {}
+        // 觸發圖表重繪
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new Event('resize'));
+          if (typeof drawChart === 'function') drawChart();
+        });
+      }
+
+      // 載入記憶狀態
+      const saved = localStorage.getItem(STORAGE_SIDEBAR_KEY) === '1';
+      applySidebarState(saved);
+
+      if (btnToggle) {
+        btnToggle.addEventListener('click', () => {
+          const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+          applySidebarState(!isCollapsed);
+        });
+      }
+
+      // 快捷鍵 S 切換側欄（避免在輸入框打字時誤觸）
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+        if (e.key === 's' || e.key === 'S') {
+          const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+          applySidebarState(!isCollapsed);
+        }
+      });
+
+      // 監聽圖表容器尺寸變化，自動重繪 Canvas
+      if (chartBox && 'ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+          if (typeof drawChart === 'function') drawChart();
+        });
+        ro.observe(chartBox);
+      }
+    })();
+
+    // ── 請在此處貼入你原本的完整 RFB-1KG JavaScript 邏輯 ──
   </script>
 </body>
 </html>
