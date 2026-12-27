@@ -31,15 +31,12 @@
     }
     .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-    /* Topbar: editorial header + integrated background/file bar below subtitle */
     .topbar {
       display: flex; flex-direction: column; gap: 8px;
       padding: 10px 18px; background: var(--surface); border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 30;
     }
-    .topbar-head {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    .topbar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
     .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.4px; color: var(--indigo); }
     .brand .sub { font-size: 11px; color: var(--text-muted); }
@@ -88,7 +85,6 @@
     }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--indigo); }
 
-    /* Workspace layout */
     .workspace {
       display: grid; grid-template-columns: 296px minmax(0, 1fr); gap: 14px;
       padding: 14px 18px 28px; max-width: 1680px; margin: 0 auto;
@@ -97,9 +93,7 @@
     .sidebar { display: flex; flex-direction: column; gap: 12px; }
     .main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
     .card-title {
       font-size: 12px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 10px;
       color: var(--indigo); display: flex; align-items: center; justify-content: space-between;
@@ -119,13 +113,11 @@
     .slider-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 11.5px; }
     .slider-row input[type="range"] { flex: 1; accent-color: var(--indigo); }
 
-    /* Phase strip */
     .phase-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .phase-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; }
     .phase-card .p-title { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
     .phase-card .p-main { font-size: 14px; font-weight: 700; margin-top: 1px; }
 
-    /* Chart */
     .legend-bar { display: flex; flex-wrap: wrap; gap: 6px 11px; font-size: 11px; margin-bottom: 8px; align-items: center; color: var(--text-muted); }
     .legend-toggle { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; color: var(--text); }
     .legend-toggle.off { opacity: 0.38; text-decoration: line-through; }
@@ -134,27 +126,24 @@
     .chart-box { position: relative; width: 100%; height: 410px; background: #fff; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
     #roastCanvas { width: 100%; height: 100%; display: block; }
 
-    /* Single live readout strip */
     .readout-strip {
-      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; gap: 1px;
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px;
       background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
     }
     @media (max-width: 920px) { .readout-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .readout-box { background: var(--surface); padding: 8px 10px; }
     .readout-label { font-size: 10.5px; color: var(--text-muted); display: block; }
     .readout-val { font-size: 17px; font-weight: 700; margin-top: 1px; }
-    .readout-cta { background: var(--surface); padding: 6px 10px; display: flex; align-items: center; }
 
     .action-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .report-card { display: none; border-color: var(--matcha); background: #FAFDFB; }
     .report-card.open { display: block; }
     #completedChartImg { width: 100%; max-height: 330px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
 
-    .qc-inline-grid { display: grid; grid-template-columns: 140px 150px 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .qc-inline-grid { display: grid; grid-template-columns: 140px 150px 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
     @media (max-width: 820px) { .qc-inline-grid { grid-template-columns: 1fr 1fr; } }
     #logBox { width: 100%; height: 112px; resize: vertical; font-family: ui-monospace, monospace; font-size: 11.5px; background: var(--surface-alt); }
 
-    /* Modals */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(20, 26, 24, 0.5);
       z-index: 60; align-items: center; justify-content: center; padding: 16px;
@@ -344,7 +333,6 @@
         <div class="readout-box"><span class="readout-label">ΔBT ROR</span><div id="liveROR" class="readout-val num" style="color:var(--matcha)">0.0</div></div>
         <div class="readout-box"><span class="readout-label">溫差</span><div id="liveDiff" class="readout-val num">0.0</div></div>
         <div class="readout-box"><span class="readout-label">DTR</span><div id="liveDTR" class="readout-val num" style="color:var(--vermilion)">0.0%</div></div>
-        <div class="readout-cta"><button id="btnCoolStop" class="btn btn-cyan" style="padding:8px 11px">冷卻 35°C</button></div>
       </section>
 
       <section class="card action-bar">
@@ -357,7 +345,7 @@
         <button id="btnSC" class="btn" style="background:#7A3B4E;color:#fff;border-color:#7A3B4E">二爆</button>
         <button id="btnMark" class="btn">標記</button>
         <button id="btnCompleteReset" class="btn btn-matcha">完成存檔並重設</button>
-        <button id="btnDrop" class="btn btn-primary" style="margin-left:auto">下豆並冷卻</button>
+        <button id="btnDrop" class="btn btn-cyan" style="margin-left:auto">下豆並冷卻 35°C</button>
       </section>
 
       <section id="completedReportCard" class="card report-card">
@@ -367,7 +355,6 @@
             <div id="completedMeta" style="font-size:11.5px;color:var(--text-muted)"></div>
           </div>
           <div class="row">
-            <button id="btnCardOpenQc" class="btn btn-xs btn-matcha">品管報告卡</button>
             <button id="btnDownloadReportPng" class="btn btn-xs">PNG</button>
             <button id="btnDownloadReportCsv" class="btn btn-xs">CSV</button>
             <button id="btnDownloadReportJson" class="btn btn-xs">JSON</button>
@@ -383,7 +370,6 @@
           <input id="cuppingScoreInput" type="number" step="0.25" min="0" max="100" placeholder="杯測分數 (如 86.5)" />
           <input id="agtronInput" type="text" placeholder="Agtron (如 #68)" />
           <input id="flavorNotesInput" type="text" placeholder="風味描述 (如 茉莉、柑橘、蜂蜜、可可)" />
-          <button id="btnCardOpenQcInline" class="btn btn-xs btn-matcha">開啟報告卡</button>
         </div>
         <div class="row" style="margin-bottom:6px">
           <input id="roastNoteInput" type="text" placeholder="批次備註 / 豆批次號..." style="flex:1;min-width:180px" />
@@ -503,7 +489,7 @@
       vi: { title: 'Bảng điều khiển RFB-1KG × Artisan Pro', subtitle: '42 Đường cong · ΔBT/ET · Nền tham chiếu · AUC · Báo cáo QC', scaa: 'SCAA mục tiêu', importBtn: 'Nhập .alog/CSV/JSON', telemetry: 'PID', autoOn: 'Tự động nhiệt/gió: ON', autoOff: 'Tự động nhiệt/gió: OFF', overtemp: 'KHÓA QUÁ NHIỆT (BT ≥ 265.0°C)! Đã bật làm nguội.' }
     };
 
-    const CHAMPION_PROFILES = [
+    const ALL_PROFILES = [
       { id: 'wcrc_2013_nordic', category: 'wcrc', name: 'WCRC 2013 Style — Nordic Clean Filter', level: 'Light', scaa: 78, charge: 192.0, tpTime: 68, tpTemp: 118.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 530, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 646, dropTemp: 202.5, gasBase: 86, airBase: 96 },
       { id: 'wcrc_2014_sweet', category: 'wcrc', name: 'WCRC 2014 Style — High-Sweetness Washed', level: 'Light-Medium', scaa: 74, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 205.5, gasBase: 85, airBase: 95 },
       { id: 'wcrc_2015_balance', category: 'wcrc', name: 'WCRC 2015 Style — Balanced Cupping', level: 'Medium', scaa: 68, charge: 186.0, tpTime: 75, tpTemp: 115.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 552, fcTemp: 196.5, fcRorTarget: 5.4, maxDevRatio: 21, dropTime: 698, dropTemp: 208.5, gasBase: 85, airBase: 95 },
@@ -515,10 +501,7 @@
       { id: 'wcrc_2022_modern', category: 'wcrc', name: 'WCRC 2022 Style — Modern Omni-Roast', level: 'Medium', scaa: 65, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 544, fcTemp: 196.5, fcRorTarget: 5.5, maxDevRatio: 22, dropTime: 697, dropTemp: 210.0, gasBase: 87, airBase: 94 },
       { id: 'wcrc_2023_espresso', category: 'wcrc', name: 'WCRC 2023 Style — Champion Espresso Base', level: 'Medium-Dark', scaa: 54, charge: 191.0, tpTime: 69, tpTemp: 118.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 534, fcTemp: 197.0, fcRorTarget: 5.6, maxDevRatio: 23, dropTime: 693, dropTemp: 213.8, gasBase: 90, airBase: 92 },
       { id: 'wcrc_2024_turbo', category: 'wcrc', name: 'WCRC 2024 Style — High-Airflow Convective', level: 'Light', scaa: 77, charge: 193.0, tpTime: 66, tpTemp: 119.0, yellowTime: 240, yellowTemp: 150.0, fcTime: 526, fcTemp: 195.5, fcRorTarget: 5.8, maxDevRatio: 18, dropTime: 641, dropTemp: 202.8, gasBase: 88, airBase: 98 },
-      { id: 'wcrc_2025_hybrid', category: 'wcrc', name: 'WCRC 2025 Style — Hybrid Fluid-Bed Peak', level: 'Light-Medium', scaa: 75, charge: 190.0, tpTime: 70, tpTemp: 117.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 196.0, fcRorTarget: 5.7, maxDevRatio: 19, dropTime: 661, dropTemp: 204.5, gasBase: 86, airBase: 97 }
-    ];
-
-    const ORIGIN_AND_S16_PROFILES = [
+      { id: 'wcrc_2025_hybrid', category: 'wcrc', name: 'WCRC 2025 Style — Hybrid Fluid-Bed Peak', level: 'Light-Medium', scaa: 75, charge: 190.0, tpTime: 70, tpTemp: 117.5, yellowTime: 240, yellowTemp: 150.0, fcTime: 536, fcTemp: 196.0, fcRorTarget: 5.7, maxDevRatio: 19, dropTime: 661, dropTemp: 204.5, gasBase: 86, airBase: 97 },
       { id: 'vn_dalat_arabica_s16_washed', category: 'vn_s16', name: 'VN Đà Lạt Arabica S16 — Washed Filter', level: 'Light', scaa: 79, charge: 189.0, tpTime: 72, tpTemp: 116.8, yellowTime: 245, yellowTemp: 150.0, fcTime: 540, fcTemp: 195.5, fcRorTarget: 5.6, maxDevRatio: 18, dropTime: 659, dropTemp: 203.2, gasBase: 85, airBase: 96 },
       { id: 'vn_dalat_arabica_s16_honey', category: 'vn_s16', name: 'VN Đà Lạt Arabica S16 — Red Honey', level: 'Light-Medium', scaa: 73, charge: 186.0, tpTime: 74, tpTemp: 115.5, yellowTime: 250, yellowTemp: 150.0, fcTime: 548, fcTemp: 196.0, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 685, dropTemp: 206.0, gasBase: 84, airBase: 95 },
       { id: 'vn_bmt_robusta_s16_clean', category: 'vn_s16', name: 'VN Buôn Ma Thuột Robusta S16 — Clean', level: 'Medium', scaa: 56, charge: 194.0, tpTime: 66, tpTemp: 119.5, yellowTime: 235, yellowTemp: 150.0, fcTime: 520, fcTemp: 197.5, fcRorTarget: 5.7, maxDevRatio: 22, dropTime: 666, dropTemp: 211.0, gasBase: 89, airBase: 94 },
@@ -550,8 +533,6 @@
       { id: 'pg_sigri_aa_washed', category: 'asia', name: 'PNG Sigri AA — Washed', level: 'Light-Medium', scaa: 71, charge: 188.0, tpTime: 72, tpTemp: 116.5, yellowTime: 244, yellowTemp: 150.0, fcTime: 545, fcTemp: 196.2, fcRorTarget: 5.5, maxDevRatio: 20, dropTime: 681, dropTemp: 206.4, gasBase: 85, airBase: 95 },
       { id: 'us_kona_extra_fancy', category: 'asia', name: 'Hawaii Kona Extra Fancy — Typica', level: 'Medium', scaa: 67, charge: 187.0, tpTime: 73, tpTemp: 116.0, yellowTime: 245, yellowTemp: 150.0, fcTime: 546, fcTemp: 196.4, fcRorTarget: 5.5, maxDevRatio: 21, dropTime: 691, dropTemp: 208.6, gasBase: 85, airBase: 95 }
     ];
-
-    const ALL_PROFILES = [...CHAMPION_PROFILES, ...ORIGIN_AND_S16_PROFILES];
     window.ALL_PROFILES = ALL_PROFILES;
 
     const state = {
@@ -582,34 +563,32 @@
       const trimmed = (raw || '').trim();
       if (trimmed === '') return '';
       const num = Number(trimmed);
-      if (!Number.isFinite(num)) return '';
-      return String(clamp(num, 0, 100));
+      return Number.isFinite(num) ? String(clamp(num, 0, 100)) : '';
     }
 
     function getQualityInput() {
-      const cuppingScore = normalizeCuppingScore($('cuppingScoreInput').value);
-      const agtron = ($('agtronInput').value || '').trim();
-      const flavorNotes = ($('flavorNotesInput').value || '').trim();
-      return { cuppingScore, agtron, flavorNotes };
+      return {
+        cuppingScore: normalizeCuppingScore($('cuppingScoreInput').value),
+        agtron: ($('agtronInput').value || '').trim(),
+        flavorNotes: ($('flavorNotesInput').value || '').trim()
+      };
     }
 
     function setQualityInputs(q = {}) {
-      $('cuppingScoreInput').value = q.cuppingScore ?? '';
-      $('agtronInput').value = q.agtron ?? '';
-      $('flavorNotesInput').value = q.flavorNotes ?? '';
-      $('qcCuppingInput').value = q.cuppingScore ?? '';
-      $('qcAgtronInput').value = q.agtron ?? '';
-      $('qcFlavorInput').value = q.flavorNotes ?? '';
+      const c = q.cuppingScore ?? '', a = q.agtron ?? '', f = q.flavorNotes ?? '';
+      $('cuppingScoreInput').value = $('qcCuppingInput').value = c;
+      $('agtronInput').value = $('qcAgtronInput').value = a;
+      $('flavorNotesInput').value = $('qcFlavorInput').value = f;
     }
 
     function syncQualityFromQcInputs() {
-      const cuppingScore = normalizeCuppingScore($('qcCuppingInput').value);
-      const agtron = ($('qcAgtronInput').value || '').trim();
-      const flavorNotes = ($('qcFlavorInput').value || '').trim();
-      $('cuppingScoreInput').value = cuppingScore;
-      $('agtronInput').value = agtron;
-      $('flavorNotesInput').value = flavorNotes;
-      return { cuppingScore, agtron, flavorNotes };
+      const q = {
+        cuppingScore: normalizeCuppingScore($('qcCuppingInput').value),
+        agtron: ($('qcAgtronInput').value || '').trim(),
+        flavorNotes: ($('qcFlavorInput').value || '').trim()
+      };
+      setQualityInputs(q);
+      return q;
     }
 
     function downloadWithCleanup(content, filename, mime) {
@@ -622,10 +601,7 @@
 
     function downloadDataUrl(dataUrl, filename) {
       if (!dataUrl) return;
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = filename;
-      a.click();
+      const a = document.createElement('a'); a.href = dataUrl; a.download = filename; a.click();
     }
 
     function appendLog(msg) {
@@ -644,6 +620,20 @@
       if (state.serialWriter) state.serialWriter.write(new TextEncoder().encode(payload + '\n')).catch(() => {});
     }
 
+    function handleIncomingTelemetry(m, sourceLabel) {
+      if (typeof m.bt === 'number') state.bt = m.bt;
+      if (typeof m.et === 'number') state.et = m.et;
+      if (typeof m.gas === 'number') state.gas = clamp(Math.round(m.gas), 0, 100);
+      if (typeof m.air === 'number') state.air = clamp(Math.round(m.air), 0, 100);
+      if (state.mode !== 'IDLE' && state.mode !== 'COMPLETED') {
+        if (typeof m.t === 'number') state.timeSec = m.t;
+        state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR('bt'), rorEt: calcROR('et'), gas: state.gas, air: state.air });
+        if (state.data.length > 1800) state.data.shift();
+        if (state.mode === 'COOLING' && state.bt <= 35.0) onCoolingCompleted(`${sourceLabel} 冷卻達標 35.0°C`, { autoDownloadPng: true });
+      }
+      updateUI(); drawChart();
+    }
+
     function loadHistoryList() {
       try { const raw = localStorage.getItem(STORAGE_HISTORY_KEY); const parsed = raw ? JSON.parse(raw) : []; return Array.isArray(parsed) ? parsed : []; }
       catch (_) { return []; }
@@ -653,8 +643,7 @@
       try {
         const list = loadHistoryList();
         const idx = list.findIndex(x => x.batchId === record.batchId);
-        if (idx >= 0) list[idx] = record;
-        else list.unshift(record);
+        if (idx >= 0) list[idx] = record; else list.unshift(record);
         localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
         syncHistoryBadge();
         return true;
@@ -730,10 +719,8 @@
     }
 
     function calcWeightLoss() {
-      const g = state.defaultWeights.green || 0;
-      const r = state.defaultWeights.roasted || 0;
-      if (g <= 0 || r <= 0 || r > g) return null;
-      return ((g - r) / g) * 100;
+      const g = state.defaultWeights.green || 0, r = state.defaultWeights.roasted || 0;
+      return (g > 0 && r > 0 && r <= g) ? ((g - r) / g) * 100 : null;
     }
 
     function calcDTR() {
@@ -776,15 +763,13 @@
 
     function startRoast() {
       $('completedReportCard').classList.remove('open');
-      state.lastCompletedRecord = null;
-      state.lastCompletedPngUrl = '';
+      state.lastCompletedRecord = null; state.lastCompletedPngUrl = '';
       state.mode = 'ROASTING'; state.timeSec = 0; state.chargeTime = 0; state.autoSavedBatch = false; state.dtrAlarmed = false;
       const parsedCharge = parseFloat($('inputChargeTemp').value);
       state.chargeTemp = Number.isFinite(parsedCharge) ? parsedCharge : state.profile.charge;
       state.bt = state.chargeTemp; state.et = state.bt + 20;
-      state.tpTime = null; state.yellowTime = null; state.mailTime = null; state.mailEndTime = null;
-      state.fcTime = null; state.scTime = null; state.dropTime = null;
-      state.pidIntegral = 0; state.prevErr = 0; state.prevDeriv = 0;
+      state.tpTime = state.yellowTime = state.mailTime = state.mailEndTime = state.fcTime = state.scTime = state.dropTime = null;
+      state.pidIntegral = state.prevErr = state.prevDeriv = 0;
       state.markers = [{ type: 'charge', t: 0, bt: state.bt, label: '入豆溫點', color: '#233B52' }];
       state.data = [{ t: 0, bt: state.bt, et: state.et, targetBt: state.bt, ror: 0, rorEt: 0, gas: state.gas, air: state.air }];
       state.simRunning = true; syncSimButton();
@@ -800,25 +785,19 @@
       const mailDur = state.mailTime !== null ? Math.max(0, mailEnd - mailStart) : 0;
       const fcStart = state.fcTime !== null ? state.fcTime : Math.max(mailEnd, state.timeSec);
       const devEnd = state.fcTime !== null ? Math.max(fcStart, state.dropTime !== null ? state.dropTime : state.timeSec) : fcStart;
-      const devDur = Math.max(0, devEnd - fcStart);
-      return { total, dryEnd, dryPct: (dryEnd / total) * 100, mailStart, mailEnd, mailDur, mailPct: (mailDur / total) * 100, devDur, dtr: calcDTR(), auc: calcAUC(), weightLoss: calcWeightLoss() };
+      return { total, dryEnd, dryPct: (dryEnd / total) * 100, mailStart, mailEnd, mailDur, mailPct: (mailDur / total) * 100, devDur: Math.max(0, devEnd - fcStart), dtr: calcDTR(), auc: calcAUC(), weightLoss: calcWeightLoss() };
     }
 
     function buildSummaryCsvContent(rec) {
-      const source = rec || buildFullRoastRecord();
-      const pm = source.metrics;
-      const q = source.quality || {};
-      const note = (source.note || '').replace(/"/g, '""');
-      const flavor = (q.flavorNotes || '').replace(/"/g, '""');
+      const source = rec || buildFullRoastRecord(), pm = source.metrics, q = source.quality || {};
+      const note = (source.note || '').replace(/"/g, '""'), flavor = (q.flavorNotes || '').replace(/"/g, '""');
       const headers = ['batch_id', 'profile_id', 'category', 'profile_name', 'roast_level_zh', 'scaa_target', 'cupping_score', 'agtron', 'flavor_notes', 'green_g', 'roasted_g', 'weight_loss_pct', 'auc', 'env_temp', 'env_hum', 'charge_temp_c', 'tp_time', 'yellow_150c_time', 'fc_time', 'sc_time', 'drop_time', 'drop_temp_c', 'dry_duration', 'dry_pct', 'maillard_duration', 'maillard_pct', 'dev_duration', 'dtr_pct', 'final_ror_c_min', 'alert_count', 'note'];
       const values = [source.batchId, source.profile.id, source.profile.category, `"${source.profile.name}"`, source.roastLevel.zh, source.targetScaa, `"${q.cuppingScore || ''}"`, `"${q.agtron || ''}"`, `"${flavor}"`, source.weights.green, source.weights.roasted, pm.weightLoss !== null ? pm.weightLoss.toFixed(1) : '', pm.auc.toFixed(0), source.environment.temp, source.environment.humidity, source.events.chargeTemp.toFixed(1), fmtTime(source.events.tpTime), fmtTime(source.events.yellowTime), fmtTime(source.events.fcTime), fmtTime(source.events.scTime), fmtTime(source.events.dropTime), source.events.dropTemp.toFixed(1), fmtTime(pm.dryEnd), pm.dryPct.toFixed(1), fmtTime(pm.mailDur), pm.mailPct.toFixed(1), fmtTime(pm.devDur), pm.dtr.toFixed(1), pm.finalRor.toFixed(1), source.alertCount, `"${note}"`];
       return `${headers.join(',')}\n${values.join(',')}`;
     }
 
     function buildArtisanAlogContent(rec) {
-      const source = rec || buildFullRoastRecord();
-      const rows = source.data || [];
-      const q = source.quality || {};
+      const source = rec || buildFullRoastRecord(), rows = source.data || [], q = source.quality || {};
       const idxOfTime = target => {
         if (target === null || target === undefined || !rows.length) return 0;
         let best = 0, minD = Infinity;
@@ -826,22 +805,24 @@
         return best;
       };
       return JSON.stringify({
-        recording_version: 'RFB-1KG-ArtisanPro',
-        title: source.profile.name,
-        roastdate: (source.savedAt || new Date().toISOString()).slice(0, 10),
-        beans: source.profile.name,
+        recording_version: 'RFB-1KG-ArtisanPro', title: source.profile.name,
+        roastdate: (source.savedAt || new Date().toISOString()).slice(0, 10), beans: source.profile.name,
         roastnotes: [source.note, q.cuppingScore ? `Cupping: ${q.cuppingScore}` : '', q.agtron ? `Agtron: ${q.agtron}` : '', q.flavorNotes ? `Flavor: ${q.flavorNotes}` : ''].filter(Boolean).join(' | '),
         weight: [source.weights.green || 0, source.weights.roasted || 0, 'g'],
-        ambientTemp: source.environment.temp || 28,
-        ambient_humidity: source.environment.humidity || 65,
-        mode: 'C',
-        timex: rows.map(d => Number(d.t.toFixed(1))),
-        temp1: rows.map(d => Number(d.et.toFixed(1))),
-        temp2: rows.map(d => Number(d.bt.toFixed(1))),
+        ambientTemp: source.environment.temp || 28, ambient_humidity: source.environment.humidity || 65, mode: 'C',
+        timex: rows.map(d => Number(d.t.toFixed(1))), temp1: rows.map(d => Number(d.et.toFixed(1))), temp2: rows.map(d => Number(d.bt.toFixed(1))),
         timeindex: [idxOfTime(source.events.chargeTime), source.events.yellowTime !== null ? idxOfTime(source.events.yellowTime) : 0, source.events.fcTime !== null ? idxOfTime(source.events.fcTime) : 0, 0, source.events.scTime !== null ? idxOfTime(source.events.scTime) : 0, 0, source.events.dropTime !== null ? idxOfTime(source.events.dropTime) : (rows.length ? rows.length - 1 : 0), 0],
-        specialevents: (source.markers || []).map(m => idxOfTime(m.t)),
-        specialeventsStrings: (source.markers || []).map(m => m.label)
+        specialevents: (source.markers || []).map(m => idxOfTime(m.t)), specialeventsStrings: (source.markers || []).map(m => m.label)
       }, null, 2);
+    }
+
+    function exportCurvePng() {
+      const pngUrl = state.lastCompletedPngUrl || generateChartPngDataUrl();
+      const batchId = state.lastCompletedRecord?.batchId || `RFB_${state.profile.id}_${Date.now()}`;
+      state.lastCompletedPngUrl = pngUrl;
+      $('completedChartImg').src = pngUrl;
+      downloadDataUrl(pngUrl, `${batchId}_curve.png`);
+      appendLog(`已匯出曲線 PNG (${batchId}_curve.png)。`);
     }
 
     function exportRoastSummaryCsv() { downloadWithCleanup(buildSummaryCsvContent(state.lastCompletedRecord), `roast_summary_${state.profile.id}_${Date.now()}.csv`, 'text/csv;charset=utf-8;'); }
@@ -850,11 +831,10 @@
     function buildFullRoastRecord(existingBatchId) {
       const pm = computePhaseMetrics();
       const batchId = existingBatchId || `RFB_${state.profile.id}_${new Date().toISOString().replace(/[:.]/g, '-')}`;
-      const quality = getQualityInput();
       return {
         batchId, savedAt: new Date().toISOString(), category: state.category, profile: { ...state.profile }, roastLevel: { ...state.roastLevel },
         targetScaa: state.targetScaa, note: ($('roastNoteInput').value || '').trim(), alertCount: state.alertCount,
-        quality,
+        quality: getQualityInput(),
         weights: { green: state.defaultWeights.green, roasted: state.defaultWeights.roasted, lossPct: pm.weightLoss },
         environment: { temp: state.defaultEnvironment.temp, humidity: state.defaultEnvironment.humidity },
         events: { chargeTime: state.chargeTime, chargeTemp: state.chargeTemp, tpTime: state.tpTime, yellowTime: state.yellowTime, mailTime: state.mailTime, mailEndTime: state.mailEndTime, fcTime: state.fcTime, scTime: state.scTime, dropTime: state.dropTime, dropTemp: state.dropTemp },
@@ -863,22 +843,16 @@
       };
     }
 
-    function generateChartPngDataUrl() {
-      drawChart();
-      return $('roastCanvas').toDataURL('image/png');
-    }
+    function generateChartPngDataUrl() { drawChart(); return $('roastCanvas').toDataURL('image/png'); }
 
     function populateQcReport(record) {
-      const rec = record || buildFullRoastRecord();
-      const pm = rec.metrics;
-      const q = rec.quality || {};
+      const rec = record || buildFullRoastRecord(), pm = rec.metrics, q = rec.quality || {};
       setQualityInputs(q);
-      const chartUrl = state.lastCompletedPngUrl || generateChartPngDataUrl();
       $('qcTitle').textContent = `${rec.profile.name} (${rec.roastLevel.zh} · SCAA ${rec.targetScaa})`;
       $('qcSubtitle').textContent = `生豆 ${rec.weights.green || '--'}g → 熟豆 ${rec.weights.roasted || '--'}g · 環境 ${rec.environment.temp}°C / ${rec.environment.humidity}%`;
       $('qcBatchId').textContent = rec.batchId;
       $('qcSavedAt').textContent = new Date(rec.savedAt).toLocaleString();
-      $('qcChartImg').src = chartUrl;
+      $('qcChartImg').src = state.lastCompletedPngUrl || generateChartPngDataUrl();
 
       const kpis = [
         ['杯測分數', q.cuppingScore ? `${q.cuppingScore} pts` : '--'],
@@ -898,21 +872,13 @@
         ['二爆點 (SC)', fmtTime(rec.events.scTime), rec.roastLevel.allowSecondCrack ? '允許' : '未啟用'],
         ['下豆冷卻 (Drop)', fmtTime(rec.events.dropTime), `${rec.events.dropTemp.toFixed(1)}°C · 總時 ${fmtTime(pm.total)} · 警報 ${rec.alertCount}`]
       ];
-      $('qcEventsTable').innerHTML =
-        `<thead><tr><th>烘焙階段 / 事件</th><th>時間</th><th>量化 / 備註</th></tr></thead><tbody>` +
-        rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`).join('') +
-        `</tbody>`;
-
-      $('qcNotes').textContent =
-        `風味描述：${q.flavorNotes || '（未填寫）'}\n` +
-        `批次備註：${rec.note || '（無）'}\n` +
-        `收尾 ROR：${pm.finalRor.toFixed(1)}°C/min · 曲線取樣點：${rec.data.length}`;
+      $('qcEventsTable').innerHTML = `<thead><tr><th>烘焙階段 / 事件</th><th>時間</th><th>量化 / 備註</th></tr></thead><tbody>` + rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`).join('') + `</tbody>`;
+      $('qcNotes').textContent = `風味描述：${q.flavorNotes || '（未填寫）'}\n批次備註：${rec.note || '（無）'}\n收尾 ROR：${pm.finalRor.toFixed(1)}°C/min · 曲線取樣點：${rec.data.length}`;
     }
 
     function syncAndSaveQcRecord(showLog = true) {
       const q = syncQualityFromQcInputs();
-      const base = state.lastCompletedRecord || buildFullRoastRecord();
-      const updated = { ...base, quality: q, savedAt: new Date().toISOString() };
+      const updated = { ...(state.lastCompletedRecord || buildFullRoastRecord()), quality: q, savedAt: new Date().toISOString() };
       state.lastCompletedRecord = updated;
       saveHistoryToLocalStorage(updated);
       populateQcReport(updated);
@@ -920,39 +886,25 @@
       return updated;
     }
 
-    function openQcReport() {
-      const rec = state.lastCompletedRecord || buildFullRoastRecord();
-      populateQcReport(rec);
-      $('qcModal').classList.add('open');
-    }
+    function openQcReport() { populateQcReport(state.lastCompletedRecord || buildFullRoastRecord()); $('qcModal').classList.add('open'); }
 
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-      const chars = Array.from(text || '');
       let line = '', cy = y;
-      for (const ch of chars) {
+      for (const ch of Array.from(text || '')) {
         const test = line + ch;
-        if (ctx.measureText(test).width > maxWidth && line) {
-          ctx.fillText(line, x, cy);
-          line = ch;
-          cy += lineHeight;
-        } else line = test;
+        if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, cy); line = ch; cy += lineHeight; }
+        else line = test;
       }
       if (line) ctx.fillText(line, x, cy);
       return cy;
     }
 
     function exportQcReportPng() {
-      const rec = syncAndSaveQcRecord(false);
-      const pm = rec.metrics;
-      const q = rec.quality || {};
-      const chartCanvas = $('roastCanvas');
-      drawChart();
-
-      const out = document.createElement('canvas');
-      out.width = 1240; out.height = 1754;
+      const rec = syncAndSaveQcRecord(false), pm = rec.metrics, q = rec.quality || {};
+      const chartCanvas = $('roastCanvas'); drawChart();
+      const out = document.createElement('canvas'); out.width = 1240; out.height = 1754;
       const ctx = out.getContext('2d');
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, out.width, out.height);
-
       ctx.fillStyle = '#233B52'; ctx.fillRect(0, 0, out.width, 118);
       ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
       ctx.fillText('RFB-1KG × ARTISAN PRO — 單頁烘焙品管報告卡', 44, 56);
@@ -1014,19 +966,16 @@
 
     function resetBatchForNextRoast(keepStatusMsg) {
       $('completedReportCard').classList.remove('open');
-      state.lastCompletedRecord = null;
-      state.lastCompletedPngUrl = '';
+      state.lastCompletedRecord = null; state.lastCompletedPngUrl = '';
       state.mode = 'IDLE'; state.simRunning = false; state.autoSavedBatch = false; state.dtrAlarmed = false;
       state.timeSec = 0; state.chargeTime = 0;
-      state.tpTime = null; state.yellowTime = null; state.mailTime = null; state.mailEndTime = null;
-      state.fcTime = null; state.scTime = null; state.dropTime = null;
-      state.pidIntegral = 0; state.prevErr = 0; state.prevDeriv = 0;
+      state.tpTime = state.yellowTime = state.mailTime = state.mailEndTime = state.fcTime = state.scTime = state.dropTime = null;
+      state.pidIntegral = state.prevErr = state.prevDeriv = 0;
       state.bt = state.profile.charge; state.targetBt = state.profile.charge; state.et = state.profile.charge + 20;
       state.gas = state.profile.gasBase; state.air = state.profile.airBase;
       state.data = []; state.markers = []; state.logs = [];
       $('roastNoteInput').value = ''; $('logBox').value = '';
-      setQualityInputs({ cuppingScore: '', agtron: '', flavorNotes: '' });
-      syncSimButton();
+      setQualityInputs({}); syncSimButton();
       if (keepStatusMsg) appendLog(keepStatusMsg);
       updateUI(); drawChart();
     }
@@ -1034,29 +983,19 @@
     function renderCompletedReportCard(record, pngUrl) {
       const pm = record.metrics;
       $('completedChartImg').src = pngUrl;
-      $('completedMeta').textContent =
-        `${record.batchId} · 總時 ${fmtTime(pm.total)} · 下豆 ${record.events.dropTemp.toFixed(1)}°C · DTR ${pm.dtr.toFixed(1)}% · AUC ${pm.auc.toFixed(0)} · 點數 ${record.data.length}`;
+      $('completedMeta').textContent = `${record.batchId} · 總時 ${fmtTime(pm.total)} · 下豆 ${record.events.dropTemp.toFixed(1)}°C · DTR ${pm.dtr.toFixed(1)}% · AUC ${pm.auc.toFixed(0)} · 點數 ${record.data.length}`;
       $('completedReportCard').classList.add('open');
     }
 
     function onCoolingCompleted(reasonLabel = '冷卻停機 BT ≤ 35.0°C', options = {}) {
       if (state.mode === 'COMPLETED' && state.lastCompletedRecord) return;
-      state.autoSavedBatch = true;
-      state.mode = 'COMPLETED';
-      state.simRunning = false;
-      state.gas = 0; state.air = 100;
-      syncSimButton();
-      sendHardwareCommand({ cmd: 'stop', gas: 0, air: 100 });
-
-      const record = buildFullRoastRecord();
-      state.lastCompletedRecord = record;
-
+      state.autoSavedBatch = true; state.mode = 'COMPLETED'; state.simRunning = false; state.gas = 0; state.air = 100;
+      syncSimButton(); sendHardwareCommand({ cmd: 'stop', gas: 0, air: 100 });
+      const record = buildFullRoastRecord(); state.lastCompletedRecord = record;
       const localOk = saveHistoryToLocalStorage(record);
       updateUI();
-      const pngUrl = generateChartPngDataUrl();
-      state.lastCompletedPngUrl = pngUrl;
+      const pngUrl = generateChartPngDataUrl(); state.lastCompletedPngUrl = pngUrl;
       renderCompletedReportCard(record, pngUrl);
-
       if (options.autoDownloadPng !== false) downloadDataUrl(pngUrl, `${record.batchId}_curve.png`);
       if (options.downloadBundle) {
         downloadWithCleanup(buildSummaryCsvContent(record), `${record.batchId}_summary.csv`, 'text/csv;charset=utf-8;');
@@ -1146,11 +1085,10 @@
       ctx.save();
       ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
       const boxW = Math.min(w - 108, Math.max(...lines.map(l => ctx.measureText(l).width)) + 20);
-      const boxH = 56, bx = 54, by = 6;
       ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = '#336B5C'; ctx.lineWidth = 1.2;
-      ctx.fillRect(bx, by, boxW, boxH); ctx.strokeRect(bx, by, boxW, boxH);
+      ctx.fillRect(54, 6, boxW, 56); ctx.strokeRect(54, 6, boxW, 56);
       ctx.fillStyle = '#1E2422';
-      lines.forEach((txt, i) => ctx.fillText(txt, bx + 10, by + 16 + i * 16));
+      lines.forEach((txt, i) => ctx.fillText(txt, 64, 22 + i * 16));
       ctx.restore();
     }
 
@@ -1170,10 +1108,8 @@
       const yPct = v => pad.t + ph - (clamp(v, 0, 100) / 100) * ph;
 
       ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
-
       if (state.mode !== 'IDLE' || state.data.length > 1) {
-        const endRoast = state.dropTime !== null ? state.dropTime : state.timeSec;
-        const totalRoast = Math.max(1, endRoast);
+        const endRoast = state.dropTime !== null ? state.dropTime : state.timeSec, totalRoast = Math.max(1, endRoast);
         const dryEnd = state.yellowTime !== null ? Math.min(state.yellowTime, endRoast) : endRoast;
         const mailStart = state.mailTime !== null ? state.mailTime : state.yellowTime;
         const zones = [];
@@ -1219,20 +1155,17 @@
 
       ctx.strokeStyle = '#E8ECE6';
       for (let temp = 40; temp <= 260; temp += 20) {
-        const y = yTemp(temp);
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+        const y = yTemp(temp); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
         ctx.fillStyle = '#646E6A'; ctx.font = '10px sans-serif'; ctx.fillText(temp, 8, y + 3);
       }
       ctx.fillStyle = '#336B5C'; ctx.font = '10px sans-serif';
-      for (let r = 0; r <= 30; r += 5) { const y = yRor(r); ctx.fillText(`${r}°`, pad.l + pw + 4, y + 3); }
+      for (let r = 0; r <= 30; r += 5) ctx.fillText(`${r}°`, pad.l + pw + 4, yRor(r) + 3);
       ctx.fillStyle = '#2E7685'; ctx.fillText('Δ/m', pad.l + pw + 4, pad.t - 6);
 
       const stepSec = pw < 320 ? 180 : (pw < 540 ? 120 : 60);
       for (let t = 0; t <= maxT; t += stepSec) {
-        const x = xOf(t);
-        ctx.strokeStyle = '#F0F3EE'; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-        ctx.fillStyle = '#4A5451'; ctx.font = '10px monospace';
-        ctx.fillText(isNarrow ? `${Math.floor(t / 60)}m` : fmtTime(t), x - (isNarrow ? 8 : 14), pad.t + ph + 16);
+        const x = xOf(t); ctx.strokeStyle = '#F0F3EE'; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.fillStyle = '#4A5451'; ctx.font = '10px monospace'; ctx.fillText(isNarrow ? `${Math.floor(t / 60)}m` : fmtTime(t), x - (isNarrow ? 8 : 14), pad.t + ph + 16);
       }
 
       const placedBoxes = [];
@@ -1255,9 +1188,7 @@
         ctx.fillStyle = m.color || '#1E2422'; ctx.fillText(tag, tx, ty); ctx.restore();
       });
 
-      if (state.mode === 'COMPLETED' && state.lastCompletedRecord) {
-        drawCompletionSummaryOverlay(ctx, w, h, state.lastCompletedRecord);
-      }
+      if (state.mode === 'COMPLETED' && state.lastCompletedRecord) drawCompletionSummaryOverlay(ctx, w, h, state.lastCompletedRecord);
     }
 
     function updateUI() {
@@ -1302,40 +1233,20 @@
       $('historyList').innerHTML = list.map((rec, idx) => {
         const q = rec.quality || {};
         const qMeta = [q.cuppingScore ? `Cupping ${q.cuppingScore}` : '', q.agtron ? `Agtron ${q.agtron}` : '', q.flavorNotes || ''].filter(Boolean).join(' · ');
-        return `
-          <div class="hist-item">
-            <div>
-              <div><strong>${rec.profile?.name || rec.batchId}</strong></div>
-              <div style="color:var(--text-muted)">${new Date(rec.savedAt).toLocaleString()} · DTR ${(rec.metrics?.dtr || 0).toFixed(1)}% · AUC ${(rec.metrics?.auc || 0).toFixed(0)}${qMeta ? ` · ${qMeta}` : ''}</div>
-            </div>
-            <div class="row">
-              <button type="button" class="btn btn-xs btn-matcha" data-bg-hist="${idx}">設為背景</button>
-              <button type="button" class="btn btn-xs" data-qc-hist="${idx}">品管卡</button>
-              <button type="button" class="btn btn-xs btn-primary" data-dl-hist="${idx}">JSON</button>
-            </div>
-          </div>
-        `;
+        return `<div class="hist-item"><div><div><strong>${rec.profile?.name || rec.batchId}</strong></div><div style="color:var(--text-muted)">${new Date(rec.savedAt).toLocaleString()} · DTR ${(rec.metrics?.dtr || 0).toFixed(1)}% · AUC ${(rec.metrics?.auc || 0).toFixed(0)}${qMeta ? ` · ${qMeta}` : ''}</div></div><div class="row"><button type="button" class="btn btn-xs btn-matcha" data-bg-hist="${idx}">設為背景</button><button type="button" class="btn btn-xs" data-qc-hist="${idx}">品管卡</button><button type="button" class="btn btn-xs btn-primary" data-dl-hist="${idx}">JSON</button></div></div>`;
       }).join('');
-      $('historyList').querySelectorAll('[data-bg-hist]').forEach(btn => {
-        btn.onclick = () => { const item = list[Number(btn.dataset.bgHist)]; if (item) { setBackgroundProfile(item, item.profile?.name); $('historyModal').classList.remove('open'); } };
-      });
-      $('historyList').querySelectorAll('[data-qc-hist]').forEach(btn => {
-        btn.onclick = () => { const item = list[Number(btn.dataset.qcHist)]; if (item) { $('historyModal').classList.remove('open'); populateQcReport(item); $('qcModal').classList.add('open'); } };
-      });
-      $('historyList').querySelectorAll('[data-dl-hist]').forEach(btn => {
-        btn.onclick = () => { const item = list[Number(btn.dataset.dlHist)]; if (item) downloadWithCleanup(JSON.stringify(item, null, 2), `${item.batchId || 'roast_record'}.json`, 'application/json;charset=utf-8;'); };
-      });
+      $('historyList').querySelectorAll('[data-bg-hist]').forEach(btn => { btn.onclick = () => { const item = list[Number(btn.dataset.bgHist)]; if (item) { setBackgroundProfile(item, item.profile?.name); $('historyModal').classList.remove('open'); } }; });
+      $('historyList').querySelectorAll('[data-qc-hist]').forEach(btn => { btn.onclick = () => { const item = list[Number(btn.dataset.qcHist)]; if (item) { $('historyModal').classList.remove('open'); populateQcReport(item); $('qcModal').classList.add('open'); } }; });
+      $('historyList').querySelectorAll('[data-dl-hist]').forEach(btn => { btn.onclick = () => { const item = list[Number(btn.dataset.dlHist)]; if (item) downloadWithCleanup(JSON.stringify(item, null, 2), `${item.batchId || 'roast_record'}.json`, 'application/json;charset=utf-8;'); }; });
     }
 
     // Event bindings
-    $('legendBar').querySelectorAll('.legend-toggle').forEach(el => {
-      el.onclick = () => { const k = el.dataset.layer; state.layers[k] = !state.layers[k]; el.classList.toggle('off', !state.layers[k]); drawChart(); };
-    });
+    $('legendBar').querySelectorAll('.legend-toggle').forEach(el => { el.onclick = () => { const k = el.dataset.layer; state.layers[k] = !state.layers[k]; el.classList.toggle('off', !state.layers[k]); drawChart(); }; });
     $('btnClearBg').onclick = () => { state.bgProfile = null; state.bgOffsetSec = 0; $('bgStatus').textContent = '未載入背景曲線'; drawChart(); };
     $('btnAlignBgCharge').onclick = () => alignBackground('chargeTime');
     $('btnAlignBgYellow').onclick = () => alignBackground('yellowTime');
     $('btnAlignBgFc').onclick = () => alignBackground('fcTime');
-    $('categoryFilter').onchange = e => { state.category = e.target.value; const first = renderProfileOptions(state.profile?.id); applyProfile(first.id); };
+    $('categoryFilter').onchange = e => { state.category = e.target.value; applyProfile(renderProfileOptions(state.profile?.id).id); };
     $('profileSelect').onchange = e => applyProfile(e.target.value);
     $('roastLevelSelect').innerHTML = ROAST_LEVEL_PARAMS.map(lv => `<option value="${lv.id}">${lv.zh} · ${lv.en} (${lv.scaaRange})</option>`).join('');
     $('roastLevelSelect').onchange = e => { const lv = ROAST_LEVEL_PARAMS.find(x => x.id === e.target.value) || ROAST_LEVEL_PARAMS[1]; state.roastLevel = lv; state.targetScaa = Math.round((lv.minScaa + lv.maxScaa) / 2); state.dropTemp = lv.dropTemp; $('scaaInput').value = state.targetScaa; syncRoastLevelUI(); buildTargetCurve(state.profile); updateUI(); drawChart(); };
@@ -1346,8 +1257,7 @@
     $('fileInput').onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
       try {
-        const text = (await file.text()).replace(/^\uFEFF/, '');
-        const lower = file.name.toLowerCase();
+        const text = (await file.text()).replace(/^\uFEFF/, ''), lower = file.name.toLowerCase();
         if (lower.endsWith('.alog')) {
           const alog = JSON.parse(text);
           if (Array.isArray(alog.timex) && Array.isArray(alog.temp2)) {
@@ -1373,38 +1283,17 @@
     };
 
     $('btnOpenQcReport').onclick = openQcReport;
-    $('btnCardOpenQc').onclick = openQcReport;
-    $('btnCardOpenQcInline').onclick = openQcReport;
     $('btnQcSyncSave').onclick = () => syncAndSaveQcRecord(true);
-    $('qcCuppingInput').oninput = () => syncAndSaveQcRecord(false);
-    $('qcAgtronInput').oninput = () => syncAndSaveQcRecord(false);
-    $('qcFlavorInput').oninput = () => syncAndSaveQcRecord(false);
+    $('qcCuppingInput').oninput = $('qcAgtronInput').oninput = $('qcFlavorInput').oninput = () => syncAndSaveQcRecord(false);
     $('btnQcSavePng').onclick = exportQcReportPng;
     $('btnQcPrint').onclick = () => { syncAndSaveQcRecord(false); window.print(); };
     $('btnCloseQc').onclick = () => $('qcModal').classList.remove('open');
 
-    $('btnExportPng').onclick = () => {
-      const pngUrl = generateChartPngDataUrl();
-      const batchId = state.lastCompletedRecord?.batchId || `RFB_${state.profile.id}_${Date.now()}`;
-      state.lastCompletedPngUrl = pngUrl;
-      $('completedChartImg').src = pngUrl;
-      downloadDataUrl(pngUrl, `${batchId}_curve.png`);
-      appendLog(`已匯出曲線 PNG (${batchId}_curve.png)。`);
-    };
-    $('btnDownloadReportPng').onclick = () => {
-      const pngUrl = state.lastCompletedPngUrl || generateChartPngDataUrl();
-      downloadDataUrl(pngUrl, `${state.lastCompletedRecord?.batchId || state.profile.id}_curve.png`);
-    };
-    $('btnDownloadReportCsv').onclick = exportRoastSummaryCsv;
-    $('btnDownloadReportJson').onclick = () => {
-      const rec = state.lastCompletedRecord || buildFullRoastRecord();
-      downloadWithCleanup(JSON.stringify(rec, null, 2), `${rec.batchId}_full.json`, 'application/json;charset=utf-8;');
-    };
-    $('btnDownloadReportAlog').onclick = exportArtisanAlog;
+    $('btnExportPng').onclick = $('btnDownloadReportPng').onclick = exportCurvePng;
+    $('btnDownloadReportCsv').onclick = $('btnExportSummaryCsv').onclick = exportRoastSummaryCsv;
+    $('btnDownloadReportJson').onclick = () => { const rec = state.lastCompletedRecord || buildFullRoastRecord(); downloadWithCleanup(JSON.stringify(rec, null, 2), `${rec.batchId}_full.json`, 'application/json;charset=utf-8;'); };
+    $('btnDownloadReportAlog').onclick = $('btnExportAlog').onclick = exportArtisanAlog;
     $('btnNextBatchReset').onclick = () => resetBatchForNextRoast('已清除上一鍋曲線與圖表，準備開始下一鍋。');
-
-    $('btnExportAlog').onclick = exportArtisanAlog;
-    $('btnExportSummaryCsv').onclick = exportRoastSummaryCsv;
     $('btnExportChampionsCsv').onclick = () => {
       const hdr = 'id,category,name,level,scaa,charge,tpTime,yellowTime,fcTime,dropTime,dropTemp,fcRorTarget,maxDevRatio';
       const rows = ALL_PROFILES.map(p => [p.id, p.category, `"${p.name}"`, p.level, p.scaa, p.charge, p.tpTime, p.yellowTime, p.fcTime, p.dropTime, p.dropTemp, p.fcRorTarget, p.maxDevRatio].join(','));
@@ -1416,13 +1305,14 @@
       downloadWithCleanup(JSON.stringify(record, null, 2), `${record.batchId}_manual.json`, 'application/json;charset=utf-8;');
       saveHistoryToLocalStorage(record); appendLog(`已手動儲存曲線 (${record.batchId})`);
     };
+
     document.querySelectorAll('[data-nudge]').forEach(b => {
       b.onclick = () => { state.autoControl = false; applyLanguage(state.lang); const d = Number(b.dataset.delta); if (b.dataset.nudge === 'gas') state.gas = clamp(state.gas + d, 0, 100); else state.air = clamp(state.air + d, 0, 100); sendHardwareCommand({ cmd: 'set_io', gas: state.gas, air: state.air }); updateUI(); };
     });
     $('sideGasSlider').oninput = e => { state.autoControl = false; applyLanguage(state.lang); state.gas = clamp(Number(e.target.value), 0, 100); sendHardwareCommand({ cmd: 'set_io', gas: state.gas, air: state.air }); updateUI(); };
     $('sideAirSlider').oninput = e => { state.autoControl = false; applyLanguage(state.lang); state.air = clamp(Number(e.target.value), 0, 100); sendHardwareCommand({ cmd: 'set_io', gas: state.gas, air: state.air }); updateUI(); };
     $('btnAutoControlToggle').onclick = () => { state.autoControl = !state.autoControl; applyLanguage(state.lang); };
-    $('btnAutoStart').onclick = startRoast; $('btnCharge').onclick = startRoast;
+    $('btnAutoStart').onclick = $('btnCharge').onclick = startRoast;
     $('btnTP').onclick = () => { state.tpTime = state.timeSec; addMarker('tp', '回溫點', '#336B5C'); drawChart(); updateUI(); };
     $('btnYellow').onclick = () => { state.yellowTime = state.timeSec; if (state.mailTime === null) state.mailTime = state.timeSec; addMarker('yellow', '轉黃點', '#B9842A'); drawChart(); updateUI(); };
     $('btnMail').onclick = () => { if (state.fcTime !== null && state.timeSec >= state.fcTime) { appendLog('已進入一爆/發展期，無法重設梅納期起點。'); return; } state.mailTime = state.timeSec; if (state.yellowTime === null) state.yellowTime = state.timeSec; addMarker('mail', '梅納期起點', '#9A6B1F'); drawChart(); updateUI(); };
@@ -1431,7 +1321,6 @@
     $('btnMark').onclick = () => { addMarker('mark', '標記點', '#1E2422'); drawChart(); };
     $('btnCompleteReset').onclick = handleCompleteResetButton;
     $('btnSimToggle').onclick = () => { if (state.mode === 'IDLE' || state.mode === 'COMPLETED') startRoast(); else { state.simRunning = !state.simRunning; syncSimButton(); } };
-    $('btnCoolStop').onclick = () => { state.mode = 'COOLING'; state.simRunning = true; state.gas = 0; state.air = 100; sendHardwareCommand({ cmd: 'cool', gas: 0, air: 100 }); addMarker('cool', '冷卻期', '#2E7685'); syncSimButton(); drawChart(); };
     $('btnDrop').onclick = () => { state.dropTime = state.timeSec; state.dropTemp = state.bt; if (state.mailTime !== null && state.mailEndTime === null) state.mailEndTime = state.timeSec; state.mode = 'COOLING'; state.simRunning = true; state.gas = 0; state.air = 100; sendHardwareCommand({ cmd: 'drop_cool', gas: 0, air: 100 }); addMarker('drop', '下豆冷卻', '#2E7685'); syncSimButton(); drawChart(); };
     $('btnClearAlert').onclick = () => { state.alertCount = 0; updateUI(); };
     $('btnParamsModal').onclick = () => $('paramsModal').classList.add('open');
@@ -1458,22 +1347,7 @@
       ws.onopen = () => { $('connStatus').textContent = 'WS 已連線'; $('connDot').style.background = '#336B5C'; appendLog(`已連線 ESP32-S3 (${state.wsUrl})`); };
       ws.onerror = () => { $('connStatus').textContent = 'WS 失敗'; $('connDot').style.background = '#C44D34'; };
       ws.onclose = () => { if (state.ws === ws) state.ws = null; $('connStatus').textContent = '未連線'; $('connDot').style.background = '#C44D34'; };
-      ws.onmessage = ev => {
-        try {
-          const m = JSON.parse(ev.data);
-          if (typeof m.bt === 'number') state.bt = m.bt;
-          if (typeof m.et === 'number') state.et = m.et;
-          if (typeof m.gas === 'number') state.gas = clamp(Math.round(m.gas), 0, 100);
-          if (typeof m.air === 'number') state.air = clamp(Math.round(m.air), 0, 100);
-          if (state.mode !== 'IDLE' && state.mode !== 'COMPLETED') {
-            if (typeof m.t === 'number') state.timeSec = m.t;
-            state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR('bt'), rorEt: calcROR('et'), gas: state.gas, air: state.air });
-            if (state.data.length > 1800) state.data.shift();
-            if (state.mode === 'COOLING' && state.bt <= 35.0) onCoolingCompleted('ESP32 冷卻達標 35.0°C', { autoDownloadPng: true });
-          }
-          updateUI(); drawChart();
-        } catch (_) {}
-      };
+      ws.onmessage = ev => { try { handleIncomingTelemetry(JSON.parse(ev.data), 'ESP32'); } catch (_) {} };
     };
 
     $('btnConnectUsb').onclick = async () => {
@@ -1498,18 +1372,7 @@
               const lines = state.serialBuffer.split(/\r?\n/); state.serialBuffer = lines.pop() || '';
               for (const line of lines) {
                 if (!line.trim()) continue;
-                try {
-                  const m = JSON.parse(line);
-                  if (typeof m.bt === 'number') state.bt = m.bt;
-                  if (typeof m.et === 'number') state.et = m.et;
-                  if (state.mode !== 'IDLE' && state.mode !== 'COMPLETED') {
-                    if (typeof m.t === 'number') state.timeSec = m.t;
-                    state.data.push({ t: state.timeSec, bt: state.bt, et: state.et, targetBt: state.targetBt, ror: calcROR('bt'), rorEt: calcROR('et'), gas: state.gas, air: state.air });
-                    if (state.data.length > 1800) state.data.shift();
-                    if (state.mode === 'COOLING' && state.bt <= 35.0) onCoolingCompleted('USB 冷卻達標 35.0°C', { autoDownloadPng: true });
-                  }
-                  updateUI(); drawChart();
-                } catch (_) {}
+                try { handleIncomingTelemetry(JSON.parse(line), 'USB'); } catch (_) {}
               }
             }
           })().catch(() => {});
